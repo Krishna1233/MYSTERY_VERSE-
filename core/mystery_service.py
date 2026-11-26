@@ -60,10 +60,32 @@ _generator =DynamicCaseGenerator()
         self.risk_engine = RiskEngine()
        self.notification_engine = NotificationEngine()
 
+
     def create_case(self):
-
         case = self.case_generator.generate_case()
+        self.mystery_engine.register_case(case)
+        return case
 
+    def create_dynamic_case(self):
+        case = self.dynamic_case_generator.generate_case()
+
+        self.mystery_engine.register_case(case)
+
+        self.solution_engine.register_solution(
+            case.case_id,
+            case.solution,
+            case.evidence
+        )
+
+        self.memory_engine.remember(
+            case.case_id,
+            "Case Created",
+            "Dynamic mystery case generated."
+        )
+
+        return case
+
+  
         self.mystery_engine.register_case(case)
 
         return case
