@@ -35,6 +35,31 @@ class MysteryService:
         self.evidence_engine = EvidenceEngine()
         self.solution_engine = SolutionEngine()
 
+
+        self.dynamic_case
+_generator =DynamicCaseGenerator()
+        self.character_engine = CharacterEngine()
+        self.validation_engine = ValidationEngine()
+        self.suspect_engine = SuspectEngine()
+        self.timeline_engine = TimelineEngine()
+        self.story_engine = StoryEngine()
+        self.logic_engine = LogicEngine()
+        self.investigation_engine = InvestigationEngine()
+        self.decision_engine = DecisionEngine()
+        self.twist_engine = TwistEngine()
+        self.difficulty_engine = DifficultyEngine()
+        self.world_engine = WorldEngine()
+        self.memory_engine = MemoryEngine()
+        self.security_engine = SecurityEngine()
+        self.clue_engine = ClueEngine()
+        self.interview_engine = InterviewEngine()
+        self.event_engine = EventEngine()
+        self.location_engine = LocationEngine()
+        self.pattern_engine = PatternEngine()
+        self.report_engine = ReportEngine()
+        self.risk_engine = RiskEngine()
+       self.notification_engine = NotificationEngine()
+
     def create_case(self):
 
         case = self.case_generator.generate_case()
