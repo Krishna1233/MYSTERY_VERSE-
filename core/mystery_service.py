@@ -22,7 +22,6 @@ from core.report_engine import ReportEngine
 from core.risk_engine import RiskEngine
 from core.notification_engine import NotificationEngine
 from core.mystery_engine import MysteryEngine
-from core.case_generator import CaseGenerator
 from core.evidence_engine import EvidenceEngine
 from core.solution_engine import SolutionEngine
 
@@ -30,14 +29,11 @@ from core.solution_engine import SolutionEngine
 class MysteryService:
 
     def __init__(self):
-        self.case_generator = CaseGenerator()
+        self.dynamic_case_generator = DynamicCaseGenerator()
         self.mystery_engine = MysteryEngine()
         self.evidence_engine = EvidenceEngine()
         self.solution_engine = SolutionEngine()
 
-
-        self.dynamic_case
-_generator =DynamicCaseGenerator()
         self.character_engine = CharacterEngine()
         self.validation_engine = ValidationEngine()
         self.suspect_engine = SuspectEngine()
@@ -58,15 +54,9 @@ _generator =DynamicCaseGenerator()
         self.pattern_engine = PatternEngine()
         self.report_engine = ReportEngine()
         self.risk_engine = RiskEngine()
-       self.notification_engine = NotificationEngine()
-
+        self.notification_engine = NotificationEngine()
 
     def create_case(self):
-        case = self.case_generator.generate_case()
-        self.mystery_engine.register_case(case)
-        return case
-
-    def create_dynamic_case(self):
         case = self.dynamic_case_generator.generate_case()
 
         self.mystery_engine.register_case(case)
@@ -85,17 +75,13 @@ _generator =DynamicCaseGenerator()
 
         return case
 
-  
-        self.mystery_engine.register_case(case)
-
-        return case
+    def create_dynamic_case(self):
+        return self.create_case()
 
     def get_case(self, case_id):
-
         return self.mystery_engine.get_case(case_id)
 
     def analyze_case_evidence(self, case_id):
-
         case = self.get_case(case_id)
 
         if not case:
@@ -105,21 +91,55 @@ _generator =DynamicCaseGenerator()
             case.evidence
         )
 
-    def register_solution(
-        self, case_id, solution, required_evidence
-    ):
-
+    def generate_story(self, case_id):
         case = self.get_case(case_id)
 
         if not case:
+            return None
+
+        case_data = {
+            "title": case.title,
+            "description": case.description,
+            "location": case.location,
+            "suspects": case.suspects,
+            "evidence": case.evidence
+        }
+
+        return self.story_engine.generate_story(case_data)
+
+    def generate_characters(self, case_id):
+        case = self.get_case(case_id)
+
+        if not case:
+            return None
+
+        return self.character_engine.generate_characters(
+            case.suspects
+        )
+
+    def start_investigation(self, case_id):
+        if not self.get_case(case_id):
             return False
 
-        return self.solution_engine.register_solution(
-            case_id, solution, required_evidence
+        return self.investigation_engine.start_investigation(
+            case_id
+        )
+
+    def collect_evidence(self, case_id, evidence):
+        return self.investigation_engine.collect_evidence(
+            case_id, evidence
         )
 
     def verify_solution(self, case_id, collected_evidence):
+        if not self.get_case(case_id):
+            return {
+                "success": False,
+                "message": "Case not found."
+            }
 
         return self.solution_engine.verify_investigation(
             case_id, collected_evidence
         )
+
+    def get_investigation_progress(self, case_id):
+        return self.investigation_engine.get_progress(case_id)
