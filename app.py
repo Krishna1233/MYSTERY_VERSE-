@@ -67,3 +67,4 @@ if case:
 
         for item in st.session_state.story["evidence_discovery"]:
             st.write(item)
+
