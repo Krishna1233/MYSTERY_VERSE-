@@ -3,7 +3,7 @@ import streamlit as st
 
 from core.exploration_engine import ExplorationEngine
 from core.mystery_service import MysteryService
-
+from core.backgrounds import show_background
 
 st.set_page_config(
     page_title="MYSTERYVERSE",
@@ -95,6 +95,8 @@ if case:
         "Choose a Location",
         engine.get_locations()
     )
+    show_background(location)
+
 
     room = engine.explore_location(location)
 
