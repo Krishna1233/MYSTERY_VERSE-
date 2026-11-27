@@ -143,6 +143,14 @@ document.getElementById("content").innerHTML=
 "<h3 style='color:#e5bd79'>CASE 001 — FIRST STAGE COMPLETE</h3><p>You collected all four clues. The suspect reveal is the next chapter.</p>";
 }
 showTab("evidence");
+function findDeskClue() {
+    if (!clues.includes("desk")) {
+        clues.push("desk");
+        showMessage("New clue discovered: The Desk Note!");
+        updateEvidence();
+    }
+}
 </script>
+// Fourth hidden clue: Desk Note
 </body>
 </html>
