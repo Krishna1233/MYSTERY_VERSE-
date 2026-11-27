@@ -1,6 +1,6 @@
 
 import streamlit as st
-
+import base64
 import streamlit.components.v1 as components
 
 with open("game.html", "r", encoding="utf-8") as file:
@@ -181,13 +181,16 @@ if case:
 
 # MYSTERYVERSE GAME ENGINE
 
-import streamlit.components.v1 as components
+import base64
+
+with open("assets/f31998c2-515e-454e-a3e2-60575b5289b0.png", "rb") as image_file:
+    photo_data = base64.b64encode(image_file.read()).decode()
 
 with open("game.html", "r", encoding="utf-8") as file:
     game_code = file.read()
 
-components.html(
-    game_code,
-    height=900,
-    scrolling=False
-)
+game_code = game_code.replace("PHOTO_DATA", photo_data)
+
+components.html(game_code, height=900, scrolling=False)
+
+st.stop()
