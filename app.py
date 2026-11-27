@@ -172,3 +172,20 @@ st.image(
     caption="Reception Hall",
     use_container_width=True
 )
+
+if "hall_entered" not in st.session_state:
+    st.session_state.hall_entered = False
+
+if st.button("🚪 Enter Reception Hall"):
+    st.session_state.hall_entered = True
+
+if st.session_state.hall_entered:
+    st.subheader("🔍 Reception Hall Investigation")
+
+    st.write("You have entered the mysterious reception hall.")
+
+    if st.button("🕵️ Search for Clues"):
+        st.success("You discovered a mysterious clue!")
+
+    if st.button("🚪 Explore Next Room"):
+        st.info("The next room is waiting to be explored...")
