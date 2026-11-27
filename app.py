@@ -28,17 +28,19 @@ if "mystery_service" not in st.session_state:
 if "current_case" not in st.session_state:
     st.session_state.current_case = None
 
+if "story" not in st.session_state:
+    st.session_state.story = None
+
 if st.button("Start New Investigation"):
     try:
-        case=st.session_
-state.mystery_service.create_case()
-        st.session_state.current
-_case= case
+        case = st.session_state.mystery_service.create_case()
 
+        st.session_state.current_case = case
         st.session_state.story = None
 
         st.success("New mystery case created!")
-        except Exception as error:
+
+    except Exception as error:
         st.error(f"Unable to create case: {error}")
 
 case = st.session_state.current_case
@@ -58,10 +60,14 @@ if case:
         st.write(f"{index}. {evidence}")
 
     if st.button("Generate Mystery Story"):
-        story = st.session_state.mystery_service.generate_story(
-            case.case_id
-        )
-        st.session_state.story = story
+        try:
+            story = st.session_state.mystery_service.generate_story(
+                case.case_id
+            )
+            st.session_state.story = story
+
+        except Exception as error:
+            st.error(f"Unable to generate story: {error}")
 
     if st.session_state.get("story"):
         st.subheader("Mystery Story")
@@ -72,4 +78,3 @@ if case:
 
         for item in st.session_state.story["evidence_discovery"]:
             st.write(item)
-
