@@ -38,7 +38,7 @@ _case= case
         st.session_state.story = None
 
         st.success("New mystery case created!")
-    except Exception as error:
+        except Exception as error:
         st.error(f"Unable to create case: {error}")
 
 case = st.session_state.current_case
