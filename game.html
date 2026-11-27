@@ -1,467 +1,142 @@
- 
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MYSTERYVERSE - The Missing Artifact</title>
+<title>MYSTERYVERSE</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080b13;color:white;font-family:Arial}
-#game{height:100vh;width:100%;position:relative;overflow:hidden}
-canvas{display:block;width:100%;height:100%;touch-action:none}
-#top{
-position:absolute;top:10px;left:10px;right:10px;
-display:flex;justify-content:space-between;gap:8px;
-pointer-events:none
-}
-.panel{background:#111c30eF;border:1px solid #c49b58;
-padding:10px;border-radius:9px;font-size:12px}
-#message{
-position:absolute;top:55px;left:5%;width:90%;
-text-align:center;background:#101a2add;
-padding:10px;border-radius:9px;color:#f4d28c;font-size:13px
-}
-#rooms{
-position:absolute;top:100px;left:8px;display:flex;
-flex-direction:column;gap:5px
-}
-button{
-background:#172943ed;color:white;border:1px solid #c49b58;
-border-radius:8px;padding:10px;font-size:12px
-}
-button:active{background:#72552e}
-#controls{
-position:absolute;bottom:12px;left:8px;right:8px;
-display:flex;justify-content:space-between;align-items:end;
-gap:8px
-}
-#movement{display:grid;grid-template-columns:40px 40px 40px;gap:4px}
-#movement button{padding:12px 3px}
-#actions{display:flex;flex-direction:column;gap:5px}
-#start{
-position:absolute;inset:0;background:#080b13f5;
-display:flex;flex-direction:column;align-items:center;
-justify-content:center;text-align:center;padding:25px;z-index:10
-}
-#start h1{color:#e5bd70;letter-spacing:5px;font-size:30px}
-#start h2{color:#e5bd70}
-#start p{line-height:1.7;color:#c6c6c6}
-#start button{padding:16px 25px;font-size:15px;margin-top:20px}
-#clueCount{color:#e9c47a}
-@media(max-width:400px){
-#rooms button{padding:8px;font-size:10px}
-.panel{padding:8px;font-size:10px}
-}
+body{margin:0;background:#080b13;color:#fff;font-family:Georgia,serif}
+header{text-align:center;padding:18px;background:#111827;border-bottom:2px solid #b58b4b}
+header h1{margin:0;color:#e8bd73;letter-spacing:5px}
+header p{color:#aaa;font-size:12px}
+main{max-width:850px;margin:auto;padding:12px}
+#scene{height:390px;position:relative;overflow:hidden;border:2px solid #b58b4b;border-radius:12px;background:linear-gradient(#111b31 0%,#473b38 55%,#17121a 100%)}
+#moon{position:absolute;top:35px;left:calc(50% - 38px);width:76px;height:76px;border-radius:50%;background:#e4d4a8;box-shadow:0 0 45px #d6bb7b}
+#window{position:absolute;left:8%;top:20%;width:24%;height:45%;border:9px solid #65452e;border-radius:50% 50% 0 0;background:linear-gradient(#172b49,#6c8196)}
+#window:before{content:"";position:absolute;left:48%;height:100%;width:5px;background:#755536}
+#window:after{content:"";position:absolute;top:48%;height:5px;width:100%;background:#755536}
+#door{position:absolute;right:10%;top:17%;width:28%;height:67%;border:8px solid #9b7542;border-radius:48% 48% 0 0;background:linear-gradient(90deg,#21140f,#70452a,#26160e);box-shadow:inset 0 0 25px #000}
+#door:after{content:"";position:absolute;right:12%;top:52%;width:11px;height:11px;border-radius:50%;background:#f1ca72}
+#floor{position:absolute;bottom:0;width:100%;height:25%;background:repeating-linear-gradient(90deg,#35251d 0 65px,#59402c 66px 68px)}
+#rug{position:absolute;bottom:8%;left:25%;width:50%;height:17%;border:4px solid #bd9554;border-radius:50%;background:#512c2d}
+#table{position:absolute;left:38%;bottom:24%;width:24%;height:10%;border-radius:50%;background:linear-gradient(#d2a365,#68452c);box-shadow:0 16px 0 -4px #382219}
+#crystal{position:absolute;left:48%;bottom:38%;width:24px;height:24px;background:#f6d36c;transform:rotate(45deg);box-shadow:0 0 22px #ffbd4a;cursor:pointer}
+#crystal.hidden{display:none}
+#sceneTitle{position:absolute;top:12px;left:0;right:0;text-align:center;color:#f5d99e;text-shadow:0 2px 8px black;font-size:19px}
+#caption{padding:15px;margin-top:12px;background:#141e30;border:1px solid #997746;border-radius:9px;min-height:65px;line-height:1.5;color:#f0d5a4}
+button{background:#1c2b43;color:white;border:1px solid #b58b4b;border-radius:8px;padding:11px;cursor:pointer}
+button:active{background:#75552e}
+#rooms,#actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+#inventory{margin-top:12px;background:#111827;border:1px solid #65502f;border-radius:9px;padding:13px}
+#inventory h3{margin:0 0 10px;color:#e8bd73}
+#items{display:flex;gap:7px;flex-wrap:wrap}
+.item{background:#293950;padding:8px;border-radius:6px;font-size:13px}
+#overlay{position:fixed;inset:0;background:#050810f5;z-index:5;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px}
+#intro{max-width:450px}
+#intro h1{font-size:34px;color:#e8bd73;letter-spacing:5px}
+#intro p{line-height:1.8;color:#ccc}
+#intro button{padding:15px 25px;font-size:16px}
 </style>
 </head>
 <body>
-<div id="game">
-
-<div id="top">
-<div class="panel">🔍 MYSTERYVERSE</div>
-<div class="panel" id="roomName">GRAND RECEPTION</div>
-<div class="panel" id="clueCount">CLUES: 0/5</div>
+<header>
+<h1>MYSTERYVERSE</h1>
+<p>THE SECRET OF THE FORGOTTEN MANSION</p>
+</header>
+<main>
+<div id="scene">
+<div id="moon"></div>
+<div id="window"></div>
+<div id="door"></div>
+<div id="floor"></div>
+<div id="rug"></div>
+<div id="table"></div>
+<div id="crystal" onclick="inspect()"></div>
+<div id="sceneTitle">GRAND RECEPTION</div>
 </div>
-
-<div id="message">A mysterious artifact has disappeared. Find the truth.</div>
-
+<div id="caption">Explore the mansion and find the missing artifact.</div>
 <div id="rooms">
-<button onclick="changeRoom(0)">🏛️ Reception</button>
+<button onclick="changeRoom(0)">🏛 Reception</button>
 <button onclick="changeRoom(1)">📚 Library</button>
-<button onclick="changeRoom(2)">🕵️ Study</button>
-<button onclick="changeRoom(3)">🛏️ Bedroom</button>
-<button onclick="changeRoom(4)">🔐 Secret Vault</button>
-</div>
-
-<div id="controls">
-<div id="movement">
-<span></span><button id="forward">⬆️</button><span></span>
-<button id="left">⬅️</button>
-<button id="back">⬇️</button>
-<button id="right">➡️</button>
+<button onclick="changeRoom(2)">🕵 Study</button>
+<button onclick="changeRoom(3)">🛏 Bedroom</button>
+<button onclick="changeRoom(4)">🔐 Vault</button>
 </div>
 <div id="actions">
-<button onclick="investigate()">🔎 SEARCH ROOM</button>
-<button onclick="interact()">🚪 INTERACT</button>
+<button onclick="inspect()">🔎 Investigate</button>
+<button onclick="useKey()">🗝 Use Key</button>
+<button onclick="hint()">💡 Hint</button>
+<button onclick="restart()">↻ Restart</button>
 </div>
+<div id="inventory">
+<h3>🎒 EVIDENCE INVENTORY</h3>
+<div id="items">Empty</div>
 </div>
-
-<div id="start">
+</main>
+<div id="overlay">
+<div id="intro">
 <h1>MYSTERYVERSE</h1>
-<h2>THE MISSING ARTIFACT</h2>
-<p>Five mysterious rooms.<br>Hidden evidence. A secret waiting to be uncovered.</p>
-<button onclick="startGame()">▶ ENTER THE MANSION</button>
+<h2 style="color:#d7ad68">THE MISSING ARTIFACT</h2>
+<p>Five rooms. Five clues. One hidden truth.<br>Enter the Forgotten Mansion and solve the mystery.</p>
+<button onclick="start()">▶ START INVESTIGATION</button>
 </div>
-
 </div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const game=document.getElementById("game");
-const message=document.getElementById("message");
-
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x101522);
-scene.fog=new THREE.Fog(0x101522,12,35);
-
-const camera=new THREE.PerspectiveCamera(
-70,game.clientWidth/game.clientHeight,0.1,100
-);
-camera.position.set(0,1.7,5);
-
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(game.clientWidth,game.clientHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-renderer.shadowMap.enabled=true;
-renderer.outputEncoding=THREE.sRGBEncoding;
-game.prepend(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xb8c8ed,0x382719,1.5));
-
-const mainLight=new THREE.PointLight(0xffd18a,2.5,25);
-mainLight.position.set(0,4,0);
-scene.add(mainLight);
-
-const mat=(color,roughness=0.8,metalness=0)=>
-new THREE.MeshStandardMaterial({color,roughness,metalness});
-
-const wood=mat(0x59351f);
-const gold=mat(0xc49b58,0.35,0.6);
-const wall=mat(0x34435a);
-const dark=mat(0x172237);
-const floorMat=mat(0x463326);
-const white=mat(0xd0c5a8);
-
-function box(w,h,d,x,y,z,material){
-const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
-m.position.set(x,y,z);
-m.castShadow=true;m.receiveShadow=true;
-scene.add(m);return m;
-}
-
-const roomNames=[
-"GRAND RECEPTION",
-"SECRET LIBRARY",
-"INVESTIGATION STUDY",
-"MASTER BEDROOM",
-"UNDERGROUND VAULT"
+let current=0,items=[],found={},vaultOpen=false;
+const names=["GRAND RECEPTION","SECRET LIBRARY","INVESTIGATION STUDY","MASTER BEDROOM","UNDERGROUND VAULT"];
+const stories=[
+"The grand reception is silent. A strange golden object glows on the table.",
+"The library is full of secrets. Search the glowing object.",
+"The investigation room holds a forgotten letter.",
+"The owner's bedroom hides something important.",
+"The underground vault protects the missing artifact."
 ];
-
-const descriptions=[
-"The grand entrance of the mansion. Something is hidden near the reception table.",
-"Thousands of books surround you. One book may contain a secret.",
-"The owner's study. Important documents have been left behind.",
-"The bedroom of the missing artifact's owner. Search carefully.",
-"The final chamber. The truth about the missing artifact awaits."
-];
-
-let roomObjects=[];
-let roomIndex=0;
-let discovered=[];
-let door=null;
-let doorOpen=false;
-let started=false;
-
-const clueTexts=[
-"A golden seal. It bears the initials of the mansion owner.",
-"A torn page. It mentions a hidden passage behind a bookcase.",
-"A letter reveals that someone entered the study at midnight.",
-"A key is hidden inside the bedroom drawer.",
-"The missing artifact! The mystery is finally solved."
-];
-
-function clearRoom(){
-while(scene.children.length>0){
-const child=scene.children[0];
-scene.remove(child);
+const clues=["Golden Seal","Secret Book","Hidden Letter","Vault Key","Missing Artifact"];
+function say(t){document.getElementById("caption").textContent=t}
+function start(){document.getElementById("overlay").style.display="none";changeRoom(0)}
+function changeRoom(n){
+current=n;
+document.getElementById("sceneTitle").textContent=names[n];
+document.getElementById("scene").style.background=[
+"linear-gradient(#111b31,#473b38 55%,#17121a)",
+"linear-gradient(#192d42,#344b54 55%,#111827)",
+"linear-gradient(#24202b,#594334 55%,#111016)",
+"linear-gradient(#3c2736,#75515a 55%,#17121a)",
+"linear-gradient(#101d38,#35445b 55%,#080b13)"
+][n];
+document.getElementById("moon").style.display=n===4?"none":"block";
+document.getElementById("window").style.display=n===4?"none":"block";
+document.getElementById("door").style.display=n===4?"none":"block";
+document.getElementById("crystal").classList.toggle("hidden",!!found[n]);
+say(stories[n]);
 }
-roomObjects=[];
+function inspect(){
+if(found[current]){say("You have already searched this room.");return}
+if(current===4&&!vaultOpen){say("The vault is locked. Find the key first.");return}
+found[current]=true;
+addItem(clues[current]);
+document.getElementById("crystal").classList.add("hidden");
+if(current===4){say("🏆 You found the Missing Artifact! CASE SOLVED!")}
+else{say("✨ Evidence found: "+clues[current]+". Continue your investigation.")}
 }
-
-function addClue(x,y,z,index){
-const crystal=new THREE.Mesh(
-new THREE.OctahedronGeometry(0.3),
-new THREE.MeshStandardMaterial({
-color:0xffd34f,
-emissive:0xffa500,
-emissiveIntensity:1.8,
-metalness:0.5
-})
-);
-crystal.position.set(x,y,z);
-crystal.userData.clue=index;
-scene.add(crystal);
-roomObjects.push(crystal);
-
-const glow=new THREE.PointLight(0xffc34b,1.5,4);
-glow.position.set(x,y,z);
-scene.add(glow);
+function addItem(name){
+items.push(name);
+document.getElementById("items").innerHTML=items.map(x=>'<span class="item">'+x+'</span>').join("");
 }
-
-function buildRoom(index){
-clearRoom();
-
-scene.add(new THREE.HemisphereLight(0xb8c8ed,0x382719,1.4));
-
-const light=new THREE.PointLight(
-index===4?0x7b91ff:0xffd18a,3,24
-);
-light.position.set(0,4,0);
-scene.add(light);
-
-box(14,0.3,14,0,-0.15,0,floorMat);
-
-// Room walls
-box(14,5,0.3,0,2.5,-7,wall);
-box(14,5,0.3,0,2.5,7,wall);
-box(0.3,5,14,-7,2.5,0,wall);
-box(0.3,5,14,7,2.5,0,wall);
-box(14,0.3,14,0,5,0,dark);
-
-// Decorative wall columns
-for(let x=-5;x<=5;x+=5){
-box(0.35,4.7,0.4,x,2.5,-6.75,gold);
+function useKey(){
+if(current===4&&items.includes("Vault Key")){
+vaultOpen=true;say("🔓 Vault unlocked! Investigate the glowing object to recover the artifact.");
+}else say("You need to find the Vault Key in the bedroom first.");
 }
-
-// Ceiling lights
-const chandelier=new THREE.Group();
-for(let i=0;i<6;i++){
-const angle=i*Math.PI/3;
-const bulb=new THREE.Mesh(
-new THREE.SphereGeometry(0.13),
-new THREE.MeshStandardMaterial({
-color:0xffd47b,emissive:0xffae32,emissiveIntensity:2
-})
-);
-bulb.position.set(Math.cos(angle)*0.8,0,Math.sin(angle)*0.8);
-chandelier.add(bulb);
+function hint(){
+say(["Search the reception table.","Look for the secret book in the library.","Investigate the study.","Find the hidden key in the bedroom.","Use the key to open the vault."][current]);
 }
-chandelier.position.set(0,4.3,0);
-scene.add(chandelier);
-
-// Room-specific furniture
-if(index===0){
-box(3,0.25,1.2,0,1,-1.5,wood);
-for(let x of [-1.2,1.2])
-for(let z of [-1.9,-1.1])
-box(0.16,1,0.16,x,0.5,z,gold);
-
-box(2,3,0.15,-3,1.5,-6.7,gold);
-box(2,3,0.15,3,1.5,-6.7,gold);
-
-for(let x of [-4,4]){
-box(1,0.2,1,x,0.5,1,wood);
-box(0.12,1,0.12,x-0.35,0.1,1,gold);
-box(0.12,1,0.12,x+0.35,0.1,1,gold);
+function restart(){
+current=0;items=[];found={};vaultOpen=false;
+document.getElementById("items").textContent="Empty";
+changeRoom(0);say("New investigation started.");
 }
-addClue(0,1.5,-1.5,0);
-}
-
-if(index===1){
-for(let x of [-5,-3,3,5]){
-box(0.5,3.5,1,x,1.8,-4,wood);
-for(let y of [0.8,1.7,2.6]){
-box(0.6,0.08,1.1,x,y,-4,gold);
-for(let b=0;b<4;b++){
-box(0.08,0.6,0.12,x-0.2+b*0.13,y+0.32,-4,mat(
-[0x803b36,0x344d73,0x8a743a,0x315c49][b]
-));
-}
-}
-}
-box(2,1.5,1,0,0.75,0,wood);
-addClue(-3,2.1,-4,1);
-}
-
-if(index===2){
-box(3,0.2,1.5,0,1,-2,wood);
-for(let x of [-1.3,1.3]){
-box(0.15,1,0.15,x,0.5,-2,gold);
-}
-box(1.5,1.7,0.15,0,2.2,-6.7,wood);
-box(1.2,0.05,0.08,0,2.2,-6.5,gold);
-addClue(0,1.5,-2,2);
-}
-
-if(index===3){
-box(3,0.6,4,0,0.6,-2,wood);
-box(3,0.5,0.3,0,1,-4,white);
-box(1,0.6,1,-3,0.3,1,wood);
-box(1,0.6,1,3,0.3,1,wood);
-addClue(0,1.4,-2,3);
-}
-
-if(index===4){
-box(3,0.5,3,0,0.5,0,wood);
-box(1.5,1,1.5,0,1.25,0,gold);
-box(1.8,0.1,1.8,0,1.8,0,gold);
-addClue(0,2.2,0,4);
-}
-
-// Decorative lamps
-for(let x of [-5,5]){
-const lamp=new THREE.PointLight(0xffba65,1.2,6);
-lamp.position.set(x,3,0);
-scene.add(lamp);
-}
-
-// Door
-door=box(2,3,0.2,0,1.5,-6.7,wood);
-doorOpen=false;
-
-// Camera reset
-camera.position.set(0,1.7,5);
-camera.rotation.set(0,0,0);
-}
-
-function changeRoom(index){
-if(!started)return;
-roomIndex=index;
-buildRoom(index);
-document.getElementById("roomName").innerText=roomNames[index];
-message.innerText=descriptions[index];
-}
-
-function startGame(){
-started=true;
-document.getElementById("start").style.display="none";
-buildRoom(0);
-message.innerText=descriptions[0];
-}
-
-// Investigation
-function investigate(){
-if(!started)return;
-
-let nearest=null;
-let distance=Infinity;
-
-roomObjects.forEach(object=>{
-if(object.userData.clue===undefined)return;
-const d=camera.position.distanceTo(object.position);
-if(d<distance){distance=d;nearest=object;}
-});
-
-if(!nearest){
-message.innerText="No clue is nearby. Explore the room carefully.";
-return;
-}
-
-if(distance>5){
-message.innerText="Move closer to the glowing clue.";
-return;
-}
-
-const id=nearest.userData.clue;
-
-if(!discovered.includes(id)){
-discovered.push(id);
-message.innerText="🔎 CLUE FOUND: "+clueTexts[id];
-nearest.visible=false;
-}else{
-message.innerText="You have already discovered this clue.";
-}
-
-document.getElementById("clueCount").innerText=
-"CLUES: "+discovered.length+"/5";
-
-if(discovered.length===5){
-message.innerText="🏆 CASE SOLVED! You discovered the missing artifact!";
-}
-}
-
-function interact(){
-if(!started)return;
-
-if(roomIndex===4 && discovered.length===5){
-message.innerText="🏆 The Missing Artifact is recovered. CASE CLOSED!";
-}else{
-doorOpen=!doorOpen;
-message.innerText=doorOpen?
-"The door opens. Choose another room from the room menu.":
-"The door is closed.";
-}
-if(door){
-door.rotation.y=doorOpen?Math.PI/2:0;
-}
-}
-
-// Movement
-const moving={forward:false,back:false,left:false,right:false};
-
-function bindMove(id,direction){
-const btn=document.getElementById(id);
-btn.addEventListener("pointerdown",e=>{
-e.preventDefault();moving[direction]=true;
-});
-["pointerup","pointerleave","pointercancel"].forEach(event=>{
-btn.addEventListener(event,()=>moving[direction]=false);
-});
-}
-bindMove("forward","forward");
-bindMove("back","back");
-bindMove("left","left");
-bindMove("right","right");
-
-// Touch camera look
-let dragging=false,lastX=0,lastY=0;
-
-renderer.domElement.addEventListener("pointerdown",e=>{
-dragging=true;lastX=e.clientX;lastY=e.clientY;
-});
-window.addEventListener("pointerup",()=>dragging=false);
-window.addEventListener("pointermove",e=>{
-if(!dragging||!started)return;
-camera.rotation.y-=(e.clientX-lastX)*0.004;
-camera.rotation.x-=(e.clientY-lastY)*0.004;
-camera.rotation.x=Math.max(-0.7,Math.min(0.7,camera.rotation.x));
-lastX=e.clientX;lastY=e.clientY;
-});
-
-function animate(){
-requestAnimationFrame(animate);
-
-if(started){
-const speed=0.045;
-const yaw=camera.rotation.y;
-
-if(moving.forward){
-camera.position.x-=Math.sin(yaw)*speed;
-camera.position.z-=Math.cos(yaw)*speed;
-}
-if(moving.back){
-camera.position.x+=Math.sin(yaw)*speed;
-camera.position.z+=Math.cos(yaw)*speed;
-}
-if(moving.left){
-camera.position.x-=Math.cos(yaw)*speed;
-camera.position.z+=Math.sin(yaw)*speed;
-}
-if(moving.right){
-camera.position.x+=Math.cos(yaw)*speed;
-camera.position.z-=Math.sin(yaw)*speed;
-}
-
-camera.position.x=Math.max(-6,Math.min(6,camera.position.x));
-camera.position.z=Math.max(-6,Math.min(6,camera.position.z));
-
-roomObjects.forEach(object=>{
-if(object.userData.clue!==undefined && object.visible){
-object.rotation.y+=0.02;
-object.position.y+=Math.sin(Date.now()*0.002)*0.0005;
-}
-});
-}
-
-renderer.render(scene,camera);
-}
-animate();
-
-window.addEventListener("resize",()=>{
-camera.aspect=game.clientWidth/game.clientHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(game.clientWidth,game.clientHeight);
-});
 </script>
 </body>
 </html>
