@@ -1,5 +1,18 @@
 
 import streamlit as st
+
+import streamlit.components.v1 as components
+
+with open("game.html", "r", encoding="utf-8") as file:
+    game_code = file.read()
+
+components.html(
+    game_code,
+    height=900,
+    scrolling=False
+)
+
+st.stop()
 import streamlit.components.v1 as components
 from core.exploration_engine import ExplorationEngine
 from core.mystery_service import MysteryService
