@@ -1,142 +1,148 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MYSTERYVERSE</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080b13;color:#fff;font-family:Georgia,serif}
-header{text-align:center;padding:18px;background:#111827;border-bottom:2px solid #b58b4b}
-header h1{margin:0;color:#e8bd73;letter-spacing:5px}
-header p{color:#aaa;font-size:12px}
+body{margin:0;background:#090d16;color:#eee;font-family:Arial}
+header{padding:15px;text-align:center;background:#101a2b;border-bottom:1px solid #b99457}
+header h1{margin:0;color:#e4bd79;letter-spacing:5px}
+header small{color:#aab1c0}
 main{max-width:850px;margin:auto;padding:12px}
-#scene{height:390px;position:relative;overflow:hidden;border:2px solid #b58b4b;border-radius:12px;background:linear-gradient(#111b31 0%,#473b38 55%,#17121a 100%)}
-#moon{position:absolute;top:35px;left:calc(50% - 38px);width:76px;height:76px;border-radius:50%;background:#e4d4a8;box-shadow:0 0 45px #d6bb7b}
-#window{position:absolute;left:8%;top:20%;width:24%;height:45%;border:9px solid #65452e;border-radius:50% 50% 0 0;background:linear-gradient(#172b49,#6c8196)}
-#window:before{content:"";position:absolute;left:48%;height:100%;width:5px;background:#755536}
-#window:after{content:"";position:absolute;top:48%;height:5px;width:100%;background:#755536}
-#door{position:absolute;right:10%;top:17%;width:28%;height:67%;border:8px solid #9b7542;border-radius:48% 48% 0 0;background:linear-gradient(90deg,#21140f,#70452a,#26160e);box-shadow:inset 0 0 25px #000}
-#door:after{content:"";position:absolute;right:12%;top:52%;width:11px;height:11px;border-radius:50%;background:#f1ca72}
-#floor{position:absolute;bottom:0;width:100%;height:25%;background:repeating-linear-gradient(90deg,#35251d 0 65px,#59402c 66px 68px)}
-#rug{position:absolute;bottom:8%;left:25%;width:50%;height:17%;border:4px solid #bd9554;border-radius:50%;background:#512c2d}
-#table{position:absolute;left:38%;bottom:24%;width:24%;height:10%;border-radius:50%;background:linear-gradient(#d2a365,#68452c);box-shadow:0 16px 0 -4px #382219}
-#crystal{position:absolute;left:48%;bottom:38%;width:24px;height:24px;background:#f6d36c;transform:rotate(45deg);box-shadow:0 0 22px #ffbd4a;cursor:pointer}
-#crystal.hidden{display:none}
-#sceneTitle{position:absolute;top:12px;left:0;right:0;text-align:center;color:#f5d99e;text-shadow:0 2px 8px black;font-size:19px}
-#caption{padding:15px;margin-top:12px;background:#141e30;border:1px solid #997746;border-radius:9px;min-height:65px;line-height:1.5;color:#f0d5a4}
-button{background:#1c2b43;color:white;border:1px solid #b58b4b;border-radius:8px;padding:11px;cursor:pointer}
-button:active{background:#75552e}
-#rooms,#actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
-#inventory{margin-top:12px;background:#111827;border:1px solid #65502f;border-radius:9px;padding:13px}
-#inventory h3{margin:0 0 10px;color:#e8bd73}
-#items{display:flex;gap:7px;flex-wrap:wrap}
-.item{background:#293950;padding:8px;border-radius:6px;font-size:13px}
-#overlay{position:fixed;inset:0;background:#050810f5;z-index:5;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px}
-#intro{max-width:450px}
-#intro h1{font-size:34px;color:#e8bd73;letter-spacing:5px}
-#intro p{line-height:1.8;color:#ccc}
-#intro button{padding:15px 25px;font-size:16px}
+.panel{background:#141e30;border:1px solid #37445b;border-radius:10px;padding:13px;margin-bottom:12px}
+#scene{height:350px;position:relative;overflow:hidden;border:1px solid #b99457;border-radius:10px;background:linear-gradient(#101b32 0%,#26334b 48%,#17141b 49%,#080b12 100%)}
+#scene:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 25%,#b6a0a333,transparent 65%)}
+#museumTitle{position:absolute;top:12px;width:100%;text-align:center;color:#f2d5a0;letter-spacing:2px}
+#arch{position:absolute;left:28%;top:16%;width:44%;height:65%;border:9px solid #806744;border-bottom:0;border-radius:50% 50% 0 0;background:linear-gradient(#19263a,#3a3440);box-shadow:0 0 30px #000}
+#display{position:absolute;left:37%;top:39%;width:26%;height:29%;border:5px solid #a98b59;background:linear-gradient(90deg,#1b2638,#47516a,#172235);box-shadow:0 0 20px #a7a6a044}
+#artifact{position:absolute;left:47%;top:45%;width:7%;height:15%;background:linear-gradient(90deg,#80602b,#f7d57c,#8a652c);clip-path:polygon(50% 0,100% 35%,80% 100%,20% 100%,0 35%);filter:drop-shadow(0 0 8px #e6c26d)}
+#floor{position:absolute;bottom:0;height:24%;width:100%;background:repeating-linear-gradient(90deg,#28232a 0 65px,#393039 66px 68px)}
+#spotlight{position:absolute;left:35%;top:0;width:30%;height:70%;background:linear-gradient(180deg,#e9d9a022,transparent);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%)}
+.hot{position:absolute;border:1px dashed #e9c77c;background:#f1d99b20;border-radius:8px;color:#ffe3a5;font-size:12px;padding:7px;cursor:pointer}
+#h1{left:7%;bottom:26%}
+#h2{right:6%;bottom:26%}
+#h3{left:42%;bottom:5%}
+#dialog{line-height:1.6;color:#e7d4b3;min-height:75px}
+button{border:1px solid #a88751;background:#1e3049;color:#fff;padding:11px;border-radius:8px;cursor:pointer}
+button:active{background:#6a512e}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+#content{min-height:100px;line-height:1.6}
+.item{display:inline-block;background:#34445e;padding:8px;border-radius:7px;margin:4px;color:#f5dca9}
+.choice{display:block;width:100%;text-align:left;margin:7px 0}
+.hidden{display:none}
+#progress{color:#e6c27d;font-size:13px}
 </style>
 </head>
 <body>
 <header>
 <h1>MYSTERYVERSE</h1>
-<p>THE SECRET OF THE FORGOTTEN MANSION</p>
+<small>ENTER THE WORLD OF UNSOLVED MYSTERIES</small>
 </header>
 <main>
+<div class="panel">
+<b>CASE 001: THE MISSING ARTIFACT</b>
+<p id="progress">Investigation: 0 / 4 clues</p>
+</div>
+
 <div id="scene">
-<div id="moon"></div>
-<div id="window"></div>
-<div id="door"></div>
+<div id="museumTitle">FORGOTTEN MUSEUM</div>
+<div id="spotlight"></div>
+<div id="arch"></div>
+<div id="display"></div>
+<div id="artifact"></div>
 <div id="floor"></div>
-<div id="rug"></div>
-<div id="table"></div>
-<div id="crystal" onclick="inspect()"></div>
-<div id="sceneTitle">GRAND RECEPTION</div>
+<button class="hot" id="h1" onclick="search('floor')">Examine Floor</button>
+<button class="hot" id="h2" onclick="search('window')">Examine Window</button>
+<button class="hot" id="h3" onclick="search('case')">Examine Display</button>
 </div>
-<div id="caption">Explore the mansion and find the missing artifact.</div>
-<div id="rooms">
-<button onclick="changeRoom(0)">🏛 Reception</button>
-<button onclick="changeRoom(1)">📚 Library</button>
-<button onclick="changeRoom(2)">🕵 Study</button>
-<button onclick="changeRoom(3)">🛏 Bedroom</button>
-<button onclick="changeRoom(4)">🔐 Vault</button>
+
+<div class="panel">
+<b>INVESTIGATION LOG</b>
+<div id="dialog">11:47 PM. The museum director reports that the Golden Crown has disappeared. Search the scene for evidence.</div>
 </div>
-<div id="actions">
-<button onclick="inspect()">🔎 Investigate</button>
-<button onclick="useKey()">🗝 Use Key</button>
-<button onclick="hint()">💡 Hint</button>
-<button onclick="restart()">↻ Restart</button>
+
+<div class="tabs">
+<button onclick="showTab('evidence')">🔎 Evidence</button>
+<button onclick="showTab('suspects')">👤 Suspects</button>
+<button onclick="showTab('board')">🧩 Case Board</button>
 </div>
-<div id="inventory">
-<h3>🎒 EVIDENCE INVENTORY</h3>
-<div id="items">Empty</div>
+
+<div class="panel" id="content">
+Choose an investigation section.
+</div>
+
+<div class="panel">
+<b>🎒 COLLECTED EVIDENCE</b>
+<div id="inventory">No evidence collected yet.</div>
 </div>
 </main>
-<div id="overlay">
-<div id="intro">
-<h1>MYSTERYVERSE</h1>
-<h2 style="color:#d7ad68">THE MISSING ARTIFACT</h2>
-<p>Five rooms. Five clues. One hidden truth.<br>Enter the Forgotten Mansion and solve the mystery.</p>
-<button onclick="start()">▶ START INVESTIGATION</button>
-</div>
-</div>
+
 <script>
-let current=0,items=[],found={},vaultOpen=false;
-const names=["GRAND RECEPTION","SECRET LIBRARY","INVESTIGATION STUDY","MASTER BEDROOM","UNDERGROUND VAULT"];
-const stories=[
-"The grand reception is silent. A strange golden object glows on the table.",
-"The library is full of secrets. Search the glowing object.",
-"The investigation room holds a forgotten letter.",
-"The owner's bedroom hides something important.",
-"The underground vault protects the missing artifact."
+const clues={
+floor:{name:"Muddy Footprint",text:"A muddy footprint near the display case. The shoe pattern appears unusual."},
+window:{name:"Broken Window Lock",text:"The window lock is scratched, but the glass is not broken. Someone may have staged an entry."},
+case:{name:"Golden Thread",text:"A golden thread is caught on the display case. It may belong to someone's clothing."},
+desk:{name:"Hidden Note",text:"A note reads: 'Meet me after closing. Nobody must know.'"}
+};
+let evidence=[];
+let questioned=[];
+let section="evidence";
+
+function say(t){document.getElementById("dialog").textContent=t}
+function update(){
+document.getElementById("progress").textContent="Investigation: "+evidence.length+" / 4 clues";
+document.getElementById("inventory").innerHTML=evidence.length?
+evidence.map(x=>'<span class="item">'+clues[x].name+'</span>').join(""):"No evidence collected yet.";
+}
+function search(key){
+if(evidence.includes(key)){say("You have already collected this evidence.");return}
+evidence.push(key);
+say("EVIDENCE FOUND: "+clues[key].text);
+update();
+}
+function showTab(tab){
+section=tab;
+let box=document.getElementById("content");
+if(tab==="evidence"){
+box.innerHTML="<b>Evidence Report</b><p>"+(evidence.length?evidence.map(x=>clues[x].name+": "+clues[x].text).join("<br><br>"):"No clues found. Search the museum.")+"</p>";
+}
+if(tab==="suspects"){
+box.innerHTML="<b>Question the suspects</b>";
+["Museum Curator","Security Officer","Researcher"].forEach((s,i)=>{
+box.innerHTML+='<button class="choice" onclick="question('+i+')">'+s+'</button>';
+});
+}
+if(tab==="board"){
+box.innerHTML="<b>CASE BOARD</b><p>Connect your clues and decide what happened.</p>";
+if(evidence.length<4){
+box.innerHTML+="<p>More evidence is needed before drawing a conclusion.</p>";
+}else{
+box.innerHTML+='<button onclick="solve()">🔍 Present your theory</button>';
+}
+}
+}
+function question(i){
+let answers=[
+"The Curator: I locked the artifact room at 10 PM. I saw nobody after that.",
+"The Security Officer: The cameras went offline for three minutes. I do not know why.",
+"The Researcher: I was studying old records. I never touched the artifact."
 ];
-const clues=["Golden Seal","Secret Book","Hidden Letter","Vault Key","Missing Artifact"];
-function say(t){document.getElementById("caption").textContent=t}
-function start(){document.getElementById("overlay").style.display="none";changeRoom(0)}
-function changeRoom(n){
-current=n;
-document.getElementById("sceneTitle").textContent=names[n];
-document.getElementById("scene").style.background=[
-"linear-gradient(#111b31,#473b38 55%,#17121a)",
-"linear-gradient(#192d42,#344b54 55%,#111827)",
-"linear-gradient(#24202b,#594334 55%,#111016)",
-"linear-gradient(#3c2736,#75515a 55%,#17121a)",
-"linear-gradient(#101d38,#35445b 55%,#080b13)"
-][n];
-document.getElementById("moon").style.display=n===4?"none":"block";
-document.getElementById("window").style.display=n===4?"none":"block";
-document.getElementById("door").style.display=n===4?"none":"block";
-document.getElementById("crystal").classList.toggle("hidden",!!found[n]);
-say(stories[n]);
+questioned.push(i);
+say(answers[i]);
 }
-function inspect(){
-if(found[current]){say("You have already searched this room.");return}
-if(current===4&&!vaultOpen){say("The vault is locked. Find the key first.");return}
-found[current]=true;
-addItem(clues[current]);
-document.getElementById("crystal").classList.add("hidden");
-if(current===4){say("🏆 You found the Missing Artifact! CASE SOLVED!")}
-else{say("✨ Evidence found: "+clues[current]+". Continue your investigation.")}
+function solve(){
+if(evidence.length<4){say("You need more evidence.");return}
+document.getElementById("content").innerHTML=
+"<b>FINAL INVESTIGATION</b><p>You found all four clues. Review the suspect statements and evidence before deciding.</p><button onclick='finish()'>SUBMIT MY THEORY</button>";
 }
-function addItem(name){
-items.push(name);
-document.getElementById("items").innerHTML=items.map(x=>'<span class="item">'+x+'</span>').join("");
+function finish(){
+say("CASE REPORT: The investigation has uncovered a staged break-in. Your next task is to identify who arranged it.");
+document.getElementById("content").innerHTML=
+"<h3 style='color:#e5bd79'>CASE 001 — FIRST STAGE COMPLETE</h3><p>You collected all four clues. The suspect reveal is the next chapter.</p>";
 }
-function useKey(){
-if(current===4&&items.includes("Vault Key")){
-vaultOpen=true;say("🔓 Vault unlocked! Investigate the glowing object to recover the artifact.");
-}else say("You need to find the Vault Key in the bedroom first.");
-}
-function hint(){
-say(["Search the reception table.","Look for the secret book in the library.","Investigate the study.","Find the hidden key in the bedroom.","Use the key to open the vault."][current]);
-}
-function restart(){
-current=0;items=[];found={};vaultOpen=false;
-document.getElementById("items").textContent="Empty";
-changeRoom(0);say("New investigation started.");
-}
+showTab("evidence");
 </script>
 </body>
 </html>
