@@ -3,238 +3,377 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MYSTERYVERSE - The Missing Artifact</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>MYSTERYVERSE 3D</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d18;color:#f4eee2;font-family:Georgia,serif}
-button{cursor:pointer;font:inherit}
-.top{padding:22px 16px;text-align:center;background:linear-gradient(120deg,#101b31,#26334b);border-bottom:1px solid #b99a61}
-.brand{font:bold 30px Arial;letter-spacing:5px;color:#e4bd76}
-.sub{color:#aab6c8;font:12px Arial;letter-spacing:3px;margin-top:7px}
-.wrap{max-width:950px;margin:auto;padding:14px}
-.status{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#151f32;border:1px solid #34445e;border-radius:12px;padding:14px;margin-bottom:14px;font:14px Arial}
-.gold{color:#e8c47d}
-.scene{position:relative;overflow:hidden;border:1px solid #9b8052;border-radius:15px;background:#111b2c}
-.scene svg{display:block;width:100%;height:auto}
-.hot{position:absolute;border:1px solid #f3d28a;background:#171b28dd;color:#ffe1a3;border-radius:9px;padding:10px 12px;font: bold 13px Arial}
-.hot:active{transform:scale(.96)}
-#floor{left:5%;bottom:12%}
-#display{left:39%;top:54%}
-#window{right:4%;top:24%}
-#desk{left:6%;top:29%}
-.log{background:#151f32;border:1px solid #34445e;border-radius:12px;padding:16px;margin:14px 0;line-height:1.6}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-.tabs button,.action{background:#202f49;border:1px solid #b99a61;color:#f4dfb5;border-radius:9px;padding:12px 15px}
-.tabs button.active{background:#a17c42;color:#101522}
-.panel{background:#151f32;border:1px solid #34445e;border-radius:13px;padding:17px;margin-bottom:14px;min-height:150px}
-h2{font: bold 19px Arial;color:#e7c27b}
-h3{font: bold 16px Arial}
-p{line-height:1.55}
-.item{background:#202d43;border:1px solid #465675;border-radius:10px;padding:13px;margin:9px 0}
-.item small{color:#c4b18b}
-.choice{display:block;width:100%;text-align:left;margin:8px 0;background:#202d43;color:#eee2c8;border:1px solid #53627b;border-radius:9px;padding:13px}
-.choice:disabled{opacity:.45}
-.notice{color:#e8c47d;min-height:25px;font:14px Arial}
-.hidden{display:none}
-footer{text-align:center;color:#77849a;font:12px Arial;padding:20px}
+body{margin:0;overflow:hidden;background:#050914;color:white;font-family:Arial}
+#game{position:fixed;inset:0}
+canvas{display:block}
+#top{
+ position:fixed;top:0;left:0;width:100%;padding:12px;
+ background:linear-gradient(#050914dd,transparent);
+ display:flex;justify-content:space-between;align-items:center;
+ pointer-events:none;z-index:3
+}
+#logo{font-size:20px;font-weight:bold;letter-spacing:3px;color:#e9c47c}
+#info{font-size:12px;color:#fff}
+#message{
+ position:fixed;top:65px;left:50%;transform:translateX(-50%);
+ background:#111c30eF;border:1px solid #c8a568;
+ padding:12px 17px;border-radius:10px;text-align:center;
+ width:min(90%,440px);font-size:14px;z-index:4
+}
+#controls{
+ position:fixed;bottom:18px;left:15px;z-index:5;
+ display:grid;grid-template-columns:52px 52px 52px;gap:5px
+}
+#controls button,#actions button{
+ border:1px solid #c6a66b;background:#17243bdc;
+ color:#ffe0a5;border-radius:10px;padding:13px 8px;
+ font-size:17px;touch-action:none
+}
+#controls button{min-height:48px}
+#up{grid-column:2}
+#left{grid-column:1;grid-row:2}
+#down{grid-column:2;grid-row:2}
+#right{grid-column:3;grid-row:2}
+#turn{
+ position:fixed;right:15px;bottom:24px;z-index:5;
+ display:flex;gap:8px
+}
+#turn button{width:53px;height:53px;border-radius:50%}
+#actions{
+ position:fixed;right:15px;top:85px;z-index:5;
+ display:flex;flex-direction:column;gap:8px
+}
+#actions button{font-size:13px}
+#panel{
+ display:none;position:fixed;z-index:10;left:5%;top:12%;
+ width:90%;max-height:75%;overflow:auto;
+ background:#111c30;border:1px solid #c6a66b;
+ border-radius:14px;padding:18px
+}
+#panel h2{color:#e9c47c}
+#panel button{
+ display:block;width:100%;margin:8px 0;padding:12px;
+ background:#243653;color:white;border:1px solid #c6a66b;
+ border-radius:8px;text-align:left
+}
+#close{background:#7d3333!important}
+#cross{
+ position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+ color:#e9c47c;font-size:22px;pointer-events:none;z-index:2
+}
+#hint{
+ position:fixed;bottom:5px;left:50%;transform:translateX(-50%);
+ font-size:11px;color:#d7c8a8;z-index:4;white-space:nowrap
+}
 </style>
 </head>
 <body>
-<header class="top">
- <div class="brand">MYSTERYVERSE</div>
- <div class="sub">ENTER THE WORLD OF UNSOLVED MYSTERIES</div>
-</header>
+<div id="game"></div>
 
-<main class="wrap">
- <div class="status">
-  <span>CASE 001: <b class="gold">THE MISSING ARTIFACT</b></span>
-  <span>CLUES: <b id="count">0 / 4</b></span>
- </div>
+<div id="top">
+ <div id="logo">MYSTERYVERSE</div>
+ <div id="info">CASE 001 · CLUES <span id="count">0/4</span></div>
+</div>
 
- <section class="scene">
-  <svg viewBox="0 0 800 470" role="img" aria-label="Illustrated museum investigation scene">
-   <defs>
-    <linearGradient id="wall" x2="0" y2="1">
-     <stop stop-color="#34445e"/><stop offset="1" stop-color="#172237"/>
-    </linearGradient>
-    <linearGradient id="floorG" x2="0" y2="1">
-     <stop stop-color="#393342"/><stop offset="1" stop-color="#171720"/>
-    </linearGradient>
-    <radialGradient id="light">
-     <stop stop-color="#b89a61" stop-opacity=".35"/><stop offset="1" stop-color="#b89a61" stop-opacity="0"/>
-    </radialGradient>
-   </defs>
-   <rect width="800" height="470" fill="url(#wall)"/>
-   <ellipse cx="400" cy="220" rx="330" ry="230" fill="url(#light)"/>
-   <path d="M0 320 L800 320 L800 470 L0 470Z" fill="url(#floorG)"/>
-   <path d="M0 320 L800 320" stroke="#a48a60" stroke-width="3"/>
-   <path d="M190 320 V100 Q190 30 260 30 H540 Q610 30 610 100 V320" fill="none" stroke="#98794a" stroke-width="17"/>
-   <rect x="300" y="145" width="200" height="170" rx="5" fill="#111b2c" stroke="#c5a66b" stroke-width="8"/>
-   <rect x="316" y="160" width="168" height="140" fill="#24344e"/>
-   <path d="M400 188 L426 235 L417 280 L383 280 L374 235Z" fill="#e6bd65" stroke="#fff0b7" stroke-width="3"/>
-   <path d="M70 90 H210 V235 H70Z" fill="#172236" stroke="#b99a61" stroke-width="6"/>
-   <path d="M85 105 L195 105 M140 90 V235" stroke="#61718b" stroke-width="5"/>
-   <rect x="630" y="85" width="110" height="160" fill="#172236" stroke="#b99a61" stroke-width="6"/>
-   <path d="M685 85 V245 M630 165 H740" stroke="#66758d" stroke-width="5"/>
-   <path d="M0 385 H800 M0 430 H800" stroke="#4b4650" stroke-width="3"/>
-   <g fill="#c3a16a" opacity=".7">
-    <circle cx="110" cy="280" r="5"/><circle cx="690" cy="285" r="5"/>
-   </g>
-   <text x="400" y="55" fill="#f0d39c" text-anchor="middle" font-size="25" letter-spacing="5">FORGOTTEN MUSEUM</text>
-   <text x="400" y="345" fill="#c9b18a" text-anchor="middle" font-size="14">THE ARTIFACT DISPLAY ROOM</text>
-  </svg>
-  <button class="hot" id="floor" onclick="discover('footprint')">🔎 Examine Floor</button>
-  <button class="hot" id="display" onclick="discover('sensor')">🔎 Examine Display</button>
-  <button class="hot" id="window" onclick="discover('window')">🔎 Examine Window</button>
-  <button class="hot" id="desk" onclick="discover('log')">🔎 Search Desk</button>
- </section>
+<div id="message">You are inside the Forgotten Museum. Explore the room and find evidence.</div>
+<div id="cross">+</div>
 
- <div class="log">
-  <h2>INVESTIGATION LOG</h2>
-  <div id="message">11:47 PM. The museum director reports that the Golden Crown has disappeared. Search the room for evidence.</div>
-  <div class="notice" id="notice"></div>
- </div>
+<div id="actions">
+ <button onclick="openPanel('evidence')">🔎 EVIDENCE</button>
+ <button onclick="openPanel('suspects')">👤 SUSPECTS</button>
+ <button onclick="openPanel('case')">🧩 CASE BOARD</button>
+</div>
 
- <nav class="tabs">
-  <button class="active" onclick="tab('evidence',this)">🔎 Evidence</button>
-  <button onclick="tab('suspects',this)">👤 Suspects</button>
-  <button onclick="tab('board',this)">🧩 Case Board</button>
- </nav>
+<div id="controls">
+ <button id="up">▲</button>
+ <button id="left">◀</button>
+ <button id="down">▼</button>
+ <button id="right">▶</button>
+</div>
 
- <section class="panel" id="evidence">
-  <h2>COLLECTED EVIDENCE</h2>
-  <div id="evidenceList">No evidence collected yet. Examine the museum.</div>
- </section>
+<div id="turn">
+ <button id="turnleft">↶</button>
+ <button id="turnright">↷</button>
+</div>
 
- <section class="panel hidden" id="suspects">
-  <h2>PEOPLE OF INTEREST</h2>
-  <div class="item">
-   <h3>1. Adrian Vale — Museum Curator</h3>
-   <p>Had access to the exhibition room. Says he was in his office.</p>
-   <button class="action" onclick="interview('curator')">Question Adrian</button>
-   <div id="curatorTalk"></div>
-  </div>
-  <div class="item">
-   <h3>2. Marcus Reed — Security Officer</h3>
-   <p>Was responsible for the night patrol. Claims he saw nothing unusual.</p>
-   <button class="action" onclick="interview('guard')">Question Marcus</button>
-   <div id="guardTalk"></div>
-  </div>
-  <div class="item">
-   <h3>3. Elena Cross — Researcher</h3>
-   <p>Was studying the crown's history. Says she left before closing.</p>
-   <button class="action" onclick="interview('researcher')">Question Elena</button>
-   <div id="researcherTalk"></div>
-  </div>
- </section>
+<div id="hint">MOVE: Arrow buttons / WASD · LOOK: ↶ ↷ · TAP OBJECTS TO INVESTIGATE</div>
 
- <section class="panel hidden" id="board">
-  <h2>CASE BOARD</h2>
-  <p>Connect the evidence. Find who had the opportunity and whose story does not match the scene.</p>
-  <div id="boardList">Collect all four clues to unlock the final accusation.</div>
-  <div id="accusation" class="hidden">
-   <h3 class="gold">WHO STOLE THE GOLDEN CROWN?</h3>
-   <button class="choice" onclick="accuse('curator')">Adrian Vale — Curator</button>
-   <button class="choice" onclick="accuse('guard')">Marcus Reed — Security Officer</button>
-   <button class="choice" onclick="accuse('researcher')">Elena Cross — Researcher</button>
-  </div>
-  <div id="ending"></div>
- </section>
-</main>
-<footer>MYSTERYVERSE • CASE FILE 001 • EVERY CLUE MATTERS</footer>
+<div id="panel">
+ <h2 id="panelTitle">CASE FILE</h2>
+ <div id="panelContent"></div>
+ <button id="close" onclick="closePanel()">CLOSE</button>
+</div>
 
-<script>
-const clues={
- footprint:{
-  title:"Muddy Bootprint",
-  detail:"A fresh bootprint is found beside the display. Its deep tread matches the heavy boots issued to night security."
- },
- sensor:{
-  title:"Disabled Display Sensor",
-  detail:"The display sensor was switched off using an authorised security override. The curator's key alone cannot disable it."
- },
- window:{
-  title:"Locked Window",
-  detail:"The window is locked from inside. There are no scratches or signs of forced entry. The thief used another entrance."
- },
- log:{
-  title:"Altered Patrol Log",
-  detail:"A patrol entry has been changed. The security round at 11:30 PM was marked complete, but the control room records no check-in."
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
  }
+}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+
+const host=document.getElementById("game");
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x080e1c);
+scene.fog=new THREE.Fog(0x080e1c,12,27);
+
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,100);
+camera.position.set(0,1.7,5);
+camera.rotation.order="YXZ";
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+host.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0x9db8df,0x302018,2));
+
+const lamp=new THREE.PointLight(0xffd18b,90,18);
+lamp.position.set(0,5,-1);
+lamp.castShadow=true;
+scene.add(lamp);
+
+const gold=new THREE.MeshStandardMaterial({color:0xc99c45,metalness:.8,roughness:.25});
+const dark=new THREE.MeshStandardMaterial({color:0x17243a,roughness:.8});
+const wood=new THREE.MeshStandardMaterial({color:0x51351f,roughness:.7});
+const wall=new THREE.MeshStandardMaterial({color:0x263650});
+const floorMat=new THREE.MeshStandardMaterial({color:0x292632});
+const glass=new THREE.MeshStandardMaterial({color:0x42617b,metalness:.4,roughness:.2});
+
+function box(x,y,z,w,h,d,mat,clue=null){
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ if(clue)mesh.userData.clue=clue;
+ scene.add(mesh);
+ return mesh;
+}
+
+function group(){const g=new THREE.Group();scene.add(g);return g}
+function addBox(g,x,y,z,w,h,d,mat,clue){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ if(clue)m.userData.clue=clue;
+ g.add(m);return m;
+}
+
+// Museum architecture
+box(0,-.15,0,12,.3,12,floorMat);
+box(0,4,-6,12,8,.3,wall);
+box(-6,4,0,.3,8,12,wall);
+box(6,4,0,.3,8,12,wall);
+box(0,8,0,12,.3,12,dark);
+
+// Floor details
+for(let i=-5;i<=5;i+=2){
+ box(i,.012,0,.025,.02,11,new THREE.MeshStandardMaterial({color:0x514553}));
+}
+
+// Window
+const win=group();
+addBox(win,3,2.8,-5.78,2.1,2.1,.15,glass,"window");
+addBox(win,3,2.8,-5.65,.12,2.3,.18,gold);
+addBox(win,3,2.8,-5.65,2.3,.12,.18,gold);
+addBox(win,3,2.8,-5.65,.12,2.3,.18,gold);
+addBox(win,3,2.8,-5.65,2.3,.12,.18,gold);
+
+// Display case
+const display=group();
+addBox(display,0,1,-3.5,2.5,.2,1.5,wood);
+addBox(display,0,1.8,-3.5,2.35,1.4,1.35,glass,"sensor");
+addBox(display,0,2.55,-3.5,2.6,.12,1.6,gold);
+addBox(display,0,.3,-3.5,2.5,.3,1.5,gold);
+
+// Crown
+const crown= new THREE.Mesh(
+ new THREE.ConeGeometry(.38,.8,5),
+ gold
+);
+crown.position.set(0,2.25,-3.5);
+crown.castShadow=true;
+scene.add(crown);
+
+// Desk and note
+const desk=group();
+addBox(desk,-3,1,-1.6,2.2,.25,1.1,wood,"log");
+addBox(desk,-3,.55,-1.6,.15,.9,.15,wood);
+addBox(desk,-2.1,.55,-1.6,.15,.9,.15,wood);
+addBox(desk,-3,1.17,-1.55,.7,.04,.4,
+ new THREE.MeshStandardMaterial({color:0xe8dfc8}),"log");
+
+// Footprint on floor
+const footprint=group();
+const printMat=new THREE.MeshStandardMaterial({color:0x16120f});
+for(let i=0;i<3;i++){
+ const p=new THREE.Mesh(new THREE.SphereGeometry(.14,12,8),printMat);
+ p.scale.set(1,.12,1.5);
+ p.position.set(1.2+i*.22,.035,1.4-i*.35);
+ p.userData.clue="footprint";
+ footprint.add(p);
+}
+
+// Wall decorations
+for(let x of [-4.5,4.5]){
+ box(x,3.5,-5.78,1.2,1.6,.12,gold);
+ box(x,3.5,-5.68,1,1.4,.12,dark);
+}
+
+// Clue data
+const clues={
+ footprint:["Muddy Bootprint","A heavy bootprint was found near the display. Its tread matches the boots used by night security."],
+ sensor:["Disabled Sensor","The display sensor was switched off with an authorised security override."],
+ window:["Locked Window","The window was locked from inside. There is no evidence of forced entry."],
+ log:["Altered Patrol Log","The 11:30 PM security patrol was marked complete, but no check-in was recorded."]
 };
 let found=[];
-let questioned=[];
-let finished=false;
+let yaw=0;
+let pitch=0;
+let keys={};
+let solved=false;
 
-function note(text){
- document.getElementById("notice").textContent=text;
+function message(t){
+ document.getElementById("message").textContent=t;
 }
+
+function getClue(obj){
+ let p=obj;
+ while(p){
+  if(p.userData && p.userData.clue)return p.userData.clue;
+  p=p.parent;
+ }
+ return null;
+}
+
+const ray=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+
+renderer.domElement.addEventListener("pointerdown",e=>{
+ pointer.x=(e.clientX/innerWidth)*2-1;
+ pointer.y=-(e.clientY/innerHeight)*2+1;
+ ray.setFromCamera(pointer,camera);
+ const hits=ray.intersectObjects(scene.children,true);
+ for(const hit of hits){
+  const id=getClue(hit.object);
+  if(id){discover(id);return}
+ }
+});
+
 function discover(id){
  if(found.includes(id)){
-  note("You have already collected this evidence.");
+  message("You have already examined this object.");
   return;
  }
  found.push(id);
- document.getElementById("count").textContent=found.length+" / 4";
- document.getElementById("message").textContent="Evidence discovered: "+clues[id].title+". "+clues[id].detail;
- note("New evidence added to your case file.");
- renderEvidence();
- renderBoard();
+ document.getElementById("count").textContent=found.length+"/4";
+ message("EVIDENCE FOUND: "+clues[id][0]+" — "+clues[id][1]);
 }
-function renderEvidence(){
- const box=document.getElementById("evidenceList");
- if(found.length===0){
-  box.textContent="No evidence collected yet.";
-  return;
+
+function openPanel(which){
+ const panel=document.getElementById("panel");
+ panel.style.display="block";
+ const title=document.getElementById("panelTitle");
+ const content=document.getElementById("panelContent");
+
+ if(which==="evidence"){
+  title.textContent="EVIDENCE COLLECTION";
+  content.innerHTML=found.length
+   ?found.map(id=>"<p><b>"+clues[id][0]+"</b><br>"+clues[id][1]+"</p>").join("")
+   :"No evidence collected. Explore the museum.";
  }
- box.innerHTML=found.map(id=>`<div class="item"><h3>${clues[id].title}</h3><p>${clues[id].detail}</p></div>`).join("");
-}
-function renderBoard(){
- const box=document.getElementById("boardList");
- box.innerHTML=found.length
- ? found.map(id=>`<div class="item">✓ ${clues[id].title}</div>`).join("")
- : "Collect evidence to build your case.";
- if(found.length===4){
-  document.getElementById("accusation").classList.remove("hidden");
-  box.innerHTML+="<p class='gold'>All four clues collected. The final accusation is unlocked.</p>";
+ if(which==="suspects"){
+  title.textContent="SUSPECT INTERVIEWS";
+  content.innerHTML=`
+   <h3>Adrian Vale — Curator</h3>
+   <p>"I did not switch off the sensor. Ask the security team."</p>
+   <h3>Marcus Reed — Security Officer</h3>
+   <p>"My patrol was completed at 11:30 PM. I saw nothing unusual."</p>
+   <h3>Elena Cross — Researcher</h3>
+   <p>"I left before closing. I never had the security override code."</p>`;
+ }
+ if(which==="case"){
+  title.textContent="FINAL CASE BOARD";
+  content.innerHTML=`
+   <p>Collected clues: ${found.length}/4</p>
+   <p>Compare the bootprint, sensor, window and patrol log.</p>
+   ${found.length===4?`
+    <h3>Who stole the Golden Crown?</h3>
+    <button onclick="accuse('curator')">Adrian Vale — Curator</button>
+    <button onclick="accuse('guard')">Marcus Reed — Security Officer</button>
+    <button onclick="accuse('researcher')">Elena Cross — Researcher</button>
+   `:"Find all four clues to unlock the accusation."}`;
  }
 }
-function tab(id,button){
- document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));
- document.getElementById(id).classList.remove("hidden");
- document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
- button.classList.add("active");
-}
-function interview(who){
- const replies={
-  curator:"I gave the security team access to the display room. I did not switch off the sensor. Check the patrol records.",
-  guard:"My patrol was completed at 11:30 PM. I was nowhere near the display after that. I have nothing more to say.",
-  researcher:"I was in the archive earlier. I never had the security override code. The crown was still there when I left."
- };
- questioned.push(who);
- document.getElementById(who+"Talk").innerHTML="<p class='gold'>Statement:</p><p>"+replies[who]+"</p>";
- note("Interview recorded. Compare statements with your evidence.");
-}
-function accuse(who){
- if(finished)return;
- if(found.length!==4){
-  note("You need all four clues first.");
-  return;
- }
- finished=true;
- const ending=document.getElementById("ending");
+function closePanel(){document.getElementById("panel").style.display="none"}
+
+window.accuse=function(who){
+ if(solved)return;
  if(who==="guard"){
-  ending.innerHTML="<h2 class='gold'>CASE SOLVED!</h2><p>Marcus Reed is exposed. The bootprint links him to the display, the sensor was disabled with a security override, and his patrol log was falsified. The locked window proves the thief did not escape that way.</p><p><b>The Golden Crown is recovered.</b></p><h3>MISSION COMPLETE</h3>";
-  document.getElementById("message").textContent="CASE CLOSED. The thief has been identified.";
+  solved=true;
+  document.getElementById("panelContent").innerHTML=
+   "<h2>CASE SOLVED!</h2><p>Marcus Reed's story does not match the bootprint, disabled sensor and altered patrol log.</p><p>The Golden Crown has been recovered.</p><h2>MISSION COMPLETE</h2>";
+  message("CASE CLOSED — THE THIEF HAS BEEN CAUGHT.");
  }else{
-  ending.innerHTML="<h2>WRONG ACCUSATION</h2><p>The evidence does not support this suspect. Re-examine the statements and clues before drawing a conclusion.</p><button class='action' onclick='retry()'>Try Again</button>";
-  finished=false;
+  document.getElementById("panelContent").innerHTML=
+   "<h2>INCORRECT ACCUSATION</h2><p>The evidence does not support this suspect. Review the clues and try again.</p><button onclick=\"openPanel('case')\">TRY AGAIN</button>";
  }
+};
+
+// Keyboard and mobile movement
+addEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+
+function hold(id,key){
+ const b=document.getElementById(id);
+ b.addEventListener("pointerdown",e=>{e.preventDefault();keys[key]=true});
+ ["pointerup","pointercancel","pointerleave"].forEach(ev=>
+  b.addEventListener(ev,()=>keys[key]=false)
+ );
 }
-function retry(){
- document.getElementById("ending").innerHTML="";
+hold("up","w");
+hold("down","s");
+hold("left","a");
+hold("right","d");
+hold("turnleft","q");
+hold("turnright","e");
+
+function animate(){
+ requestAnimationFrame(animate);
+ const speed=.075;
+ if(keys["q"])yaw+=.035;
+ if(keys["e"])yaw-=.035;
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ const side=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+ if(keys["w"]||keys["arrowup"])camera.position.addScaledVector(forward,speed);
+ if(keys["s"]||keys["arrowdown"])camera.position.addScaledVector(forward,-speed);
+ if(keys["a"]||keys["arrowleft"])camera.position.addScaledVector(side,-speed);
+ if(keys["d"]||keys["arrowright"])camera.position.addScaledVector(side,speed);
+
+ camera.position.x=THREE.MathUtils.clamp(camera.position.x,-5.2,5.2);
+ camera.position.z=THREE.MathUtils.clamp(camera.position.z,-5.2,5.2);
+ camera.position.y=1.7;
+ camera.rotation.set(pitch,yaw,0,"YXZ");
+
+ renderer.render(scene,camera);
 }
+animate();
+
+addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
 </script>
 </body>
 </html>
