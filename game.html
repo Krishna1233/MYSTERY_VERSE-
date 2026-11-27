@@ -331,6 +331,33 @@ window.accuse=function(who){
 };
 
 // Keyboard and mobile movement
+
+
+// Mobile touch camera control
+let touchX = 0;
+let touchY = 0;
+
+renderer.domElement.addEventListener("touchstart", function(e) {
+    touchX = e.touches[0].clientX;
+    touchY = e.touches[0].clientY;
+}, { passive: true });
+
+renderer.domElement.addEventListener("touchmove", function(e) {
+    const x = e.touches[0].clientX;
+    const y = e.touches[0].clientY;
+
+    const dx = x - touchX;
+    const dy = y - touchY;
+
+    yaw -= dx * 0.006;
+    pitch -= dy * 0.004;
+
+    pitch = THREE.MathUtils.clamp(pitch, -0.7, 0.7);
+
+    touchX = x;
+    touchY = y;
+}, { passive: true });
+
 addEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);
 addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 
