@@ -1,6 +1,6 @@
 
 import streamlit as st
-
+import streamlit.components.v1 as components
 from core.exploration_engine import ExplorationEngine
 from core.mystery_service import MysteryService
 from core.backgrounds import show_background
@@ -168,103 +168,12 @@ if case:
 
 # MYSTERYVERSE GAME ENGINE
 
-if "current_room" not in st.session_state:
-    st.session_state.current_room = "Reception Hall"
+with open("game.html", "r", encoding="utf-8") as file:
+    game_code = file.read()
 
-if "collected_clues" not in st.session_state:
-    st.session_state.collected_clues = []
-
-room = st.session_state.current_room
-
-st.markdown("""
-<style>
-.game-screen {
-    background: linear-gradient(135deg, #080e1c, #17243b);
-    border: 1px solid #52647c;
-    border-radius: 15px;
-    padding: 20px;
-    color: white;
-    text-align: center;
-}
-</style>
-""", unsafe_allow_html=True)
-
-st.markdown('<div class="game-screen">', unsafe_allow_html=True)
-st.title("🎮 MYSTERYVERSE")
-st.subheader("THE MISSING ARTIFACT")
-st.write("🕯️ Explore • Investigate • Discover")
-st.markdown("</div>", unsafe_allow_html=True)
-
-st.markdown(f"### 📍 Current Location: {room}")
-
-if room == "Reception Hall":
-    st.image(
-        "assets/f31998c2-515e-454e-a3e2-60575b5289b0.png",
-        use_container_width=True
-    )
-    st.write("A mysterious reception hall. Something is hidden here.")
-
-elif room == "Corridor":
-    st.write("🌑 A dark corridor. You hear strange footsteps.")
-
-elif room == "Library":
-    st.write("📚 An old library. Dusty books hide a secret.")
-
-elif room == "Study Room":
-    st.write("🗝️ A private study room. Someone left evidence behind.")
-
-st.divider()
-
-st.subheader("🕹️ MOVE / EXPLORE")
-
-col1, col2 = st.columns(2)
-
-with col1:
-    if st.button("🏛️ Reception Hall", key="room_hall", use_container_width=True):
-        st.session_state.current_room = "Reception Hall"
-        st.rerun()
-
-    if st.button("🌑 Dark Corridor", key="room_corridor", use_container_width=True):
-        st.session_state.current_room = "Corridor"
-        st.rerun()
-
-with col2:
-    if st.button("📚 Old Library", key="room_library", use_container_width=True):
-        st.session_state.current_room = "Library"
-        st.rerun()
-
-    if st.button("🗝️ Study Room", key="room_study", use_container_width=True):
-        st.session_state.current_room = "Study Room"
-        st.rerun()
-
-st.divider()
-
-st.subheader("🔍 INVESTIGATION")
-
-clues = {
-    "Reception Hall": "A mysterious torn invitation",
-    "Corridor": "Strange muddy footprints",
-    "Library": "An old hidden letter",
-    "Study Room": "A broken golden key"
-}
-
-if st.button("🕵️ Investigate This Room", use_container_width=True):
-    clue = clues[room]
-
-    if clue not in st.session_state.collected_clues:
-        st.session_state.collected_clues.append(clue)
-        st.success("🔎 CLUE DISCOVERED: " + clue)
-    else:
-        st.info("You have already discovered this clue.")
-
-st.divider()
-
-st.subheader("🎒 YOUR EVIDENCE INVENTORY")
-
-if st.session_state.collected_clues:
-    for clue in st.session_state.collected_clues:
-        st.write("🔐 " + clue)
-else:
-    st.write("No clues collected yet. Start investigating!")
-
-st.caption("Every clue brings you closer to the hidden truth.")
+components.html(
+    game_code,
+    height=750,
+    scrolling=False
+)
+ 
