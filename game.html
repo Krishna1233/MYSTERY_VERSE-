@@ -2,205 +2,496 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MYSTERYVERSE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MYSTERYVERSE 3D</title>
 
 <style>
 * { box-sizing: border-box; }
 
 body {
     margin: 0;
+    overflow: hidden;
     background: #050812;
     color: white;
-    font-family: Arial, sans-serif;
-}
-
-header {
-    padding: 15px;
-    text-align: center;
-    background: #101a2d;
-    letter-spacing: 3px;
-    border-bottom: 1px solid #53617a;
+    font-family: Arial;
 }
 
 #game {
     position: relative;
-    height: 72vh;
-    min-height: 400px;
-    overflow: hidden;
-    background:
-    linear-gradient(90deg, rgba(0,0,0,.7), transparent, rgba(0,0,0,.7)),
-    linear-gradient(#111b2c, #050812);
-}
-
-.wall {
-    position: absolute;
-    inset: 0 8% 35%;
-    background: linear-gradient(135deg,#273449,#101827);
-    border: 5px solid #48536a;
-}
-
-.door {
-    position: absolute;
-    width: 100px;
-    height: 190px;
-    bottom: 0;
-    left: 43%;
-    background: linear-gradient(90deg,#321c13,#70432a,#28170f);
-    border: 5px solid #b18a51;
-    transform-origin: left;
-    transition: transform 1s;
-    cursor: pointer;
-}
-
-.door.open {
-    transform: perspective(400px) rotateY(-75deg);
-}
-
-.lamp {
-    position: absolute;
-    top: 18%;
-    left: 47%;
-    width: 70px;
-    height: 70px;
-    border-radius: 50%;
-    background: #ffe3a0;
-    box-shadow: 0 0 50px 25px rgba(255,210,100,.3);
-}
-
-.floor {
-    position: absolute;
-    bottom: 0;
-    height: 35%;
     width: 100%;
-    background: repeating-linear-gradient(
-        90deg,#201d1c 0 80px,#302a25 80px 160px
-    );
-    perspective: 300px;
+    height: 780px;
+    max-height: 90vh;
+    background: #080e1c;
 }
 
-#player {
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+#hud {
     position: absolute;
-    bottom: 12%;
-    left: 50%;
-    font-size: 42px;
-    transition: left .2s;
-    z-index: 5;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
 }
 
-.clue {
-    position: absolute;
-    bottom: 18%;
-    left: 25%;
-    font-size: 32px;
-    cursor: pointer;
-    animation: glow 1.5s infinite alternate;
-}
-
-@keyframes glow {
-    from { filter: drop-shadow(0 0 3px gold); }
-    to { filter: drop-shadow(0 0 18px gold); }
+.panel {
+    background: #101b30dd;
+    border: 1px solid #b18a51;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 13px;
 }
 
 #message {
-    padding: 12px;
+    position: absolute;
+    top: 65px;
+    left: 5%;
+    width: 90%;
     text-align: center;
-    color: #f4d58a;
+    color: #ffdc91;
+    background: #080e1cbb;
+    padding: 10px;
+    border-radius: 8px;
 }
 
-.controls {
+#controls {
+    position: absolute;
+    bottom: 15px;
+    left: 0;
+    right: 0;
     display: flex;
-    justify-content: center;
-    gap: 12px;
-    padding: 12px;
+    justify-content: space-around;
+    align-items: center;
 }
 
 button {
-    padding: 13px 20px;
-    background: #172943;
+    background: #172943ee;
     color: white;
     border: 1px solid #b18a51;
-    border-radius: 8px;
+    border-radius: 12px;
+    padding: 14px;
     font-size: 16px;
+    touch-action: none;
+}
+
+#movement {
+    display: grid;
+    grid-template-columns: 48px 48px 48px;
+    gap: 5px;
+}
+
+#movement button {
+    padding: 12px 4px;
+}
+
+#actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#start {
+    position: absolute;
+    inset: 0;
+    background: #050812ee;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+}
+
+#start h1 {
+    letter-spacing: 4px;
+    color: #e7c17a;
+}
+
+#start button {
+    margin-top: 20px;
+    padding: 16px 25px;
 }
 </style>
 </head>
 
 <body>
 
-<header>
-<h2>🛡️ MYSTERYVERSE</h2>
-<p>THE MISSING ARTIFACT</p>
-</header>
-
 <div id="game">
-    <div class="wall">
-        <div class="lamp"></div>
-        <div class="door" id="door"
-             onclick="openDoor()"></div>
-    </div>
 
-    <div class="floor"></div>
-    <div id="player">🕵️</div>
-    <div class="clue" onclick="findClue()">📜</div>
+<div id="hud">
+    <div class="panel">🛡️ MYSTERYVERSE</div>
+    <div class="panel">📍 RECEPTION HALL</div>
 </div>
 
 <div id="message">
-You entered the mysterious reception hall...
+    Enter the mansion and discover its secrets.
 </div>
 
-<div class="controls">
-<button onclick="move(-1)">⬅️ LEFT</button>
-<button onclick="move(1)">RIGHT ➡️</button>
-<button onclick="openDoor()">🚪 OPEN DOOR</button>
+<div id="controls">
+
+    <div id="movement">
+        <span></span>
+        <button id="forward">⬆️</button>
+        <span></span>
+        <button id="left">⬅️</button>
+        <button id="back">⬇️</button>
+        <button id="right">➡️</button>
+    </div>
+
+    <div id="actions">
+        <button id="investigate">🔍 INVESTIGATE</button>
+        <button id="door">🚪 OPEN DOOR</button>
+        <button id="sound">🔊 SOUND ON</button>
+    </div>
+
 </div>
 
-<div class="controls">
-<button onclick="findClue()">🔍 INVESTIGATE</button>
-<button onclick="toggleSound()">🔊 SOUND</button>
+<div id="start">
+    <h1>MYSTERYVERSE</h1>
+    <h3>THE MISSING ARTIFACT</h3>
+    <p>A secret is waiting inside the mansion...</p>
+    <button id="begin">▶ ENTER THE MYSTERY</button>
 </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <script>
-let position = 50;
-let found = false;
+
+if (!window.THREE) {
+    document.getElementById("message").innerText =
+        "3D engine could not load. Check your internet connection.";
+    throw new Error("Three.js failed to load");
+}
+
+const game = document.getElementById("game");
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x080e1c);
+scene.fog = new THREE.Fog(0x080e1c, 5, 17);
+
+const camera = new THREE.PerspectiveCamera(
+    75, game.clientWidth / game.clientHeight, 0.1, 100
+);
+
+camera.position.set(0, 1.65, 4.5);
+camera.rotation.order = "YXZ";
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true
+});
+
+renderer.setSize(game.clientWidth, game.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+
+game.prepend(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0x9baed0, 0x21160d, 1.2));
+
+const light = new THREE.PointLight(0xffcc77, 2.5, 12);
+light.position.set(0, 3.7, 0);
+light.castShadow = true;
+scene.add(light);
+
+function box(w,h,d,x,y,z,color) {
+    const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(w,h,d),
+        new THREE.MeshStandardMaterial({
+            color: color,
+            roughness: 0.8
+        })
+    );
+
+    mesh.position.set(x,y,z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+    return mesh;
+}
+
+// FLOOR
+box(12,0.2,12,0,-0.1,0,0x30251d);
+
+// WALLS
+box(12,5,0.2,0,2.5,6,0x26354c);
+box(0.2,5,12,-6,2.5,0,0x26354c);
+box(0.2,5,12,6,2.5,0,0x26354c);
+
+// BACK WALL WITH DOOR OPENING
+box(4.8,5,0.2,-3.6,2.5,-6,0x26354c);
+box(4.8,5,0.2,3.6,2.5,-6,0x26354c);
+box(2.4,1.7,0.2,0,4.15,-6,0x26354c);
+
+// CEILING
+box(12,0.2,12,0,5,0,0x121d30);
+
+// DOOR FRAME
+box(2.35,0.15,0.35,0,3.1,-5.9,0xb18a51);
+box(0.15,3,0.35,-1.1,1.5,-5.9,0xb18a51);
+box(0.15,3,0.35,1.1,1.5,-5.9,0xb18a51);
+
+// MOVING DOOR
+const doorPivot = new THREE.Group();
+doorPivot.position.set(-1,0,-5.8);
+scene.add(doorPivot);
+
+const doorMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(2,3,0.15),
+    new THREE.MeshStandardMaterial({
+        color: 0x603a24,
+        roughness: 0.6
+    })
+);
+
+doorMesh.position.set(1,1.5,0);
+doorPivot.add(doorMesh);
+
+const knob = new THREE.Mesh(
+    new THREE.SphereGeometry(0.08,16,16),
+    new THREE.MeshStandardMaterial({
+        color: 0xffd36c,
+        metalness: 0.7
+    })
+);
+
+knob.position.set(1.75,1.5,0.12);
+doorPivot.add(knob);
+
+// DECORATIVE TABLE
+box(2,0.2,1,2,0.9,-1.5,0x57351f);
+box(0.15,1,0.15,1.2,0.4,-1.8,0x39251a);
+box(0.15,1,0.15,2.8,0.4,-1.8,0x39251a);
+box(0.15,1,0.15,1.2,0.4,-1.2,0x39251a);
+box(0.15,1,0.15,2.8,0.4,-1.2,0x39251a);
+
+// HIDDEN CLUE
+const clue = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.22,1),
+    new THREE.MeshStandardMaterial({
+        color: 0xffd36c,
+        emissive: 0xffa500,
+        emissiveIntensity: 2
+    })
+);
+
+clue.position.set(2,1.25,-1.5);
+scene.add(clue);
+
+const clueLight = new THREE.PointLight(0xffbd48,1.5,3);
+clueLight.position.copy(clue.position);
+scene.add(clueLight);
+
+// MOVEMENT
+let moving = {
+    forward:false,
+    back:false,
+    left:false,
+    right:false
+};
+
+function bindMove(id, direction) {
+    const button = document.getElementById(id);
+
+    button.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        moving[direction] = true;
+    });
+
+    ["pointerup","pointerleave","pointercancel"].forEach(event => {
+        button.addEventListener(event, () => {
+            moving[direction] = false;
+        });
+    });
+}
+
+bindMove("forward","forward");
+bindMove("back","back");
+bindMove("left","left");
+bindMove("right","right");
+
+let yaw = 0;
+let pitch = 0;
+let dragging = false;
+let lastX = 0;
+let lastY = 0;
+
+renderer.domElement.addEventListener("pointerdown", e => {
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+});
+
+window.addEventListener("pointerup", () => dragging = false);
+
+window.addEventListener("pointermove", e => {
+    if (!dragging) return;
+
+    yaw -= (e.clientX-lastX)*0.004;
+    pitch -= (e.clientY-lastY)*0.004;
+
+    pitch = Math.max(-0.8,Math.min(0.8,pitch));
+
+    camera.rotation.set(pitch,yaw,0);
+
+    lastX = e.clientX;
+    lastY = e.clientY;
+});
+
+// KEYBOARD
+window.addEventListener("keydown", e => {
+    if (e.key === "w" || e.key === "ArrowUp") moving.forward=true;
+    if (e.key === "s" || e.key === "ArrowDown") moving.back=true;
+    if (e.key === "a" || e.key === "ArrowLeft") moving.left=true;
+    if (e.key === "d" || e.key === "ArrowRight") moving.right=true;
+});
+
+window.addEventListener("keyup", e => {
+    if (e.key === "w" || e.key === "ArrowUp") moving.forward=false;
+    if (e.key === "s" || e.key === "ArrowDown") moving.back=false;
+    if (e.key === "a" || e.key === "ArrowLeft") moving.left=false;
+    if (e.key === "d" || e.key === "ArrowRight") moving.right=false;
+});
+
+// SOUND
+let audio = null;
 let soundOn = false;
 
-function move(direction) {
-    position += direction * 5;
-    position = Math.max(5, Math.min(90, position));
-    document.getElementById("player").style.left =
-        position + "%";
+function playTone(freq,duration) {
+    if (!soundOn) return;
+
+    if (!audio) audio = new AudioContext();
+
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+
+    osc.frequency.value = freq;
+    gain.gain.value = 0.08;
+
+    osc.connect(gain);
+    gain.connect(audio.destination);
+
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,audio.currentTime+duration
+    );
+    osc.stop(audio.currentTime+duration);
 }
 
-function openDoor() {
-    document.getElementById("door").classList.toggle("open");
-    document.getElementById("message").innerText =
-        "🚪 The mysterious door is moving...";
-}
+document.getElementById("sound").onclick = async () => {
+    audio = audio || new AudioContext();
+    await audio.resume();
+    soundOn = !soundOn;
 
-function findClue() {
-    if (!found) {
-        found = true;
+    document.getElementById("sound").innerText =
+        soundOn ? "🔊 SOUND ON" : "🔇 SOUND OFF";
+
+    if (soundOn) playTone(440,0.3);
+};
+
+// INVESTIGATION
+let discovered = false;
+
+document.getElementById("investigate").onclick = () => {
+    const raycaster = new THREE.Raycaster();
+
+    raycaster.setFromCamera(
+        new THREE.Vector2(0,0),camera
+    );
+
+    const hits = raycaster.intersectObject(clue);
+
+    if (hits.length > 0 && !discovered) {
+        discovered = true;
+        clue.visible = false;
+        clueLight.visible = false;
+
         document.getElementById("message").innerText =
-            "🔎 CLUE FOUND: A mysterious invitation!";
-        document.querySelector(".clue").innerText = "✅";
+            "🔎 CLUE FOUND: A mysterious golden artifact!";
+
+        playTone(880,0.5);
+    } else if (discovered) {
+        document.getElementById("message").innerText =
+            "You have already collected this clue.";
     } else {
         document.getElementById("message").innerText =
-            "You already discovered this clue.";
+            "Look towards the glowing object on the table.";
     }
-}
+};
 
-function toggleSound() {
-    soundOn = !soundOn;
+// DOOR ANIMATION
+let doorOpen = false;
+
+document.getElementById("door").onclick = () => {
+    doorOpen = !doorOpen;
+
+    playTone(120,0.6);
+
     document.getElementById("message").innerText =
-        soundOn ? "Sound enabled." : "Sound disabled.";
+        doorOpen ? "🚪 The mysterious door is opening..." :
+        "The door has closed.";
+
+};
+
+// START
+document.getElementById("begin").onclick = () => {
+    document.getElementById("start").style.display="none";
+    playTone(330,0.5);
+};
+
+// GAME LOOP
+function animate() {
+    requestAnimationFrame(animate);
+
+    const speed = 0.055;
+
+    if (moving.forward) {
+        camera.position.x -= Math.sin(yaw)*speed;
+        camera.position.z -= Math.cos(yaw)*speed;
+    }
+
+    if (moving.back) {
+        camera.position.x += Math.sin(yaw)*speed;
+        camera.position.z += Math.cos(yaw)*speed;
+    }
+
+    if (moving.left) {
+        camera.position.x -= Math.cos(yaw)*speed;
+        camera.position.z += Math.sin(yaw)*speed;
+    }
+
+    if (moving.right) {
+        camera.position.x += Math.cos(yaw)*speed;
+        camera.position.z -= Math.sin(yaw)*speed;
+    }
+
+    camera.position.x = Math.max(-5,Math.min(5,camera.position.x));
+    camera.position.z = Math.max(-5.5,Math.min(5.5,camera.position.z));
+
+    doorPivot.rotation.y +=
+        ((doorOpen ? -1.3 : 0)-doorPivot.rotation.y)*0.06;
+
+    clue.rotation.y += 0.025;
+    clue.position.y = 1.25 + Math.sin(Date.now()*0.002)*0.08;
+
+    renderer.render(scene,camera);
 }
 
-document.addEventListener("keydown", function(e) {
-    if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") move(-1);
-    if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") move(1);
-});
-</script>
+animate();
 
+window.addEventListener("resize", () => {
+    camera.aspect = game.clientWidth/game.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(game.clientWidth,game.clientHeight);
+});
+
+</script>
 </body>
 </html>
