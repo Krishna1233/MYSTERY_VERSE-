@@ -30,9 +30,8 @@ if "current_case" not in st.session_state:
 
 if st.button("Start New Investigation"):
     try:
-        case=st.session
-_state.mystery
-_service.create_case()
+        case=st.session_
+state.mystery_service.create_case()
         st.session_state.current
 _case= case
 
