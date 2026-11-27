@@ -164,3 +164,11 @@ if case:
 
         for item in st.session_state.story["evidence_discovery"]:
             st.write(item)
+
+st.subheader("🏛️ Reception Hall")
+
+st.image(
+    "assets/f31998c2-515e-454e-a3e2-60575b5289b0.png",
+    caption="Reception Hall",
+    use_container_width=True
+)
