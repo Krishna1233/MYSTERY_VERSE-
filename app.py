@@ -168,12 +168,13 @@ if case:
 
 # MYSTERYVERSE GAME ENGINE
 
+import streamlit.components.v1 as components
+
 with open("game.html", "r", encoding="utf-8") as file:
     game_code = file.read()
 
 components.html(
     game_code,
-    height=750,
+    height=900,
     scrolling=False
 )
- 
