@@ -161,3 +161,4 @@ class InvestigationEngine:
         self.investigations.clear()
 
         return True
+
