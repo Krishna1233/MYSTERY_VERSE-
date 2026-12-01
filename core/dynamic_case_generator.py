@@ -78,8 +78,9 @@ class DynamicCaseGenerator:
             suspects=deepcopy(blueprint["suspects"]),
             evidence=deepcopy(blueprint["evidence"]),
             solution=blueprint["solution"],
-culprit=blueprint["culprit"],
-difficulty=blueprint.get("difficulty", "Medium")
+            culprit=blueprint["culprit"],
+            difficulty=blueprint.get("difficulty", "Medium")
+        )
 
         self.validate_case(case)
 
@@ -135,6 +136,11 @@ difficulty=blueprint.get("difficulty", "Medium")
         if not isinstance(case.evidence, list) or len(case.evidence) < 2:
             raise ValueError(
                 "At least two evidence items are required."
+            )
+
+        if case.culprit not in case.suspects:
+            raise ValueError(
+                "Generated case culprit must be a valid suspect."
             )
 
         return True
