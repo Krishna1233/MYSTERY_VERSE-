@@ -77,8 +77,9 @@ class DynamicCaseGenerator:
             location=blueprint["location"],
             suspects=deepcopy(blueprint["suspects"]),
             evidence=deepcopy(blueprint["evidence"]),
-            solution=blueprint["solution"]
-        )
+            solution=blueprint["solution"],
+culprit=blueprint["culprit"],
+difficulty=blueprint.get("difficulty", "Medium")
 
         self.validate_case(case)
 
