@@ -143,3 +143,4 @@ class TimelineEngine:
         self.events.clear()
 
         return True
+
