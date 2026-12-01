@@ -10,6 +10,7 @@ from copy import deepcopy
 
 from core.mystery_engine import MysteryCase
 from core.mystery_data import MYSTERY_BLUEPRINTS
+from core.validation_engine import ValidationEngine
 
 
 class DynamicCaseGenerator:
@@ -17,6 +18,7 @@ class DynamicCaseGenerator:
     def __init__(self, seed=None):
 
         self.random = random.Random(seed)
+        self.validation_engine = ValidationEngine()
 
         if not isinstance(MYSTERY_BLUEPRINTS, list):
             raise TypeError(
@@ -28,37 +30,53 @@ class DynamicCaseGenerator:
                 "No mystery blueprints available."
             )
 
-        self.blueprints = MYSTERY_BLUEPRINTS
+        self.blueprints = deepcopy(MYSTERY_BLUEPRINTS)
+
+        self.validate_all_blueprints()
 
     # ========================================================
-    # 1. GENERATE SINGLE MYSTERY CASE
+    # 1. VALIDATE ALL BLUEPRINTS
+    # ========================================================
+
+    def validate_all_blueprints(self):
+
+        result = self.validation_engine.validate_blueprints(
+            self.blueprints
+        )
+
+        if not result["valid"]:
+            errors = []
+
+            for item in result["results"]:
+                if not item["result"]["valid"]:
+                    errors.append({
+                        "blueprint_index": item["index"],
+                        "errors": item["result"]["errors"]
+                    })
+
+            raise ValueError(
+                f"Invalid mystery blueprints: {errors}"
+            )
+
+        return result
+
+    # ========================================================
+    # 2. GENERATE SINGLE MYSTERY CASE
     # ========================================================
 
     def generate_case(self):
 
-        blueprint = self.random.choice(
-            self.blueprints
-        )
+        blueprint = self.random.choice(self.blueprints)
 
         self.validate_blueprint(blueprint)
 
         case = MysteryCase(
             case_id=str(uuid.uuid4()),
-
             title=blueprint["case_type"],
-
             description=blueprint["incident"],
-
             location=blueprint["location"],
-
-            suspects=deepcopy(
-                blueprint["suspects"]
-            ),
-
-            evidence=deepcopy(
-                blueprint["evidence"]
-            ),
-
+            suspects=deepcopy(blueprint["suspects"]),
+            evidence=deepcopy(blueprint["evidence"]),
             solution=blueprint["solution"]
         )
 
@@ -67,86 +85,24 @@ class DynamicCaseGenerator:
         return case
 
     # ========================================================
-    # 2. VALIDATE BLUEPRINT
+    # 3. VALIDATE BLUEPRINT
     # ========================================================
 
     def validate_blueprint(self, blueprint):
 
-        if not isinstance(blueprint, dict):
-            raise TypeError(
-                "Blueprint must be a dictionary."
-            )
+        result = self.validation_engine.validate_blueprint(
+            blueprint
+        )
 
-        required_fields = [
-            "case_type",
-            "incident",
-            "location",
-            "suspects",
-            "evidence",
-            "solution"
-        ]
-
-        for field in required_fields:
-
-            if field not in blueprint:
-                raise ValueError(
-                    f"Missing blueprint field: {field}"
-                )
-
-        for field in [
-            "case_type",
-            "incident",
-            "location",
-            "solution"
-        ]:
-
-            value = blueprint[field]
-
-            if not isinstance(value, str) or not value.strip():
-                raise ValueError(
-                    f"Invalid blueprint value: {field}"
-                )
-
-        if not isinstance(blueprint["suspects"], list):
-            raise TypeError(
-                "Suspects must be a list."
-            )
-
-        if not isinstance(blueprint["evidence"], list):
-            raise TypeError(
-                "Evidence must be a list."
-            )
-
-        if len(blueprint["suspects"]) < 2:
+        if not result["valid"]:
             raise ValueError(
-                "At least two suspects are required."
-            )
-
-        if len(blueprint["evidence"]) < 2:
-            raise ValueError(
-                "At least two evidence items are required."
-            )
-
-        if not all(
-            isinstance(item, str) and item.strip()
-            for item in blueprint["suspects"]
-        ):
-            raise ValueError(
-                "Every suspect must be a non-empty string."
-            )
-
-        if not all(
-            isinstance(item, str) and item.strip()
-            for item in blueprint["evidence"]
-        ):
-            raise ValueError(
-                "Every evidence item must be a non-empty string."
+                f"Invalid blueprint: {result['errors']}"
             )
 
         return True
 
     # ========================================================
-    # 3. VALIDATE GENERATED CASE
+    # 4. VALIDATE GENERATED CASE
     # ========================================================
 
     def validate_case(self, case):
@@ -156,31 +112,34 @@ class DynamicCaseGenerator:
                 "Generated object must be a MysteryCase."
             )
 
-        if not case.case_id:
-            raise ValueError("Case ID is missing.")
+        required_values = {
+            "case_id": case.case_id,
+            "title": case.title,
+            "description": case.description,
+            "location": case.location,
+            "solution": case.solution
+        }
 
-        if not case.title:
-            raise ValueError("Case title is missing.")
+        for field, value in required_values.items():
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(
+                    f"Invalid generated case field: {field}"
+                )
 
-        if not case.description:
-            raise ValueError("Case description is missing.")
+        if not isinstance(case.suspects, list) or len(case.suspects) < 2:
+            raise ValueError(
+                "At least two suspects are required."
+            )
 
-        if not case.location:
-            raise ValueError("Case location is missing.")
-
-        if not case.suspects:
-            raise ValueError("Case suspects are missing.")
-
-        if not case.evidence:
-            raise ValueError("Case evidence is missing.")
-
-        if not case.solution:
-            raise ValueError("Case solution is missing.")
+        if not isinstance(case.evidence, list) or len(case.evidence) < 2:
+            raise ValueError(
+                "At least two evidence items are required."
+            )
 
         return True
 
     # ========================================================
-    # 4. GENERATE MULTIPLE CASES
+    # 5. GENERATE MULTIPLE CASES
     # ========================================================
 
     def generate_multiple_cases(self, count=5):
@@ -201,7 +160,7 @@ class DynamicCaseGenerator:
         ]
 
     # ========================================================
-    # 5. GET BLUEPRINT COUNT
+    # 6. GET BLUEPRINT COUNT
     # ========================================================
 
     def get_blueprint_count(self):
@@ -209,7 +168,7 @@ class DynamicCaseGenerator:
         return len(self.blueprints)
 
     # ========================================================
-    # 6. GET AVAILABLE MYSTERY TYPES
+    # 7. GET AVAILABLE MYSTERY TYPES
     # ========================================================
 
     def get_mystery_types(self):
@@ -217,8 +176,6 @@ class DynamicCaseGenerator:
         return [
             blueprint["case_type"]
             for blueprint in self.blueprints
-            if isinstance(blueprint, dict)
-            and isinstance(blueprint.get("case_type"), str)
         ]
 
 
