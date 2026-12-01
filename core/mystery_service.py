@@ -1,4 +1,9 @@
 
+# ============================================================
+# MYSTERYVERSE - MYSTERY SERVICE
+# Central Engine Integration System
+# ============================================================
+
 from core.dynamic_case_generator import DynamicCaseGenerator
 from core.character_engine import CharacterEngine
 from core.validation_engine import ValidationEngine
@@ -29,6 +34,7 @@ from core.solution_engine import SolutionEngine
 class MysteryService:
 
     def __init__(self):
+
         self.dynamic_case_generator = DynamicCaseGenerator()
         self.mystery_engine = MysteryEngine()
         self.evidence_engine = EvidenceEngine()
@@ -56,7 +62,12 @@ class MysteryService:
         self.risk_engine = RiskEngine()
         self.notification_engine = NotificationEngine()
 
+    # ========================================================
+    # 1. CREATE CASE
+    # ========================================================
+
     def create_case(self):
+
         case = self.dynamic_case_generator.generate_case()
 
         self.mystery_engine.register_case(case)
@@ -64,7 +75,8 @@ class MysteryService:
         self.solution_engine.register_solution(
             case.case_id,
             case.solution,
-            case.evidence
+            case.evidence,
+            culprit=case.culprit
         )
 
         self.memory_engine.remember(
@@ -75,13 +87,28 @@ class MysteryService:
 
         return case
 
+    # ========================================================
+    # 2. CREATE DYNAMIC CASE
+    # ========================================================
+
     def create_dynamic_case(self):
+
         return self.create_case()
 
+    # ========================================================
+    # 3. GET CASE
+    # ========================================================
+
     def get_case(self, case_id):
+
         return self.mystery_engine.get_case(case_id)
 
+    # ========================================================
+    # 4. ANALYZE CASE EVIDENCE
+    # ========================================================
+
     def analyze_case_evidence(self, case_id):
+
         case = self.get_case(case_id)
 
         if not case:
@@ -91,13 +118,19 @@ class MysteryService:
             case.evidence
         )
 
+    # ========================================================
+    # 5. GENERATE STORY
+    # ========================================================
+
     def generate_story(self, case_id):
+
         case = self.get_case(case_id)
 
         if not case:
             return None
 
         case_data = {
+            "case_id": case.case_id,
             "title": case.title,
             "description": case.description,
             "location": case.location,
@@ -107,7 +140,12 @@ class MysteryService:
 
         return self.story_engine.generate_story(case_data)
 
+    # ========================================================
+    # 6. GENERATE CHARACTERS
+    # ========================================================
+
     def generate_characters(self, case_id):
+
         case = self.get_case(case_id)
 
         if not case:
@@ -117,7 +155,12 @@ class MysteryService:
             case.suspects
         )
 
+    # ========================================================
+    # 7. START INVESTIGATION
+    # ========================================================
+
     def start_investigation(self, case_id):
+
         if not self.get_case(case_id):
             return False
 
@@ -125,12 +168,31 @@ class MysteryService:
             case_id
         )
 
+    # ========================================================
+    # 8. COLLECT EVIDENCE
+    # ========================================================
+
     def collect_evidence(self, case_id, evidence):
+
+        if not self.get_case(case_id):
+            return False
+
         return self.investigation_engine.collect_evidence(
-            case_id, evidence
+            case_id,
+            evidence
         )
 
-    def verify_solution(self, case_id, collected_evidence):
+    # ========================================================
+    # 9. VERIFY SOLUTION AND SUSPECT
+    # ========================================================
+
+    def verify_solution(
+        self,
+        case_id,
+        collected_evidence,
+        accused_suspect=None
+    ):
+
         if not self.get_case(case_id):
             return {
                 "success": False,
@@ -138,8 +200,25 @@ class MysteryService:
             }
 
         return self.solution_engine.verify_investigation(
-            case_id, collected_evidence
+            case_id,
+            collected_evidence,
+            accused_suspect=accused_suspect
         )
 
+    # ========================================================
+    # 10. GET INVESTIGATION PROGRESS
+    # ========================================================
+
     def get_investigation_progress(self, case_id):
-        return self.investigation_engine.get_progress(case_id)
+
+        if not self.get_case(case_id):
+            return None
+
+        return self.investigation_engine.get_progress(
+            case_id
+        )
+
+
+# ============================================================
+# END OF MYSTERY SERVICE
+# ============================================================
