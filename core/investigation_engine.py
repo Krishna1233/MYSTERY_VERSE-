@@ -19,6 +19,10 @@ class InvestigationEngine:
         if not isinstance(case_id, str) or not case_id.strip():
             raise ValueError("A valid case ID is required.")
 
+    def _get_timestamp(self):
+
+        return datetime.now(timezone.utc).isoformat()
+
     def start_investigation(self, case_id):
 
         self._validate_case_id(case_id)
@@ -30,7 +34,7 @@ class InvestigationEngine:
             "collected_evidence": [],
             "interviewed_suspects": [],
             "status": "In Progress",
-            "started_at": datetime.now(timezone.utc).isoformat(),
+            "started_at": self._get_timestamp(),
             "completed_at": None
         }
 
@@ -40,7 +44,7 @@ class InvestigationEngine:
 
         investigation = self.investigations.get(case_id)
 
-        if not investigation:
+        if investigation is None:
             return None
 
         if investigation["status"] != "In Progress":
@@ -62,7 +66,9 @@ class InvestigationEngine:
             return False
 
         if evidence not in investigation["collected_evidence"]:
-            investigation["collected_evidence"].append(evidence)
+            investigation["collected_evidence"].append(
+                deepcopy(evidence)
+            )
 
         return True
 
@@ -80,7 +86,9 @@ class InvestigationEngine:
             return False
 
         if suspect not in investigation["interviewed_suspects"]:
-            investigation["interviewed_suspects"].append(suspect)
+            investigation["interviewed_suspects"].append(
+                deepcopy(suspect)
+            )
 
         return True
 
@@ -111,10 +119,7 @@ class InvestigationEngine:
             return False
 
         investigation["status"] = "Completed"
-
-        investigation["completed_at"] = (
-            datetime.now(timezone.utc).isoformat()
-        )
+        investigation["completed_at"] = self._get_timestamp()
 
         return True
 
@@ -126,10 +131,7 @@ class InvestigationEngine:
             return False
 
         investigation["status"] = "Cancelled"
-
-        investigation["completed_at"] = (
-            datetime.now(timezone.utc).isoformat()
-        )
+        investigation["completed_at"] = self._get_timestamp()
 
         return True
 
