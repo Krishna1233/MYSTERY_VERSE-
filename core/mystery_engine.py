@@ -5,7 +5,8 @@
 # ============================================================
 
 from dataclasses import dataclass, field
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict
+from copy import deepcopy
 
 
 # ============================================================
@@ -24,6 +25,8 @@ class MysteryCase:
     evidence: List[str] = field(default_factory=list)
 
     solution: Optional[str] = None
+    culprit: Optional[str] = None
+    difficulty: str = "Medium"
 
 
 # ============================================================
@@ -35,7 +38,6 @@ class MysteryEngine:
     def __init__(self):
 
         self._cases: Dict[str, MysteryCase] = {}
-
 
     # ========================================================
     # 3. REGISTER CASE
@@ -55,10 +57,11 @@ class MysteryEngine:
                 "Case ID already exists."
             )
 
-        self._cases[mystery_case.case_id] = mystery_case
+        self._cases[mystery_case.case_id] = deepcopy(
+            mystery_case
+        )
 
         return True
-
 
     # ========================================================
     # 4. VALIDATE CASE
@@ -66,17 +69,18 @@ class MysteryEngine:
 
     def validate_case(self, mystery_case: MysteryCase):
 
-        if not mystery_case.case_id:
-            raise ValueError("Case ID is required.")
+        for field_name in [
+            "case_id",
+            "title",
+            "description",
+            "location"
+        ]:
+            value = getattr(mystery_case, field_name)
 
-        if not mystery_case.title:
-            raise ValueError("Case title is required.")
-
-        if not mystery_case.description:
-            raise ValueError("Case description is required.")
-
-        if not mystery_case.location:
-            raise ValueError("Case location is required.")
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(
+                    f"{field_name} must be a non-empty string."
+                )
 
         if not isinstance(mystery_case.suspects, list):
             raise TypeError("Suspects must be a list.")
@@ -84,8 +88,42 @@ class MysteryEngine:
         if not isinstance(mystery_case.evidence, list):
             raise TypeError("Evidence must be a list.")
 
-        return True
+        if not mystery_case.suspects:
+            raise ValueError("At least one suspect is required.")
 
+        if not mystery_case.evidence:
+            raise ValueError("At least one evidence item is required.")
+
+        if any(
+            not isinstance(item, str) or not item.strip()
+            for item in mystery_case.suspects
+        ):
+            raise ValueError(
+                "Every suspect must be a non-empty string."
+            )
+
+        if any(
+            not isinstance(item, str) or not item.strip()
+            for item in mystery_case.evidence
+        ):
+            raise ValueError(
+                "Every evidence item must be a non-empty string."
+            )
+
+        if mystery_case.solution is not None:
+            if not isinstance(mystery_case.solution, str):
+                raise TypeError("Solution must be a string.")
+
+        if mystery_case.culprit is not None:
+            if mystery_case.culprit not in mystery_case.suspects:
+                raise ValueError(
+                    "Culprit must be included in suspects."
+                )
+
+        if not isinstance(mystery_case.difficulty, str):
+            raise TypeError("Difficulty must be a string.")
+
+        return True
 
     # ========================================================
     # 5. GET CASE
@@ -93,8 +131,9 @@ class MysteryEngine:
 
     def get_case(self, case_id: str):
 
-        return self._cases.get(case_id)
+        case = self._cases.get(case_id)
 
+        return deepcopy(case) if case is not None else None
 
     # ========================================================
     # 6. LIST ALL CASES
@@ -108,13 +147,14 @@ class MysteryEngine:
                 "title": case.title,
                 "description": case.description,
                 "location": case.location,
-                "suspects": list(case.suspects),
-                "evidence": list(case.evidence),
-                "solution": case.solution
+                "suspects": deepcopy(case.suspects),
+                "evidence": deepcopy(case.evidence),
+                "solution": case.solution,
+                "culprit": case.culprit,
+                "difficulty": case.difficulty
             }
             for case in self._cases.values()
         ]
-
 
     # ========================================================
     # 7. REMOVE CASE
@@ -129,7 +169,6 @@ class MysteryEngine:
 
         return True
 
-
     # ========================================================
     # 8. GET TOTAL CASE COUNT
     # ========================================================
@@ -138,7 +177,6 @@ class MysteryEngine:
 
         return len(self._cases)
 
-
     # ========================================================
     # 9. CHECK CASE EXISTENCE
     # ========================================================
@@ -146,7 +184,6 @@ class MysteryEngine:
     def case_exists(self, case_id: str):
 
         return case_id in self._cases
-
 
     # ========================================================
     # 10. CLEAR ALL CASES
@@ -157,7 +194,6 @@ class MysteryEngine:
         self._cases.clear()
 
         return True
-
 
     # ========================================================
     # 11. GET CASE SUMMARY
@@ -176,7 +212,9 @@ class MysteryEngine:
             "location": case.location,
             "total_suspects": len(case.suspects),
             "total_evidence": len(case.evidence),
-            "has_solution": case.solution is not None
+            "has_solution": case.solution is not None,
+            "has_culprit": case.culprit is not None,
+            "difficulty": case.difficulty
         }
 
 
