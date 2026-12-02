@@ -88,3 +88,102 @@ Framework integration may require additional development.
 This API reference documents the methods exposed by `MysteryService`. Individual engine classes may provide additional methods.
 
 
+---
+
+# DynamicCaseGenerator API Reference
+
+## Overview
+
+`DynamicCaseGenerator` generates mystery cases using predefined mystery blueprints.
+
+It uses the `MysteryCase` model and `ValidationEngine` to validate generated cases.
+
+## 1. Import and Initialize
+
+```python
+from core.dynamic_case_generator import DynamicCaseGenerator
+
+generator = DynamicCaseGenerator()
+```
+
+Optional reproducible random seed:
+
+```python
+generator = DynamicCaseGenerator(seed=42)
+```
+
+Using the same seed with unchanged blueprints and generation sequence allows reproducible selections.
+
+## 2. Available Methods
+
+| Method | Description |
+|---|---|
+| `generate_case()` | Generates one mystery case |
+| `validate_blueprint(blueprint)` | Validates one blueprint |
+| `validate_all_blueprints()` | Validates all loaded blueprints |
+| `validate_case(case)` | Validates a generated MysteryCase |
+| `generate_multiple_cases(count=5)` | Generates multiple cases |
+| `get_blueprint_count()` | Returns the number of available blueprints |
+| `get_mystery_types()` | Returns available mystery case types |
+
+## 3. Generate a Mystery Case
+
+```python
+case = generator.generate_case()
+
+print(case.case_id)
+print(case.title)
+print(case.description)
+print(case.location)
+print(case.suspects)
+print(case.evidence)
+print(case.solution)
+print(case.culprit)
+print(case.difficulty)
+```
+
+## 4. Generate Multiple Cases
+
+```python
+cases = generator.generate_multiple_cases(count=3)
+
+for case in cases:
+    print(case.title)
+```
+
+The count must be an integer between 1 and 100.
+
+## 5. View Available Mystery Types
+
+```python
+mystery_types = generator.get_mystery_types()
+
+print(mystery_types)
+```
+
+## 6. Check Blueprint Count
+
+```python
+total = generator.get_blueprint_count()
+
+print("Available Blueprints:", total)
+```
+
+## 7. Validate a Blueprint
+
+```python
+result = generator.validate_blueprint(blueprint)
+```
+
+Returns `True` when validation succeeds. Invalid blueprints raise a `ValueError`.
+
+## 8. Important Notes
+
+- Mystery blueprints are loaded from `core.mystery_data`.
+- Blueprints are deep-copied when the generator is initialized.
+- Each generated case receives a unique UUID-based case ID.
+- The default difficulty is `Medium` when a blueprint does not specify difficulty.
+- At least two suspects and two evidence items are required by the generated-case validation.
+
+
+
