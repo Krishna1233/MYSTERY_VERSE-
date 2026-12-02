@@ -3205,3 +3205,143 @@ Investigation notes include their own UTC timestamps.
 Returned location data uses deep copies where applicable.
 
 Location records are stored in memory and are not automatically persisted to a database or file.
+
+## PatternEngine
+
+The `PatternEngine` analyzes text and data collections to identify repeated patterns, common keywords, and similarities between different texts or item groups.
+
+### Initialization
+
+```python
+from core.pattern_engine import PatternEngine
+
+pattern_engine = PatternEngine()
+```
+
+### Methods
+
+| Method | Parameters | Description |
+|---|---|---|
+| `extract_patterns(items)` | Items list | Identifies repeated items and their occurrence counts. |
+| `extract_common_words(texts)` | Texts list | Finds the ten most common non-stop words. |
+| `compare_patterns(first_items, second_items)` | Two item collections | Finds common and unique patterns. |
+| `find_keyword_patterns(texts, minimum_count=2)` | Texts, minimum count | Finds keywords appearing in multiple texts. |
+| `analyze_similarity(first_text, second_text)` | Two text strings | Calculates keyword-based similarity
+get_pattern_summary(items)
+
+Items list
+
+Returns a summary of repeated patterns.
+
+Usage Example
+
+from core.pattern_engine import PatternEngine
+
+engine = PatternEngine()
+
+result = engine.extract_patterns([
+    "Museum",
+    "Research Station",
+    "Museum",
+    "Library"
+])
+
+print(result)
+
+similarity = engine.analyze_similarity(
+    "The suspect visited the museum.",
+    "The suspect entered the museum."
+)
+
+print(similarity)
+
+Return Structures
+
+1. extract_patterns()
+
+{
+    "repeated_patterns": [
+        {
+            "pattern": "museum",
+            "occurrences": 2
+        }
+    ],
+    "total_items": 4
+}
+
+2. extract_common_words()
+
+Returns a list of dictionaries containing word and count.
+
+3. compare_patterns()
+
+{
+    "common_patterns": ["museum"],
+    "total_common": 1,
+    "first_only": ["library"],
+    "second_only": ["station"]
+}
+
+4. find_keyword_patterns()
+
+Returns keyword dictionaries containing keyword and occurrences.
+
+5. analyze_similarity()
+
+{
+    "similarity_percentage": 50.0,
+    "common_keywords": ["museum", "suspect"],
+    "is_related": True
+}
+
+The values above are illustrative; actual results depend on the supplied text.
+
+6. get_pattern_summary()
+
+Returns:
+
+total_items
+
+repeated_count
+
+repeated_patterns
+
+Return Behavior
+
+extract_patterns() returns a dictionary containing repeated patterns and total valid items.
+
+extract_common_words() returns up to ten common words.
+
+compare_patterns() returns common, first-only, and second-only patterns.
+
+find_keyword_patterns() returns keywords meeting the minimum occurrence threshold.
+
+analyze_similarity() returns a similarity percentage, common keywords, and a Boolean relationship indicator.
+
+get_pattern_summary() returns a summary dictionary.
+
+find_keyword_patterns() raises ValueError when minimum_count is not a positive integer.
+
+Important Notes
+
+Text normalization uses lowercase conversion through casefold() and whitespace trimming where applicable.
+
+Pattern comparisons are case-insensitive.
+
+Common-word extraction uses alphabetic English words containing at least three characters.
+
+Built-in stop words are excluded from keyword analysis.
+
+extract_common_words() counts every matching word occurrence.
+
+find_keyword_patterns() counts a keyword at most once per input text.
+
+Similarity is calculated using the Jaccard similarity of keyword sets.
+
+The is_related indicator becomes True when similarity is at least 20%.
+
+Similarity is a keyword-overlap estimate, not semantic or AI-powered analysis.
+
+The engine does not verify whether identified patterns represent real evidence or meaningful relationships.
+
+No database persistence is provided
