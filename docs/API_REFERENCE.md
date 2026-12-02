@@ -3000,3 +3000,78 @@ Suspect names are matched using their exact stored spelling.
 Retrieved interview records use deep copies to protect internal data.
 
 Interview records are stored in memory and are not automatically persisted to a database or file.
+
+## EventEngine
+
+The `EventEngine` manages chronological event records for individual mystery cases. It supports event creation, timestamp validation, chronological history, filtering, searching, and event removal.
+
+### Initialization
+
+```python
+from core.event_engine import EventEngine
+
+event_engine = EventEngine()
+```
+
+### Methods
+
+| Method | Parameters | Description |
+|---|---|---|
+| `add_event(case_id, event_type, description, timestamp=None)` | Case ID, event type, description, optional timestamp | Creates and stores an event. |
+| `get_events(case_id)` | Case ID | Returns all events for a case. |
+| `get_event_history(case_id)` | Case ID | Returns events sorted chronologically. |
+| `count_events(case_id)` | Case ID | Returns the total event count. |
+| `get_events_by_type(case_id, event_type)` | Case ID, event type | Filters events by type. |
+| `search_events(case_id, keyword)` | Case ID, keyword | Searches event types and descriptions. |
+| `get_event(case_id, event_id)` | Case ID, event ID | Retrieves a specific event. |
+| `remove_event(case_id, event_id)` | Case ID, event ID | Removes an event. |
+| `get_event_summary(case_id)` | Case ID | Returns total events and event type statistics. |
+| `clear_events(case_id)` | Case ID | Removes all events for a case. |
+
+### Event Record Structure
+
+Each event contains:
+
+```python
+{
+    "event_id": 1,
+    "event_type": "Evidence Collected",
+    "description": "A damaged key was discovered.",
+    "timestamp": "2026-12-02T10:00:00+00:00"
+}
+```
+
+### Usage Example
+
+```python
+event = event_engine.add_event(
+    "CASE-001",
+    "Evidence Collected",
+    "A damaged key was discovered."
+)
+
+history = event_engine.get_event_history("CASE-001")
+
+print(history)
+```
+
+### Return Behavior
+
+- `add_event()` returns the created event dictionary and raises `ValueError` for invalid inputs.
+- `get_events()` and `get_event_history()` return lists of event dictionaries.
+- `count_events()` returns an integer.
+- `get_events_by_type()` and `search_events()` return lists.
+- `get_event()` returns an event dictionary or `None`.
+- `remove_event()` and `clear_events()` return Boolean results.
+- `get_event_summary()` returns `total_events` and `event_types`.
+
+### Important Notes
+
+- Events are stored separately for each case.
+- Event IDs are sequential within a case and are not reused after individual event deletion or clearing the final event, as long as the engine instance remains active.
+- Timestamps must be valid ISO 8601 strings.
+- If no timestamp is supplied, the current UTC timestamp is generated.
+- Chronological sorting normalizes timezone-aware timestamps to UTC. Naive timestamps are treated as UTC.
+- Search and event-type filtering are case-insensitive.
+- Retrieved event records use deep copies.
+- Event records are stored in memory and are not automatically persisted to a database or file.
