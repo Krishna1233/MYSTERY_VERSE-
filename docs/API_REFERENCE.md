@@ -611,3 +611,125 @@ Both methods return `True` when the requested removal succeeds and `False` when 
 - Duplicate suspect names are prevented within the same case, without case sensitivity.
 - Suspect analysis is rule-based and compares names with the supplied culprit.
 - The engine does not
+
+
+## CharacterEngine API Reference
+
+### Overview
+
+`CharacterEngine` generates fictional character profiles for mystery investigations. It assigns randomized personalities, possible motives, and background descriptions to supplied suspects.
+
+### Import
+
+```python
+from core.character_engine import CharacterEngine
+```
+
+### Initialize
+
+```python
+engine = CharacterEngine()
+```
+
+An optional seed can be supplied for reproducible random selections:
+
+```python
+engine = CharacterEngine(seed=42)
+```
+
+### Available Methods
+
+| Method | Description |
+|---|---|
+| `validate_suspects(suspects)` | Validates a list or tuple of suspect names |
+| `generate_characters(suspects)` | Generates profiles for multiple suspects |
+| `generate_character(name)` | Generates one character profile |
+| `validate_character(character)` | Validates a generated character dictionary |
+| `get_character_profile(character)` | Returns a validated character profile |
+| `get_personalities()` | Returns the available personality options |
+| `get_motives()` | Returns the available motive options |
+
+### Generate Multiple Characters
+
+```python
+suspects = [
+    "Curator",
+    "Security Officer",
+    "Researcher"
+]
+
+characters = engine.generate_characters(suspects)
+```
+
+Each generated character contains:
+
+- `name`: Suspect name.
+- `personality`: Randomly selected personality.
+- `possible_motive`: Randomly selected possible motive.
+- `background`: Generated background description.
+
+### Generate One Character
+
+```python
+character = engine.generate_character("Curator")
+```
+
+Returns a character dictionary with the same four fields.
+
+### Validate a Character
+
+```python
+result = engine.validate_character(character)
+```
+
+Returns a dictionary containing `valid` and `message`.
+
+### Get Character Profile
+
+```python
+profile = engine.get_character_profile(character)
+```
+
+Validates the character and returns its profile fields. Raises `ValueError` if validation fails.
+
+### Available Personalities and Motives
+
+```python
+personalities = engine.get_personalities()
+
+motives = engine.get_motives()
+```
+
+The current personality options are:
+
+- Secretive
+- Honest
+- Manipulative
+- Nervous
+- Intelligent
+- Ambitious
+
+The current motive options are:
+
+- Personal revenge
+- Financial benefit
+- Hidden secrets
+- Jealousy
+- Personal protection
+- Unknown reasons
+
+### Validation Rules
+
+- Suspects must be supplied as a list or tuple.
+- At least one suspect is required.
+- Every suspect name must be a non-empty string.
+- Character profiles must contain non-empty string values for all four required fields.
+
+### Important Notes
+
+- Personality and motive selection uses Python's random number generator.
+- A fixed seed can make random selections reproducible when the same operations are performed in the same sequence.
+- Generated motives and personalities are fictional story elements, not factual assessments of real people.
+- The engine does not store generated characters permanently.
+- The background description currently uses a fixed template.
+
