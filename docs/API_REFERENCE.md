@@ -1163,3 +1163,165 @@ print(report)
 - Keyword frequency is a basic counting operation.
 - The engine does not independently identify a culprit or prove criminal responsibility.
 - This engine does not maintain persistent storage or a case history.
+
+## DecisionEngine
+
+**Module:** `core/decision_engine.py`
+
+The `DecisionEngine` records player decisions, maintains decision history, supports undo and removal operations, and generates basic decision statistics.
+
+### Import
+
+```python
+from core.decision_engine import DecisionEngine
+```
+
+### Initialization
+
+```python
+decision_engine = DecisionEngine()
+```
+
+### Methods
+
+#### 1. `record_decision(case_id, decision_id, choice)`
+
+Records a decision for a specific case.
+
+**Returns:** `True` when successfully recorded, otherwise `False`.
+
+Each record contains:
+- `decision_id`
+- `choice`
+- `timestamp` (UTC ISO 8601 string)
+
+#### 2. `record_player_choice(case_id, decision_id, choice, available_choices)`
+
+Validates a player choice against a list of available choices before recording it.
+
+**Returns:**
+
+```python
+{
+    "success": True,
+    "message": "Player choice recorded.",
+    "decision_id": "D001",
+    "choice": "Inspect the library"
+}
+```
+
+Returns a failure dictionary if the available choices are invalid, the selected choice is unavailable, or recording fails.
+
+#### 3. `get_decisions(case_id)`
+
+Returns a deep copy of all recorded decisions for the case.
+
+#### 4. `get_decision_count(case_id)`
+
+Returns the number of recorded decisions for the case.
+
+#### 5. `get_last_decision(case_id)`
+
+Returns a deep copy of the most recent decision, or `None` if no decisions exist.
+
+#### 6. `find_decision(case_id, decision_id)`
+
+Finds a decision by its ID.
+
+Returns a deep copy of the matching decision or `None`.
+
+#### 7. `get_choice_history(case_id)`
+
+Returns a list of recorded player choices in chronological recording order.
+
+#### 8. `get_decision_statistics(case_id)`
+
+Returns basic statistics:
+
+```python
+{
+    "case_id": "CASE001",
+    "total_decisions": 3,
+    "unique_decisions": 3,
+    "choice_counts": {
+        "Inspect the library": 2,
+        "Interview the guard": 1
+    }
+}
+```
+
+`unique_decisions` counts distinct decision IDs. `choice_counts` groups choices using their string representation.
+
+#### 9. `undo_last_decision(case_id)`
+
+Removes and returns the most recently recorded decision.
+
+Returns `None` if no decision exists.
+
+#### 10. `remove_decision(case_id, decision_id)`
+
+Removes a specific decision.
+
+Returns `True` if removed, otherwise `False`.
+
+#### 11. `clear_decisions(case_id)`
+
+Deletes all decision history for one case.
+
+Returns `True` if the case had a recorded history, otherwise `False`.
+
+#### 12. `clear_all_decisions()`
+
+Deletes decision history for every case.
+
+Returns `True`.
+
+#### 13. `has_decisions(case_id)`
+
+Returns `True` if the case has at least one recorded decision, otherwise `False`.
+
+#### 14. `get_total_decisions()`
+
+Returns the total number of recorded decisions across all cases.
+
+### Usage Example
+
+```python
+engine = DecisionEngine()
+
+engine.record_decision(
+    "CASE001",
+    "D001",
+    "Inspect the library"
+)
+
+engine.record_player_choice(
+    "CASE001",
+    "D002",
+    "Interview the guard",
+    [
+        "Inspect the library",
+        "Interview the guard"
+    ]
+)
+
+history = engine.get_decisions("CASE001")
+
+statistics = engine.get_decision_statistics(
+    "CASE001"
+)
+
+print(history)
+print(statistics)
+```
+
+### Important Notes
+
+- All decision history is stored in memory.
+- Data is lost when the engine instance is destroyed.
+- Timestamps are generated in UTC.
+- Returned decision records are deep copies.
+- Undo and removal operations modify the stored history.
+- Duplicate decision IDs are rejected after the duplicate-ID validation improvement.
+- This engine records choices but does not evaluate whether a choice is logically correct.
+- This engine does not provide database persistence.
