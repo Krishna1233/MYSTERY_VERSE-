@@ -2789,3 +2789,104 @@ print(redacted)
 - `validate_text_list()` accepts an empty list.
 - Non-string inputs passed to `mask_sensitive_data()` or `redact_sensitive_data()` return an empty string.
 - The engine does not store data or maintain a persistent security history.
+
+
+## ClueEngine
+
+The `ClueEngine` manages clues associated with individual mystery cases. It supports clue registration, hidden clue discovery, category filtering, searching, and clue statistics.
+
+### Initialization
+
+```python
+from core.clue_engine import ClueEngine
+
+clue_engine = ClueEngine()
+```
+
+### Supported Categories
+
+- General
+- Physical
+- Digital
+- Witness
+- Document
+- Forensic
+- Environmental
+
+### Methods
+
+| Method | Parameters | Description |
+|---|---|---|
+| `add_clue(case_id, clue_id, description, category="General", hidden=False)` | Case ID, clue ID, description, category, hidden | Registers a new clue. |
+| `discover_clue(case_id, clue_id)` | Case ID, clue ID | Marks a clue as discovered. |
+| `get_discovered_clues(case_id)` | Case ID | Returns discovered clues. |
+| `get_all_clues(case_id)` | Case ID | Returns all clues,
+
+Clue Record Structure
+
+Each clue contains:
+
+{
+    "description": "A damaged key was found near the entrance.",
+    "category": "Physical",
+    "hidden": True,
+    "discovered": False,
+    "created_at": "2026-12-02T10:00:00+00:00",
+    "discovered_at": None
+}
+
+Usage Example
+
+clue_engine.add_clue(
+    "CASE-001",
+    "CLUE-001",
+    "A damaged key was found near the entrance.",
+    category="Physical",
+    hidden=True
+)
+
+clue_engine.discover_clue("CASE-001", "CLUE-001")
+
+clues = clue_engine.get_discovered_clues("CASE-001")
+print(clues)
+
+Return Behavior
+
+add_clue() returns True on success and raises ValueError for invalid input or duplicate clue IDs.
+
+discover_clue() returns True if the clue exists, otherwise False.
+
+get_discovered_clues() and get_all_clues() return dictionaries.
+
+get_clue() returns a clue dictionary or None.
+
+count_discovered_clues() and count_all_clues() return integers.
+
+search_clues() returns a list of matching clue records.
+
+get_clues_by_category() returns a dictionary.
+
+remove_clue() and clear_case_clues() return Boolean results.
+
+get_clue_statistics() returns total, discovered, and undiscovered counts.
+
+Important Notes
+
+Clues are stored separately for each case in memory.
+
+Hidden clues are not included in discovered-clue results until discovered.
+
+All timestamps use UTC ISO 8601 format.
+
+discovered_at is set when a clue is first discovered.
+
+Re-discovering an already discovered clue returns True without changing its original discovery timestamp.
+
+Category matching is case-insensitive when filtering.
+
+Category registration accepts only the predefined categories.
+
+The engine does not independently verify whether a clue is authentic or relevant to a mystery.
+
+Clue data is not automatically persisted to a database or file.
+
