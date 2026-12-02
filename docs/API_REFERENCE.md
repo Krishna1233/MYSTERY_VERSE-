@@ -1325,3 +1325,141 @@ print(statistics)
 - Duplicate decision IDs are rejected after the duplicate-ID validation improvement.
 - This engine records choices but does not evaluate whether a choice is logically correct.
 - This engine does not provide database persistence.
+
+
+## TwistEngine
+
+**Module:** `core/twist_engine.py`
+
+The `TwistEngine` generates predefined mystery plot twists, records case-specific twist history, and provides methods for searching and managing twists.
+
+### Import
+
+```python
+from core.twist_engine import TwistEngine
+```
+
+### Initialization
+
+```python
+engine = TwistEngine()
+```
+
+An optional seed can be provided for reproducible random selection:
+
+```python
+engine = TwistEngine(seed=42)
+```
+
+### Methods
+
+#### 1. `generate_twist(used_twists=None)`
+
+Randomly selects one available predefined twist.
+
+**Parameters:**
+- `used_twists` — Optional list, tuple, or set of previously used twists.
+
+**Returns:** A twist string, or `None` when all predefined twists have been used.
+
+#### 2. `generate_multiple_twists(count=3, used_twists=None)`
+
+Randomly selects multiple unique twists.
+
+**Parameters:**
+- `count` — Number of twists requested; must be a positive integer.
+- `used_twists` — Optional collection of previously used twists.
+
+**Returns:** A list of selected twist strings. The returned list may contain fewer items than requested if insufficient twists remain.
+
+#### 3. `generate_case_twist(case_id)`
+
+Generates and records one unused twist for a case.
+
+**Returns:**
+
+```python
+{
+    "twist_id": "TW-001",
+    "twist": "A trusted character is hiding an important secret."
+}
+```
+
+Returns `None` when no unused twists remain.
+
+Raises `ValueError` for an invalid case ID.
+
+#### 4. `get_twist_history(case_id)`
+
+Returns a deep copy of all recorded twists for a case.
+
+#### 5. `get_last_twist(case_id)`
+
+Returns the most recently recorded twist, or `None` if history is empty.
+
+#### 6. `get_twist_count(case_id)`
+
+Returns the number of currently recorded twists for a case.
+
+#### 7. `get_remaining_twist_count(case_id)`
+
+Returns the number of predefined twists not currently recorded for that case.
+
+#### 8. `find_twist(case_id, twist_id)`
+
+Searches for a twist by its ID.
+
+Returns a deep copy of the matching record or `None`.
+
+#### 9. `remove_twist(case_id, twist_id)`
+
+Removes a specific twist record.
+
+Returns `True` if removed, otherwise `False`.
+
+#### 10. `clear_twists(case_id)`
+
+Deletes all recorded twists for one case.
+
+Returns `True` if history existed, otherwise `False`.
+
+#### 11. `clear_all_twists()`
+
+Clears all recorded twist histories.
+
+Returns `True`.
+
+#### 12. `get_available_twists(case_id)`
+
+Returns a list of predefined twists that have not been recorded for the specified case.
+
+### Usage Example
+
+```python
+engine = TwistEngine(seed=42)
+
+first_twist = engine.generate_case_twist("CASE001")
+
+second_twist = engine.generate_case_twist("CASE001")
+
+history = engine.get_twist_history("CASE001")
+
+available = engine.get_available_twists("CASE001")
+
+print(first_twist)
+print(second_twist)
+print(history)
+print(available)
+```
+
+### Important Notes
+
+- The engine uses six predefined twist templates.
+- Twists are randomly selected; they are not generated using AI.
+- The current implementation does not analyze case details when selecting a twist.
+- Case-specific history is maintained separately for each case ID.
+- Twist history is stored in memory and is not permanently persisted.
+- Removing a twist makes its template available for selection again.
+- Twist IDs use sequential counters after the ID collision improvement.
+- Clearing history does not reset the ID counter.
+- A generated twist is a fictional plot suggestion, not a factual conclusion about a suspect or incident.
