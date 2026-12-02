@@ -2890,3 +2890,113 @@ The engine does not independently verify whether a clue is authentic or relevant
 
 Clue data is not automatically persisted to a database or file.
 
+## InterviewEngine
+
+The `InterviewEngine` stores suspect interview records for individual mystery cases. It supports recording answers, retrieving interviews, comparing repeated answers, searching records, and identifying differences between answers to the same question.
+
+### Initialization
+
+```python
+from core.interview_engine import InterviewEngine
+
+interview_engine = InterviewEngine()
+```
+
+### Methods
+
+| Method | Parameters | Description |
+|---|---|---|
+| `record_answer(case_id, suspect, question, answer)` | Case ID, suspect, question, answer | Records a suspect's answer to an interview question. |
+| `get_interview(case_id, suspect)` | Case ID, suspect | Retrieves all answers recorded for a suspect. |
+| `get_all_interviews(case_id)` | Case ID | Retrieves all interviews for a case. |
+| `compare_answers(case_id, suspect, question)` | Case ID, suspect, question | Compares repeated answers to the same question. |
+| `get_suspects(case_id)` | Case ID | Returns suspects with interview records. |
+| `get_interview_count(case_id, suspect=None)` | Case ID, optional suspect | Counts interview answers for one suspect or an entire case. |
+|search_interviews(case_id, keyword)
+
+Case ID, keyword
+
+Searches questions and answers.
+
+get_contradictions(case_id)
+
+Case ID
+
+Finds questions with different recorded answers.
+
+remove_interview(case_id, suspect)
+
+Case ID, suspect
+
+Removes all interview records for one suspect.
+
+clear_case_interviews(case_id)
+
+Case ID
+
+Removes all interview records for a case.
+
+Interview Record Structure
+
+Each recorded answer contains:
+
+{
+    "question": "Where were you at 9 PM?",
+    "answer": "I was at the research station.",
+    "timestamp": "2026-12-02T10:00:00+00:00"
+}
+
+Usage Example
+
+interview_engine.record_answer(
+    "CASE-001",
+    "Researcher",
+    "Where were you at 9 PM?",
+    "I was at the research station."
+)
+
+result = interview_engine.compare_answers(
+    "CASE-001",
+    "Researcher",
+    "Where were you at 9 PM?"
+)
+
+print(result)
+
+Return Behavior
+
+record_answer() returns True on success and raises ValueError for invalid input.
+
+get_interview() returns a list of answer records.
+
+get_all_interviews() returns a dictionary organized by suspect.
+
+compare_answers() returns a dictionary containing suspect, question, answers, consistent, and contradiction_found.
+
+get_suspects() returns a list of suspect names.
+
+get_interview_count() returns an integer.
+
+search_interviews() returns a list of matching interview records.
+
+get_contradictions() returns a list of questions with different recorded answers.
+
+remove_interview() and clear_case_interviews() return Boolean results.
+
+Important Notes
+
+Interview records are stored separately for each case and suspect.
+
+All timestamps use UTC ISO 8601 format.
+
+Question matching is case-insensitive and ignores leading and trailing whitespace.
+
+Answer comparison uses normalized exact text matching, not semantic analysis.
+
+Different answers to the same question are flagged as contradictions, but this does not prove deception or guilt.
+
+Suspect names are matched using their exact stored spelling.
+
+Retrieved interview records use deep copies to protect internal data.
+
+Interview records are stored in memory and are not automatically persisted to a database or file.
