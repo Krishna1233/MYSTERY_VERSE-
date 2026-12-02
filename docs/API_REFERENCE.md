@@ -3075,3 +3075,133 @@ print(history)
 - Search and event-type filtering are case-insensitive.
 - Retrieved event records use deep copies.
 - Event records are stored in memory and are not automatically persisted to a database or file.
+
+## LocationEngine
+
+The `LocationEngine` manages locations associated with individual mystery cases. It supports location registration, investigation tracking, notes, searching, filtering, and statistics.
+
+### Initialization
+
+```python
+from core.location_engine import LocationEngine
+
+location_engine = LocationEngine()
+```
+
+### Methods
+
+| Method | Parameters | Description |
+|---|---|---|
+| `add_location(case_id, location_name, description, location_type="General")` | Case ID, name, description, optional type | Registers a new location. |
+| `investigate_location(case_id, location_name)` | Case ID, location name | Marks a location as investigated. |
+| `get_locations(case_id)` | Case ID | Returns all locations for a case. |
+| `get_investigated_locations(case_id)` | Case ID | Returns investigated locations. |
+| `count_locations(case_id)` | Case ID | Returns the number of locations. |
+| `get_location(case_id, location_name)` | Case ID, location name | Retrieves one location. |
+| `search_locations(case_id, keyword)` | Case ID, keyword | Searches location names, descriptions, and types. |
+|
+
+get_locations_by_type(case_id, location_type)
+
+Case ID, location type
+
+Filters locations by type.
+
+add_investigation_note(case_id, location_name, note)
+
+Case ID, location name, note
+
+Adds an investigation note.
+
+remove_location(case_id, location_name)
+
+Case ID, location name
+
+Removes a location.
+
+get_location_statistics(case_id)
+
+Case ID
+
+Returns location investigation statistics.
+
+clear_locations(case_id)
+
+Case ID
+
+Removes all locations for a case.
+
+Location Record Structure
+
+Each location contains:
+
+{
+    "description": "An abandoned research facility.",
+    "type": "Building",
+    "investigated": False,
+    "created_at": "2026-12-02T10:00:00+00:00",
+    "investigated_at": None,
+    "notes": []
+}
+
+Usage Example
+
+location_engine.add_location(
+    "CASE-001",
+    "Research Station",
+    "An abandoned research facility.",
+    "Building"
+)
+
+location_engine.investigate_location(
+    "CASE-001",
+    "Research Station"
+)
+
+location_engine.add_investigation_note(
+    "CASE-001",
+    "Research Station",
+    "A broken window was discovered."
+)
+
+locations = location_engine.get_locations("CASE-001")
+
+print(locations)
+
+Return Behavior
+
+add_location() returns True when successful and raises ValueError for invalid inputs or duplicate names.
+
+investigate_location() returns a Boolean.
+
+get_locations() and get_investigated_locations() return dictionaries.
+
+count_locations() returns an integer.
+
+get_location() returns a location dictionary or None.
+
+search_locations() and get_locations_by_type() return dictionaries.
+
+add_investigation_note() returns a Boolean and raises ValueError for an invalid note.
+
+remove_location() and clear_locations() return Boolean results.
+
+get_location_statistics() returns total, investigated, and pending counts.
+
+Important Notes
+
+Locations are stored separately for each case.
+
+Duplicate location names are prevented using case-insensitive comparison.
+
+Location retrieval and investigation methods currently require the exact stored location name.
+
+Investigation timestamps are recorded in UTC.
+
+A location is marked investigated only once; repeated investigation does not overwrite its original investigation timestamp.
+
+Investigation notes include their own UTC timestamps.
+
+Returned location data uses deep copies where applicable.
+
+Location records are stored in memory and are not automatically persisted to a database or file.
