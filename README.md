@@ -1,10 +1,10 @@
 # MYSTERYVERSE – Python Mystery Investigation Engine
 
-**A Modular Mystery Investigation Toolkit for Python Developers**
+**A Modular Mystery Development Toolkit for Python Developers**
 
-MYSTERYVERSE is a Python-based mystery investigation engine designed to help developers build detective games, mystery experiences, and interactive investigation applications.
+MYSTERYVERSE is a modular Python-based mystery investigation engine designed to help developers build detective games, mystery applications, interactive stories, and investigation systems.
 
-## Key Features
+## Core Features
 
 - Dynamic Mystery Case Generation
 - Suspect and Character Management
@@ -17,23 +17,25 @@ MYSTERYVERSE is a Python-based mystery investigation engine designed to help dev
 - Solution Verification
 - Investigation Progress Tracking
 
-## Developer Edition
+## Framework Compatibility
 
-MYSTERYVERSE is designed as a developer toolkit.
+MYSTERYVERSE uses a modular Python architecture.
 
-Developers can use its Python modules as a foundation for their own mystery games and investigation applications.
+Developers can build their own interfaces and integrate the engine into applications using:
 
-The included Streamlit application serves as a demonstration interface. It is not a complete, ready-to-play commercial game.
+- Django
+- Flask
+- Streamlit
+- Custom Python Applications
+- Other Python-based projects
 
-## Technology
+Framework integration may require additional development and adaptation.
 
-- Python
-- Streamlit Demo Interface
-- Modular Python Architecture
+## Included Demo
 
-## Project Status
+A Streamlit demonstration application is included to showcase the project.
 
-The core integration tests and the Streamlit application have been checked. Individual modules and their complete functionality should be reviewed and tested before commercial release.
+The demo is not intended to be a complete ready-to-play commercial game.
 
 ## Intended Users
 
@@ -41,12 +43,20 @@ The core integration tests and the Streamlit application have been checked. Indi
 - Indie Game Developers
 - Mystery Game Creators
 - Interactive Story Developers
-- Educational Application Developers
+- Software Developers
 
-## Important
+## Developer Edition
 
-This is a developer-oriented source code toolkit, not a finished game. Buyers may need to create or customize their own user interface and integrate the available engines into their applications.
+This package is intended as a reusable development toolkit.
+
+Buyers can customize the source code, develop their own user interfaces, and integrate the available modules into their projects.
+
+## Technology
+
+- Python
+- Streamlit Demo Interface
+- Modular Python Architecture
 
 ## License
 
-License and usage terms will be supplied with the commercial package.
+Commercial licensing and usage terms will be provided with the purchased package.
