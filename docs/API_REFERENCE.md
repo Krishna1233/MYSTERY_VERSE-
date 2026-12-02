@@ -2639,3 +2639,153 @@ Returns a sorted list of event dictionaries.
 
 ```python
 events = engine.find_person_
+
+## MemoryEngine
+
+The `MemoryEngine` stores and retrieves case-specific event memories. It maintains an in-memory history for each case, allowing applications to record events, search memories, filter by event type, and retrieve memory summaries.
+
+### Initialization
+
+```python
+from core.memory_engine import MemoryEngine
+
+memory_engine = MemoryEngine()
+```
+
+### Methods
+
+| Method | Parameters | Description |
+|---|---|---|
+| `remember(case_id, event_type, details)` | Case ID, event type, details | Records a new memory for a case. |
+| `recall(case_id)` | Case ID | Returns all memories for a case. |
+| `get_memory_count(case_id)` | Case ID | Returns the number of memories for a case. |
+| `search_memory(case_id, keyword)` | Case ID, keyword | Searches event types and memory details. |
+| `get_memories_by_type(case_id, event_type)` | Case ID, event type | Filters memories by event type. |
+| `get_latest_memory(case_id)` | Case ID | Returns the most recently recorded memory. |
+| `get_memory(case_id, memory_id)` | Case ID, memory ID | Retrieves a specific memory. |
+| `remove_memory(case_id, memory_id)` | Case ID, memory ID | Deletes a specific memory. |
+| `get_memory_summary(case_id)` | Case ID | Returns memory count, event type statistics, and latest memory. |
+| `clear_memory(case_id)` | Case ID | Deletes all memories for one case. |
+| `clear_all_memories()` | None | Deletes all stored memories. |
+| `get_total_memory_count()` | None | Returns the total number of memories across all cases. |
+| `has_memory(case_id)` | Case ID | Checks whether a case has any stored memories. |
+
+### Memory Record Structure
+
+Each successfully recorded memory contains:
+
+```python
+{
+    "memory_id": "MEM-0001",
+    "event_type": "Case Created",
+    "details": {"description": "A new mystery case was created."},
+    "timestamp": "2026-12-02T10:00:00+00:00"
+}
+```
+
+### Return Behavior
+
+- `remember()` returns `True` when a memory is recorded and `False` when validation fails.
+- `recall()` returns a list of memories.
+- `get_latest_memory()` and `get_memory()` return a memory dictionary or `None`.
+- `remove_memory()` and `clear_memory()` return Boolean results.
+- `clear_all_memories()` returns `True`.
+- `search_memory()` and `get_memories_by_type()` return lists.
+- `get_memory_summary()` returns a dictionary containing `case_id`, `total_memories`, `event_types`, and `latest_memory`.
+- `has_memory()` returns a Boolean value.
+
+### Important Notes
+
+- Memories are stored in memory and are not automatically saved to a database or file.
+- Each case maintains a separate memory history.
+- Memory IDs use a per-case counter and are not reused after deletion during the same engine instance.
+- Memory details and returned records use deep copies to reduce unintended external modification.
+- Timestamps are generated in UTC using ISO 8601 format.
+- Search uses case-insensitive substring matching on the event type and string representation of details.
+- Clearing a case or all memories removes stored records, but does not reset the ID counters.
+- MemoryEngine records application events; it does not independently verify whether an event is true.
+
+
+## SecurityEngine
+
+The `SecurityEngine` provides basic input validation, UUID-based case ID validation, sensitive data masking, text-list validation, and email and phone number redaction.
+
+### Initialization
+
+```python
+from core.security_engine import SecurityEngine
+
+security_engine = SecurityEngine()
+```
+
+### Configuration
+
+| Constant | Default | Description |
+|---|---:|---|
+| `MAX_INPUT_LENGTH` | `2000` | Maximum accepted input length. |
+
+### Methods
+
+| Method | Parameters | Description |
+|---|---|---|
+| `validate_input(value)` | String value | Validates and trims a text input. |
+| `validate_case_id(case_id)` | Case ID | Checks whether the value follows the UUID format. |
+| `mask_sensitive_data(value)` | String value | Masks all characters except the final four. |
+| `validate_text_list(values)` | List of strings | Validates every item in a text list. |
+| `redact_sensitive_data(text)` | String text | Replaces detected email addresses and phone numbers with redaction labels. |
+
+### Return Behavior
+
+**`validate_input(value)`**
+
+Returns a dictionary containing:
+- `valid`: Boolean validation result.
+- `message`: Validation status message.
+- `cleaned_input`: Trimmed input, included when valid.
+
+**`validate_case_id(case_id)`**
+
+Returns `True` for a valid UUID-formatted string and `False` otherwise.
+
+**`mask_sensitive_data(value)`**
+
+Returns a masked string. The last four characters remain visible when the input length exceeds four.
+
+**`validate_text_list(values)`**
+
+Returns a dictionary containing:
+- `valid`: Boolean validation result.
+- `message`: Validation status message.
+- `cleaned_items`: Validated and trimmed strings, included when successful.
+
+**`redact_sensitive_data(text)`**
+
+Returns text with detected email addresses replaced by `[REDACTED EMAIL]` and detected phone numbers replaced by `[REDACTED PHONE]`.
+
+### Usage Example
+
+```python
+result = security_engine.validate_input("  Investigate the incident  ")
+
+if result["valid"]:
+    print(result["cleaned_input"])
+
+masked = security_engine.mask_sensitive_data("9876543210")
+print(masked)
+
+redacted = security_engine.redact_sensitive_data(
+    "Contact: user@example.com, Phone: +919876543210"
+)
+print(redacted)
+```
+
+### Important Notes
+
+- This engine provides basic validation and redaction utilities, not a complete cybersecurity solution.
+- Input validation does not replace context-specific output escaping, parameterized database queries, or authorization checks.
+- UUID validation checks format only; it does not establish case ownership or access permissions.
+- Sensitive-data masking preserves the final four characters for longer strings.
+- Email and phone detection uses regular expressions and may not recognize every possible format.
+- `validate_text_list()` accepts an empty list.
+- Non-string inputs passed to `mask_sensitive_data()` or `redact_sensitive_data()` return an empty string.
+- The engine does not store data or maintain a persistent security history.
