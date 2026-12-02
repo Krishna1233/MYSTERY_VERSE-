@@ -1628,3 +1628,202 @@ print(assessment)
 -No database or persistent storage is used.
 
 -Configuration results are returned as deep copies to protect the original settings.
+
+## WorldEngine
+
+**Module:** `core/world_engine.py`
+
+The `WorldEngine` creates fictional environments for mystery cases. It supports predefined locations, custom locations, random world generation, weather filtering, and case-specific world history.
+
+### Import
+
+```python
+from core.world_engine import WorldEngine
+```
+
+### Initialization
+
+```python
+engine = WorldEngine()
+```
+
+An optional seed can be supplied for reproducible random selection:
+
+```python
+engine = WorldEngine(seed=42)
+```
+
+### Predefined Environments
+
+The engine includes five predefined locations:
+
+- Abandoned Mansion
+- Old Railway Station
+- Hidden Laboratory
+- Forgotten Museum
+- Mountain Guest House
+
+Each environment contains:
+- `atmosphere`
+- `weather`
+- `visibility`
+
+### Methods
+
+#### 1. `generate_world(location)`
+
+Generates an environment for a location.
+
+**Returns:**
+
+```python
+{
+    "location": "Abandoned Mansion",
+    "environment": {
+        "atmosphere": "Dark and mysterious",
+        "weather": "Stormy",
+        "visibility": "Low"
+    }
+}
+```
+
+Unknown locations receive a generic mysterious atmosphere, a randomly selected weather condition, and normal visibility.
+
+Raises `ValueError` if the location is not a valid non-empty string.
+
+#### 2. `list_locations()`
+
+Returns a list of predefined and custom location names.
+
+#### 3. `get_location_profile(location)`
+
+Returns the environment profile for a known location.
+
+Returns `None` if the location is invalid or unknown.
+
+#### 4. `add_location(location, atmosphere, weather, visibility)`
+
+Registers a custom environment.
+
+All four parameters must be non-empty strings.
+
+Returns `True` if added successfully, otherwise `False`.
+
+Duplicate locations are rejected by the improved case-insensitive validation.
+
+#### 5. `remove_location(location)`
+
+Removes a custom location.
+
+Predefined locations cannot be removed.
+
+Returns `True` if removed, otherwise `False`.
+
+#### 6. `generate_random_world()`
+
+Randomly selects a location from the available predefined and custom locations and generates its environment.
+
+Returns `None` if no locations are available.
+
+#### 7. `generate_multiple_worlds(count=3)`
+
+Generates multiple random worlds.
+
+**Parameters:**
+- `count` — Positive integer specifying the number of worlds.
+
+Returns a list of generated world dictionaries.
+
+Raises `ValueError` if count is not a positive integer.
+
+#### 8. `register_world(case_id, location)`
+
+Generates and saves a world for a specific case.
+
+Returns a deep copy of the registered world.
+
+Raises `ValueError` for an invalid case ID or location.
+
+Registering another world for the same case replaces its previous world.
+
+#### 9. `get_case_world(case_id)`
+
+Returns a deep copy of the saved world for a case.
+
+Returns `None` if no world is registered.
+
+#### 10. `search_locations(keyword)`
+
+Searches available location names using case-insensitive partial matching.
+
+Returns a list of matching location names.
+
+Returns an empty list for invalid or empty keywords.
+
+#### 11. `find_locations_by_weather(weather)`
+
+Finds locations whose environment has the requested weather condition.
+
+Returns a list of matching location names.
+
+Returns an empty list for invalid input.
+
+#### 12. `remove_case_world(case_id)`
+
+Removes the registered world for a case.
+
+Returns `True` if removed, otherwise `False`.
+
+#### 13. `get_world_count()`
+
+Returns the number of case worlds currently stored in the engine.
+
+#### 14. `clear_world_history()`
+
+Removes all registered case worlds.
+
+Returns `True`.
+
+### Usage Example
+
+```python
+engine = WorldEngine(seed=42)
+
+world = engine.generate_world(
+    "Forgotten Museum"
+)
+
+engine.add_location(
+    "Underground Archive",
+    "Secretive and silent",
+    "Foggy",
+    "Low"
+)
+
+engine.register_world(
+    "CASE001",
+    "Underground Archive"
+)
+
+case_world = engine.get_case_world(
+    "CASE001"
+)
+
+matches = engine.search_locations("Museum")
+
+print(world)
+print(case_world)
+print(matches)
+```
+
+### Important Notes
+
+- Environments are fictional and predefined or manually registered.
+- Unknown locations receive a generic environment.
+- Random weather is selected from a fixed list.
+- The engine does not use real-world weather services.
+- The engine does not create maps, 3D environments, or physical geography.
+- Case world history is stored in memory.
+- Custom locations and case history are lost when the engine instance is destroyed.
+- Returned environment profiles are deep copies.
+- Case history stores one current world per case ID.
