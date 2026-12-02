@@ -489,3 +489,125 @@ Or dictionaries containing a `description` field:
 - `_analysis_history` is initialized but is not currently used by the implementation.
 - The engine does not permanently store evidence or analysis results.
 
+## SuspectEngine API Reference
+
+### Overview
+
+`SuspectEngine` manages suspects associated with individual mystery cases. It supports suspect validation, analysis, registration, retrieval, searching, and removal.
+
+### Import
+
+```python
+from core.suspect_engine import SuspectEngine
+```
+
+### Initialize
+
+```python
+engine = SuspectEngine()
+```
+
+### Available Methods
+
+| Method | Description |
+|---|---|
+| `validate_suspects(characters)` | Validates a list or tuple of suspect dictionaries |
+| `analyze_suspects(characters, culprit)` | Analyzes suspects and identifies the supplied culprit |
+| `register_suspect(case_id, suspect)` | Registers a suspect under a case ID |
+| `get_suspects(case_id)` | Retrieves all suspects for a case |
+| `get_suspect(case_id, name)` | Retrieves a suspect by name |
+| `search_suspects(case_id, keyword)` | Searches suspect information |
+| `remove_suspect(case_id, name)` | Removes a suspect |
+| `get_suspect_count(case_id)` | Returns the suspect count for a case |
+| `clear_suspects(case_id)` | Removes all suspects registered under a case ID |
+
+### Validate Suspects
+
+```python
+characters = [
+    {
+        "name": "Curator",
+        "possible_motive": "Financial gain"
+    },
+    {
+        "name": "Security Officer",
+        "possible_motive": "Unknown"
+    }
+]
+
+result = engine.validate_suspects(characters)
+```
+
+Returns a dictionary containing:
+- `valid`: Boolean validation result.
+- `message`: Validation status or error description.
+
+### Analyze Suspects
+
+```python
+results = engine.analyze_suspects(
+    characters,
+    culprit="Curator"
+)
+```
+
+Each result contains:
+- `name`
+- `possible_motive`
+- `investigation_priority`
+- `is_culprit`
+
+The supplied culprit receives `High` investigation priority; other suspects receive `Normal`.
+
+### Register a Suspect
+
+```python
+engine.register_suspect(
+    "CASE-001",
+    {
+        "name": "Curator",
+        "possible_motive": "Financial gain"
+    }
+)
+```
+
+Returns `True` when successful.
+
+Raises:
+- `ValueError` for an invalid case ID, missing name, or duplicate suspect.
+- `TypeError` when the suspect is not a dictionary.
+
+### Retrieve and Search
+
+```python
+all_suspects = engine.get_suspects("CASE-001")
+
+suspect = engine.get_suspect(
+    "CASE-001",
+    "Curator"
+)
+
+matches = engine.search_suspects(
+    "CASE-001",
+    "financial"
+)
+```
+
+Retrieval methods return copies of the stored suspect dictionaries. A missing suspect returns `None`; an empty search returns an empty list.
+
+### Remove and Clear
+
+```python
+engine.remove_suspect("CASE-001", "Curator")
+
+engine.clear_suspects("CASE-001")
+```
+
+Both methods return `True` when the requested removal succeeds and `False` when the case or suspect is not found.
+
+### Important Notes
+
+- Suspects are stored in memory, grouped by case ID.
+- Duplicate suspect names are prevented within the same case, without case sensitivity.
+- Suspect analysis is rule-based and compares names with the supplied culprit.
+- The engine does not
