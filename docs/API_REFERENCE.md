@@ -280,3 +280,109 @@ else:
 - Additional optional fields are not rejected by this validator.
 
 
+## MysteryEngine API Reference
+
+### Overview
+
+`MysteryEngine` is the core case management component of MYSTERYVERSE. It manages mystery case registration, validation, retrieval, removal, and case summaries.
+
+### Import
+
+```python
+from core.mystery_engine import MysteryEngine, MysteryCase
+```
+
+### Initialize
+
+```python
+engine = MysteryEngine()
+```
+
+### MysteryCase Model
+
+Create a mystery case using:
+
+```python
+case = MysteryCase(
+    case_id="CASE-001",
+    title="The Missing Artifact",
+    description="A valuable artifact has disappeared.",
+    location="Forgotten Museum",
+    suspects=["Curator", "Security Officer"],
+    evidence=["Broken Lock", "Footprints"],
+    solution="The Curator stole the artifact.",
+    culprit="Curator",
+    difficulty="Medium"
+)
+```
+
+### Available Methods
+
+| Method | Description |
+|---|---|
+| `register_case(mystery_case)` | Validates and registers a case |
+| `validate_case(mystery_case)` | Validates a MysteryCase object |
+| `get_case(case_id)` | Retrieves a case by ID |
+| `list_cases()` | Returns all registered cases as dictionaries |
+| `remove_case(case_id)` | Removes a case |
+| `get_case_count()` | Returns total registered cases |
+| `case_exists(case_id)` | Checks whether a case exists |
+| `clear_cases()` | Removes all registered cases |
+| `get_case_summary(case_id)` | Returns a summary of a case |
+
+### Register a Case
+
+```python
+engine.register_case(case)
+```
+
+Returns `True` when registration succeeds.
+
+Raises:
+- `TypeError` if the supplied object is not a `MysteryCase`.
+- `ValueError` if validation fails or the case ID already exists.
+
+### Retrieve a Case
+
+```python
+case_data = engine.get_case("CASE-001")
+```
+
+Returns a deep copy of the case, or `None` if it does not exist.
+
+### List All Cases
+
+```python
+all_cases = engine.list_cases()
+```
+
+Returns a list of dictionaries containing case information.
+
+### Get Case Summary
+
+```python
+summary = engine.get_case_summary("CASE-001")
+```
+
+Returns case information including total suspects, total evidence, solution availability, culprit availability, and difficulty.
+
+Returns `None` if the case does not exist.
+
+### Validation Rules
+
+- Case ID, title, description, and location must be non-empty strings.
+- Suspects and evidence must be lists.
+- At least one suspect and one evidence item are required.
+- Every suspect and evidence item must be a non-empty string.
+- Solution and culprit may be `None`; if provided, they must be non-empty strings.
+- A provided culprit must be included in the suspects list.
+- Difficulty must be a non-empty string.
+
+### Important Notes
+
+- Case data is stored in memory.
+- Registered cases are stored as deep copies.
+- Retrieved cases are also returned as deep copies.
+- Data is not automatically saved to a database or permanent storage.
+- `clear_cases()` permanently clears all cases held by the current engine instance.
+
