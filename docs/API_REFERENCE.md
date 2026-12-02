@@ -4239,4 +4239,129 @@ print(filename)
 - `export_json()` returns a formatted JSON string.
 - `get_report_filename()` returns a JSON filename string.
 - Invalid report input to export methods raises `ValueError`.
-- Invalid
+
+## RiskEngine
+
+The `RiskEngine` manages risks associated with individual mystery cases. It supports risk registration, severity classification, priority sorting, risk scoring, status management, searching, and reporting.
+
+### Initialization
+
+```python
+from core.risk_engine import RiskEngine
+
+risk_engine = RiskEngine()
+```
+
+### Methods
+
+| Method | Parameters | Description |
+|---|---|---|
+| `add_risk(case_id, description, level="Medium", category="General")` | Case ID, description, optional level and category | Registers a new risk. |
+| `get_risks(case_id)` | Case ID | Returns all risks for a case. |
+| `get_priority_risks(case_id)` | Case ID | Returns risks sorted by priority. |
+| `get_risk_summary(case_id)` | Case ID | Returns risk counts by level. |
+| `get_risk_score(case_id)` | Case ID | Calculates the combined score of open risks. |
+| `get_risk(case_id, risk_id)` | Case ID, risk ID | Retrieves a specific risk. |
+| `update_risk_status(case_id, risk_id, status)` | Case ID, risk ID, status | Updates a risk's status. |
+| `search_risks(case_id, keyword)` | Case ID, keyword | Searches risk descriptions and categories. |
+| `remove_risk(case_id, risk_id)` | Case ID, risk ID | Removes a risk. |
+| `clear_risks(case_id)` | Case ID | Removes all risks for a case. |
+
+### Risk Levels and Priority
+
+| Risk Level | Priority |
+|---|---:|
+| Low | 1 |
+| Medium | 2 |
+| High | 3 |
+| Critical | 4 |
+
+### Risk Record Structure
+
+Each risk contains:
+
+```python
+{
+    "risk_id": 1,
+    "description": "Important evidence may be lost.",
+    "level": "High",
+    "category": "Evidence",
+    "priority": 3,
+    "status": "Open",
+    "created_at": "2026-12-02T10:00:00+00:00"
+}
+```
+
+### Usage Example
+
+```python
+risk = risk_engine.add_risk(
+    case_id="CASE-001",
+    description="Important evidence may be lost.",
+    level="High",
+    category="Evidence"
+)
+
+risk_engine.update_risk_status(
+    "CASE-001",
+    risk["risk_id"],
+    "Mitigated"
+)
+
+summary = risk_engine.get_risk_summary("CASE-001")
+score = risk_engine.get_risk_score("CASE-001")
+
+print(summary)
+print(score)
+```
+
+### Risk Score Assessment
+
+The risk score is calculated by adding the priority values of all risks with `Open` status.
+
+| Total Score | Assessment |
+|---|---|
+| 0–2 | Low |
+| 3–5 | Medium |
+| 6–9 | High |
+| 10 or above | Critical |
+
+### Return Behavior
+
+- `add_risk()` returns the created risk dictionary and raises `ValueError` for invalid inputs or risk levels.
+- `get_risks()` returns a list of risk dictionaries.
+- `get_priority_risks()` returns a priority-sorted list.
+- `get_risk_summary()` returns total risks and counts by level.
+- `get_risk_score()` returns the score, total risk count, and assessment.
+- `get_risk()` returns a risk dictionary or `None`.
+- `update_risk_status()` returns a Boolean and raises `ValueError` for invalid statuses.
+- `search_risks()` returns matching risk dictionaries.
+- `remove_risk()` and `clear_risks()` return Boolean results.
+
+### Important Notes
+
+Risks are stored separately for each case.
+
+Risk levels are normalized using title case.
+
+Valid risk levels are Low, Medium, High, and Critical.
+
+Valid statuses are Open, Mitigated, and Closed.
+
+New risks receive sequential integer IDs within a case.
+
+Risk priority is determined by the configured risk level.
+
+Only Open risks contribute to the risk score.
+
+The risk_count field in get_risk_score() counts all recorded risks, including mitigated and closed risks.
+
+Risk status updates include a UTC updated_at timestamp.
+
+Creation timestamps are recorded in UTC.
+
+Retrieved risk records use deep copies where applicable.
+
+Risk scoring uses fixed thresholds and does not represent a professional or real-world safety assessment.
+
+Risk records are stored in memory and are not automatically persisted to a database or file.
