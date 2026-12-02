@@ -978,3 +978,61 @@ Returns a dictionary containing:
 - `message`
 - `decision`
 
+## LogicEngine
+
+**Module:** `core/logic_engine.py`
+
+The `LogicEngine` provides text-based comparison and analysis utilities for evidence and suspect information. It uses regular expressions, keyword matching, word frequency counting, and Python's `SequenceMatcher`.
+
+### Import
+
+```python
+from core.logic_engine import LogicEngine
+```
+
+### Initialize
+
+```python
+logic_engine = LogicEngine()
+```
+
+### Available Methods
+
+#### 1. `analyze_connections(evidence, suspects)`
+
+Checks whether suspect names are mentioned in evidence text.
+
+**Parameters:**
+- `evidence` (`list` or `tuple`): Evidence items.
+- `suspects` (`list` or `tuple`): Suspect names.
+
+**Returns:**
+- `total_connections`: Number of detected name mentions.
+- `connections`: List of detected suspect-evidence pairs.
+
+**Note:** A name mention is a text match, not proof of involvement.
+
+#### 2. `compare_statements(statement_one, statement_two)`
+
+Compares two text statements.
+
+**Parameters:**
+- `statement_one` (`str`): First statement.
+- `statement_two` (`str`): Second statement.
+
+**Returns:**
+- `consistent`: `True` only when normalized statements are identical.
+- `similarity`: Similarity score between 0.0 and 1.0.
+- `message`: Comparison result message.
+
+**Note:** Different statements are marked `consistent=False`, even when their similarity is high. This method does not establish whether statements are factually true or contradictory.
+
+#### 3. `find_common_keywords(text_one, text_two)`
+
+Finds words shared by two text inputs.
+
+**Returns:** A sorted list of common normalized words.
+
+#### 4. `analyze_keyword_frequency(evidence)`
+
+Counts normalized
