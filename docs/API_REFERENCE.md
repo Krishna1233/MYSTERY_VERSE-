@@ -4365,3 +4365,98 @@ Retrieved risk records use deep copies where applicable.
 Risk scoring uses fixed thresholds and does not represent a professional or real-world safety assessment.
 
 Risk records are stored in memory and are not automatically persisted to a database or file.
+
+
+## NotificationEngine
+
+The `NotificationEngine` manages notifications associated with individual mystery cases. It supports notification creation, read/unread tracking, category filtering, removal, and notification statistics.
+
+### Initialization
+
+```python
+from core.notification_engine import NotificationEngine
+
+notification_engine = NotificationEngine()
+```
+
+### Methods
+
+| Method | Parameters | Description |
+|---|---|---|
+| `add_notification(case_id, message, category="General")` | Case ID, message, optional category | Creates a new notification. |
+| `get_notifications(case_id)` | Case ID | Returns all notifications for a case. |
+| `mark_as_read(case_id, notification_id)` | Case ID, notification ID | Marks a notification as read. |
+| `get_unread_count(case_id)` | Case ID | Returns the unread notification count. |
+| `get_read_notifications(case_id)` | Case ID | Returns all read notifications. |
+| `get_unread_notifications(case_id)` | Case ID | Returns all unread notifications. |
+| `mark_all_as_read(case_id)` | Case ID | Marks all unread notifications as read. |
+| `get_notifications_by_category(case_id, category)` | Case ID, category | Filters notifications by category. |
+| `get_notification(case_id, notification_id)` | Case ID, notification ID | Retrieves a specific notification. |
+| `remove_notification(case_id, notification_id)` | Case ID, notification ID | Removes a notification. |
+| `clear_notifications(case_id)` | Case ID | Removes all notifications for a case. |
+| `get_notification_summary(case_id)` | Case ID | Returns read and unread statistics. |
+
+### Notification Record Structure
+
+Each notification contains:
+
+```python
+{
+    "notification_id": 1,
+    "message": "New evidence has been added.",
+    "category": "Evidence",
+    "created_at": "2026-12-02T10:00:00+00:00",
+    "read": False,
+    "read_at": None
+}
+```
+
+### Usage Example
+
+```python
+notification = notification_engine.add_notification(
+    case_id="CASE-001",
+    message="New evidence has been added.",
+    category="Evidence"
+)
+
+notification_id = notification["notification_id"]
+
+notification_engine.mark_as_read(
+    "CASE-001",
+    notification_id
+)
+
+summary = notification_engine.get_notification_summary(
+    "CASE-001"
+)
+
+print(summary)
+```
+
+### Return Behavior
+
+- `add_notification()` returns the created notification dictionary and raises `ValueError` for invalid inputs.
+- `get_notifications()` returns a list of notification dictionaries.
+- `mark_as_read()` returns a Boolean.
+- `get_unread_count()` returns an integer.
+- `get_read_notifications()` and `get_unread_notifications()` return filtered lists.
+- `mark_all_as_read()` returns the number of notifications updated.
+- `get_notifications_by_category()` returns a filtered list.
+- `get_notification()` returns a notification dictionary or `None`.
+- `remove_notification()` and `clear_notifications()` return Boolean results.
+- `get_notification_summary()` returns total, read, and unread counts.
+
+### Important Notes
+
+- Notifications are stored separately for each case.
+- New notifications are marked unread by default.
+- Notification IDs are sequential within a case.
+- After applying the recommended counter-preservation correction, IDs are not reused during the lifetime of the engine instance.
+- Read timestamps are recorded in UTC.
+- Repeated calls to `mark_as_read()` do not overwrite the original read timestamp.
+- `mark_all_as_read()` uses the same timestamp for all notifications updated in one call.
+- Category filtering is case-insensitive.
+- Retrieved notification records use deep copies where applicable.
+- The engine manages notification records only; it does not send push notifications, emails, SMS messages, or real-time alerts.
+- Notifications are stored in memory and are not automatically persisted to a database or file.
