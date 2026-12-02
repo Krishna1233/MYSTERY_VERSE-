@@ -871,4 +871,110 @@ Removes all events and returns `True`.
 - Events are not automatically linked to a case ID or saved to permanent storage.
 
 
+## StoryEngine API Reference
+
+### Overview
+
+`StoryEngine` generates mystery narratives and manages interactive story sessions. It supports chapter generation, player decisions, story endings, character dialogue, plot twists, and story history.
+
+### Import
+
+```python
+from core.story_engine import StoryEngine
+```
+
+### Initialize
+
+```python
+engine = StoryEngine()
+```
+
+### Available Methods
+
+| Method | Description |
+|---|---|
+| `validate_case(case)` | Validates mystery case data |
+| `generate_story(case)` | Generates a basic mystery story |
+| `generate_chapters(case)` | Generates story chapters |
+| `start_interactive_story(case_id, case)` | Starts an interactive story session |
+| `get_available_choices(case_id)` | Returns choices for the current stage |
+| `make_choice(case_id, choice_id)` | Records a player decision |
+| `complete_story(case_id, ending)` | Completes a story with an ending |
+| `get_story_ending(case_id)` | Retrieves a completed story ending |
+| `get_character_dialogue(case, character_name)` | Retrieves configured character dialogue |
+| `trigger_plot_twist(case_id, twist_id)` | Triggers a configured plot twist |
+| `get_decision_history(case_id)` | Returns player decision history |
+| `get_interactive_status(case_id)` | Returns current interactive session status |
+| `get_story_summary(story)` | Generates a story summary |
+| `get_story(case_id)` | Retrieves stored story history |
+| `get_story_count()` | Returns the number of stored stories |
+| `remove_story(case_id)` | Removes a stored story |
+| `clear_story_history()` | Clears stored story history |
+| `remove_interactive_story(case_id)` | Removes an interactive session |
+| `clear_interactive_stories()` | Clears all interactive sessions |
+
+### Generate a Story
+
+```python
+case = {
+    "case_id": "CASE-001",
+    "title": "The Missing Artifact",
+    "description": "A valuable artifact has disappeared.",
+    "location": "Forgotten Museum",
+    "suspects": ["Curator", "Security Officer"],
+    "evidence": ["Broken Lock", "Footprints"]
+}
+
+story = engine.generate_story(case)
+```
+
+The generated story contains:
+
+- `title`
+- `opening`
+- `suspect_introduction`
+- `evidence_discovery`
+- `closing`
+
+### Generate Chapters
+
+```python
+chapters = engine.generate_chapters(case)
+```
+
+Returns a list of numbered chapters covering the incident, suspects, evidence discoveries, and continuing investigation.
+
+### Start an Interactive Story
+
+```python
+status = engine.start_interactive_story(
+    "CASE-001",
+    case
+)
+```
+
+Creates an interactive session with an opening stage, decision history, completion status, and available choices.
+
+### Get Available Choices
+
+```python
+choices = engine.get_available_choices("CASE-001")
+```
+
+Returns configured choices from `case["story_choices"]` when available for the current stage; otherwise, it uses the built-in default choices.
+
+### Record a Player Decision
+
+```python
+result = engine.make_choice(
+    "CASE-001",
+    "inspect_scene"
+)
+```
+
+Returns a dictionary containing:
+
+- `success`
+- `message`
+- `decision`
 
