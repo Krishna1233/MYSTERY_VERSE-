@@ -978,11 +978,14 @@ Returns a dictionary containing:
 - `message`
 - `decision`
 
+
 ## LogicEngine
 
 **Module:** `core/logic_engine.py`
 
-The `LogicEngine` provides text-based comparison and analysis utilities for evidence and suspect information. It uses regular expressions, keyword matching, word frequency counting, and Python's `SequenceMatcher`.
+The `LogicEngine` provides text-based comparison, keyword analysis, evidence-to-suspect matching, and basic connection reporting.
+
+It uses normalized text, regular expressions, keyword frequency, and sequence similarity. It does not perform AI reasoning, forensic verification, or determine guilt.
 
 ### Import
 
@@ -990,49 +993,173 @@ The `LogicEngine` provides text-based comparison and analysis utilities for evid
 from core.logic_engine import LogicEngine
 ```
 
-### Initialize
+### Initialization
 
 ```python
-logic_engine = LogicEngine()
+logic = LogicEngine()
 ```
 
-### Available Methods
+### Methods
 
 #### 1. `analyze_connections(evidence, suspects)`
 
-Checks whether suspect names are mentioned in evidence text.
+Finds evidence descriptions that explicitly mention suspect names.
 
 **Parameters:**
-- `evidence` (`list` or `tuple`): Evidence items.
-- `suspects` (`list` or `tuple`): Suspect names.
+- `evidence` — List or tuple of evidence items. Dictionary items may contain a `description` field.
+- `suspects` — List or tuple of suspect names.
 
 **Returns:**
-- `total_connections`: Number of detected name mentions.
-- `connections`: List of detected suspect-evidence pairs.
 
-**Note:** A name mention is a text match, not proof of involvement.
+```python
+{
+    "total_connections": 1,
+    "connections": [
+        {
+            "suspect": "Alex",
+            "evidence": "Alex was seen near the museum.",
+            "connection": "Name mentioned in evidence"
+        }
+    ]
+}
+```
+
+Raises `ValueError` if evidence or suspects is not a list or tuple.
 
 #### 2. `compare_statements(statement_one, statement_two)`
 
-Compares two text statements.
+Compares two statements using normalized text and `SequenceMatcher`.
 
 **Parameters:**
-- `statement_one` (`str`): First statement.
-- `statement_two` (`str`): Second statement.
+- `statement_one` — First string.
+- `statement_two` — Second string.
 
 **Returns:**
-- `consistent`: `True` only when normalized statements are identical.
-- `similarity`: Similarity score between 0.0 and 1.0.
-- `message`: Comparison result message.
 
-**Note:** Different statements are marked `consistent=False`, even when their similarity is high. This method does not establish whether statements are factually true or contradictory.
+```python
+{
+    "consistent": False,
+    "similarity": 0.75,
+    "message": "Statements differ and need investigation."
+}
+```
+
+Similarity is a text similarity ratio, not a measure of truth or factual consistency. Identical normalized statements return `consistent: True`.
 
 #### 3. `find_common_keywords(text_one, text_two)`
 
-Finds words shared by two text inputs.
+Finds words shared by two text strings.
 
-**Returns:** A sorted list of common normalized words.
+**Returns:** A sorted list of common keywords.
+
+```python
+["museum", "night"]
+```
+
+Raises `ValueError` if either input is not a string.
 
 #### 4. `analyze_keyword_frequency(evidence)`
 
-Counts normalized
+Counts normalized words across evidence items.
+
+Dictionary evidence uses its `description` field.
+
+**Returns:**
+
+```python
+{
+    "total_words": 8,
+    "unique_words": 5,
+    "frequency": {
+        "museum": 3,
+        "night": 2
+    }
+}
+```
+
+Raises `ValueError` if evidence is not a list or tuple.
+
+#### 5. `find_statement_differences(statement_one, statement_two)`
+
+Compares the unique word sets of two statements.
+
+**Returns:**
+
+```python
+{
+    "common_words": ["at", "museum"],
+    "only_in_first": ["night"],
+    "only_in_second": ["morning"]
+}
+```
+
+This identifies vocabulary differences, not necessarily factual contradictions.
+
+#### 6. `match_evidence_to_suspect(evidence, suspect_name)`
+
+Returns evidence items whose normalized descriptions explicitly mention the supplied suspect name.
+
+**Parameters:**
+- `evidence` — List or tuple of evidence items.
+- `suspect_name` — Suspect name as a string.
+
+**Returns:** A list containing matching original evidence items.
+
+Raises `ValueError` for invalid input types.
+
+#### 7. `generate_logic_report(evidence, suspects)`
+
+Combines connection analysis and keyword frequency into one report.
+
+**Returns:**
+
+```python
+{
+    "total_evidence": 2,
+    "total_suspects": 2,
+    "total_connections": 1,
+    "connections": [],
+    "keyword_analysis": {
+        "total_words": 10,
+        "unique_words": 7,
+        "frequency": {}
+    }
+}
+```
+
+### Usage Example
+
+```python
+evidence = [
+    "Alex was seen near the museum.",
+    "A broken window was discovered at night."
+]
+
+suspects = ["Alex", "Jordan"]
+
+logic = LogicEngine()
+
+connections = logic.analyze_connections(
+    evidence,
+    suspects
+)
+
+report = logic.generate_logic_report(
+    evidence,
+    suspects
+)
+
+print(connections)
+print(report)
+```
+
+### Important Notes
+
+- Text normalization converts text to lowercase and retains ASCII letters and numbers.
+- Punctuation is removed during normalization.
+- Name matching is based on explicit text mentions.
+- Similarity scores do not establish whether statements are true.
+- Word differences do not automatically establish contradictions.
+- Keyword frequency is a basic counting operation.
+- The engine does not independently identify a culprit or prove criminal responsibility.
+- This engine does not maintain persistent storage or a case history.
