@@ -4460,3 +4460,54 @@ print(summary)
 - Retrieved notification records use deep copies where applicable.
 - The engine manages notification records only; it does not send push notifications, emails, SMS messages, or real-time alerts.
 - Notifications are stored in memory and are not automatically persisted to a database or file.
+
+### SolutionEngine
+
+Manages case solutions and verifies whether collected evidence completes an investigation.
+
+**Initialization**
+```python
+from core.solution_engine import SolutionEngine
+
+engine = SolutionEngine()
+```
+
+**Methods**
+
+| Method | Purpose |
+|---|---|
+| `register_solution()` | Register a case solution |
+| `get_solution()` | Get stored solution |
+| `verify_investigation()` | Verify evidence and suspect |
+| `solution_exists()` | Check solution existence |
+| `get_solution_count()` | Count registered solutions |
+| `remove_solution()` | Remove one solution |
+| `clear_solutions()` | Remove all solutions |
+| `get_required_evidence()` | Get required evidence |
+| `check_evidence_completion()` | Check missing evidence |
+
+**Example**
+```python
+engine.register_solution(
+    "CASE-01",
+    "The curator stole the artifact.",
+    ["Fingerprint", "Key"],
+    "Curator"
+)
+
+result = engine.verify_investigation(
+    "CASE-01",
+    ["Fingerprint", "Key"],
+    "Curator"
+)
+```
+
+**Return Behavior**
+- Registration returns `True`.
+- Missing solutions return `None` or a failure result, depending on the method.
+- Verification returns a dictionary containing success status and relevant details.
+
+**Important Notes**
+- Solutions are stored in memory only.
+- Evidence matching uses exact string values.
+- This engine verifies supplied evidence; it does not independently prove real-world guilt.
