@@ -386,3 +386,106 @@ Returns `None` if the case does not exist.
 - Data is not automatically saved to a database or permanent storage.
 - `clear_cases()` permanently clears all cases held by the current engine instance.
 
+## EvidenceEngine API Reference
+
+### Overview
+
+`EvidenceEngine` analyzes evidence descriptions, extracts relevant keywords, removes duplicate descriptions, and identifies possible connections between evidence items.
+
+### Import
+
+```python
+from core.evidence_engine import EvidenceEngine
+```
+
+### Initialize
+
+```python
+engine = EvidenceEngine()
+```
+
+### Available Methods
+
+| Method | Description |
+|---|---|
+| `analyze_evidence(evidence)` | Analyzes evidence and identifies keyword connections |
+| `_extract_keywords(text)` | Internal helper that extracts keywords from text |
+
+### Analyze Evidence
+
+```python
+evidence = [
+    "Footprints near the museum entrance",
+    "Footprints found near the broken window",
+    "A missing security key"
+]
+
+result = engine.analyze_evidence(evidence)
+```
+
+### Return Structure
+
+The method returns a dictionary containing:
+
+- `evidence_count`: Number of valid, unique evidence descriptions analyzed.
+- `findings`: List of evidence findings, including evidence ID, description, and extracted keywords.
+- `connections`: List of evidence pairs sharing one or more keywords.
+
+### Example Output Structure
+
+```python
+{
+    "evidence_count": 3,
+    "findings": [
+        {
+            "evidence_id": "E001",
+            "description": "Footprints near the museum entrance",
+            "keywords": ["footprints", "museum", "entrance"]
+        }
+    ],
+    "connections": [
+        {
+            "evidence_1": "E001",
+            "evidence_2": "E002",
+            "common_keywords": ["footprints"]
+        }
+    ]
+}
+```
+
+The example illustrates the output structure; actual keyword results depend on the supplied descriptions.
+
+### Supported Evidence Formats
+
+Evidence can be supplied as strings:
+
+```python
+["Broken Lock", "Footprints near the entrance"]
+```
+
+Or dictionaries containing a `description` field:
+
+```python
+[
+    {"description": "Broken Lock"},
+    {"description": "Footprints near the entrance"}
+]
+```
+
+### Analysis Rules
+
+- Text is converted to lowercase for keyword extraction.
+- Common English stop words are excluded.
+- Keywords with fewer than three characters are excluded.
+- Duplicate descriptions are ignored, case-insensitively.
+- Connections are created when two findings share at least one keyword.
+- Empty evidence produces an empty result.
+
+### Important Notes
+
+- This engine uses rule-based keyword matching, not artificial intelligence or forensic verification.
+- A keyword connection indicates textual similarity, not proof that two pieces of evidence are related.
+- `_extract_keywords()` is an internal helper method.
+- `_analysis_history` is initialized but is not currently used by the implementation.
+- The engine does not permanently store evidence or analysis results.
+
