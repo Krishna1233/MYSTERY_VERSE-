@@ -733,3 +733,142 @@ The current motive options are:
 - The engine does not store generated characters permanently.
 - The background description currently uses a fixed template.
 
+## TimelineEngine API Reference
+
+### Overview
+
+`TimelineEngine` manages events associated with a mystery investigation. It supports event registration, chronological ordering, person-based filtering, keyword searching, event removal, and timeline summaries.
+
+### Import
+
+```python
+from core.timeline_engine import TimelineEngine
+```
+
+### Initialize
+
+```python
+engine = TimelineEngine()
+```
+
+### Available Methods
+
+| Method | Description |
+|---|---|
+| `add_event(event_id, time, description, person=None)` | Adds an event to the timeline |
+| `get_timeline()` | Returns all events in sorted order |
+| `find_person_events(person)` | Finds events associated with a person |
+| `find_event(event_id)` | Retrieves an event by ID |
+| `search_events(keyword)` | Searches event descriptions and person names |
+| `remove_event(event_id)` | Removes an event |
+| `get_event_count()` | Returns the total number of events |
+| `get_timeline_summary()` | Returns an overview of the timeline |
+| `clear_timeline()` | Removes all timeline events |
+
+### Add an Event
+
+```python
+engine.add_event(
+    event_id="EVT-001",
+    time="2026-12-01T10:30:00",
+    description="The museum security alarm was triggered.",
+    person="Security Officer"
+)
+```
+
+The method returns a copy of the registered event.
+
+Each event contains:
+
+- `event_id`: Unique event identifier within the timeline.
+- `time`: Event time.
+- `description`: Event description.
+- `person`: Associated person, or `None`.
+
+### Supported Time Formats
+
+The engine accepts:
+
+- Strings
+- Integers
+- Floating-point numbers
+- Python `datetime` objects
+
+ISO-formatted date/time strings are interpreted as dates for sorting. Other strings are sorted alphabetically after date-like values.
+
+### Retrieve the Timeline
+
+```python
+timeline = engine.get_timeline()
+```
+
+Returns a sorted list of event dictionaries.
+
+### Find Events by Person
+
+```python
+events = engine.find_person_events("Security Officer")
+```
+
+Returns events whose `person` value exactly matches the supplied name.
+
+### Find and Search Events
+
+```python
+event = engine.find_event("EVT-001")
+
+matches = engine.search_events("security")
+```
+
+`find_event()` returns an event or `None`.
+
+`search_events()` returns events whose descriptions or person values contain the supplied keyword, without case sensitivity.
+
+### Remove Events
+
+```python
+engine.remove_event("EVT-001")
+```
+
+Returns `True` if the event is removed; otherwise returns `False`.
+
+### Get Timeline Summary
+
+```python
+summary = engine.get_timeline_summary()
+```
+
+Returns:
+
+- `total_events`: Number of events.
+- `people_involved`: Sorted list of associated people.
+- `first_event`: Earliest sorted event, or `None`.
+- `last_event`: Latest sorted event, or `None`.
+
+### Clear Timeline
+
+```python
+engine.clear_timeline()
+```
+
+Removes all events and returns `True`.
+
+### Validation Rules
+
+- Event ID must not be empty.
+- Time must be a string, integer, float, or `datetime`.
+- String time values must not be empty.
+- Description must be a non-empty string.
+- Person must be a string or `None`.
+- Duplicate event IDs are rejected.
+
+### Important Notes
+
+- Events are stored in memory.
+- Returned event dictionaries are deep copies.
+- Timeline sorting does not modify the original event storage order.
+- Each `TimelineEngine` instance maintains its own independent event list.
+- Events are not automatically linked to a case ID or saved to permanent storage.
+
+
+
