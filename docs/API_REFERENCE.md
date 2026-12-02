@@ -1463,3 +1463,168 @@ print(available)
 - Twist IDs use sequential counters after the ID collision improvement.
 - Clearing history does not reset the ID counter.
 - A generated twist is a fictional plot suggestion, not a factual conclusion about a suspect or incident.
+
+## DifficultyEngine
+
+**Module:** `core/difficulty_engine.py`
+
+The `DifficultyEngine` manages predefined mystery difficulty levels, evaluates basic case complexity, recommends difficulty based on player experience, and provides configuration details.
+
+### Import
+
+```python
+from core.difficulty_engine import DifficultyEngine
+```
+
+### Initialization
+
+```python
+engine = DifficultyEngine()
+```
+
+### Available Difficulty Levels
+
+| Level | Clue Visibility | Suspects | Complexity | Hints | Time Limit |
+|---|---|---:|---:|---:|---:|
+| Easy | High | 2 | 1 | 5 | 0 |
+| Medium | Normal | 4 | 2 | 3 | 30 |
+| Hard | Low | 6 | 3 | 1 | 20 |
+| Expert | Minimal | 8 | 4 | 0 | 15 |
+
+### Methods
+
+#### 1. `get_difficulty(level)`
+
+Returns a deep copy of the configuration for the requested level.
+
+Unknown levels default to the Medium configuration.
+
+#### 2. `list_levels()`
+
+Returns all available difficulty level names.
+
+Example:
+
+```python
+["Easy", "Medium", "Hard", "Expert"]
+```
+
+#### 3. `calculate_complexity(level)`
+
+Returns the numeric complexity value for a difficulty level.
+
+Unknown levels use the Medium default.
+
+#### 4. `is_valid_level(level)`
+
+Checks whether the supplied level is a valid string matching one of the configured levels.
+
+Returns `True` or `False`.
+
+#### 5. `get_level_details(level)`
+
+Returns the level name and its configuration.
+
+Returns `None` for an invalid level.
+
+#### 6. `assess_case_difficulty(suspects, evidence)`
+
+Estimates case difficulty using the combined number of suspects and evidence items.
+
+**Parameters:**
+- `suspects` — List or tuple of suspects.
+- `evidence` — List or tuple of evidence items.
+
+**Scoring:**
+- Score up to 5: Easy
+- Score up to 9: Medium
+- Score up to 13: Hard
+- Score above 13: Expert
+
+**Returns:**
+
+```python
+{
+    "level": "Medium",
+    "score": 7,
+    "suspect_count": 3,
+    "evidence_count": 4,
+    "configuration": {}
+}
+```
+
+Raises `ValueError` if either argument is not a list or tuple.
+
+#### 7. `compare_levels(level_one, level_two)`
+
+Compares two valid difficulty levels using their complexity values.
+
+Returns a dictionary containing both levels and a comparison message.
+
+Raises `ValueError` for invalid levels.
+
+#### 8. `get_hint_limit(level)`
+
+Returns the configured number of hints allowed.
+
+Unknown levels use the Medium default.
+
+#### 9. `get_time_limit(level)`
+
+Returns the configured numeric time limit.
+
+Unknown levels use the Medium default.
+
+The implementation does not enforce a timer or specify a time unit. The consuming application must define and enforce the timing behavior.
+
+#### 10. `recommend_level(player_experience)`
+
+Recommends a difficulty based on a non-negative integer experience value.
+
+| Experience | Recommended Level |
+|---|---|
+| 0–2 | Easy |
+| 3–9 | Medium |
+| 10–19 | Hard |
+| 20 or more | Expert |
+
+Raises `ValueError` for invalid or negative input.
+
+#### 11. `get_difficulty_summary()`
+
+Returns a deep copy of all difficulty configurations.
+
+### Usage Example
+
+```python
+engine = DifficultyEngine()
+
+print(engine.list_levels())
+
+configuration = engine.get_difficulty("Hard")
+
+recommendation = engine.recommend_level(5)
+
+assessment = engine.assess_case_difficulty(
+    ["Alex", "Jordan"],
+    ["Footprints", "Broken glass", "Letter"]
+)
+
+print(configuration)
+print(recommendation)
+print(assessment)
+```
+
+### Important Notes
+
+- Difficulty configurations are predefined.
+- Case assessment uses only the number of suspects and evidence items.
+- It does not analyze actual case complexity or logical difficulty.
+- Player experience is a numeric input, not automatically tracked.
+- The engine provides hint limits but does not manage hint usage.
+
+-The engine provides time-limit values but does not implement a timer.
+
+-No database or persistent storage is used.
+
+-Configuration results are returned as deep copies to protect the original settings.
