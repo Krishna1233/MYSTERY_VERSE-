@@ -186,4 +186,97 @@ Returns `True` when validation succeeds. Invalid blueprints raise a `ValueError`
 - At least two suspects and two evidence items are required by the generated-case validation.
 
 
+---
+
+# ValidationEngine API Reference
+
+## Overview
+
+`ValidationEngine` validates mystery blueprints before they are used by the Dynamic Case Generator.
+
+It checks required fields, text values, suspects, culprit, and evidence.
+
+## 1. Initialize
+
+```python
+from core.validation_engine import ValidationEngine
+
+validator = ValidationEngine()
+```
+
+## 2. Required Blueprint Fields
+
+Every blueprint must contain:
+
+- `case_type`
+- `location`
+- `incident`
+- `suspects`
+- `culprit`
+- `evidence`
+- `solution`
+
+## 3. Validate a Single Blueprint
+
+```python
+result = validator.validate_blueprint(blueprint)
+
+print(result["valid"])
+print(result["errors"])
+```
+
+Returns a dictionary containing:
+
+- `valid`: Boolean validation result.
+- `errors`: List of validation errors.
+
+## 4. Validate Multiple Blueprints
+
+```python
+result = validator.validate_blueprints(blueprints)
+
+print(result["total"])
+print(result["valid_count"])
+print(result["invalid_count"])
+print(result["results"])
+```
+
+The result includes:
+
+- Total blueprint count
+- Valid blueprint count
+- Invalid blueprint count
+- Individual validation results with their indexes
+
+## 5. Validation Rules
+
+The engine checks:
+
+1. Blueprint must be a dictionary.
+2. All required fields must exist.
+3. Text fields must be non-empty strings.
+4. Suspects must be a non-empty list of non-empty strings.
+5. Culprit must be included in the suspects list.
+6. Evidence must be a non-empty list of non-empty strings.
+
+## 6. Error Handling
+
+Invalid blueprints return validation errors instead of being accepted.
+
+Example:
+
+```python
+if result["valid"]:
+    print("Blueprint is valid.")
+else:
+    print("Validation errors:", result["errors"])
+```
+
+## 7. Important Notes
+
+- `validate_blueprint()` validates one blueprint.
+- `validate_blueprints()` validates a list of blueprints.
+- The engine checks the required fields defined in `REQUIRED_FIELDS`.
+- Additional optional fields are not rejected by this validator.
+
 
