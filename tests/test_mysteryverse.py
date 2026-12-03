@@ -1,4 +1,3 @@
-
 from core.mystery_service import MysteryService
 
 def test_mysteryverse():
