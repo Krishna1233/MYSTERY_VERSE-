@@ -1,6 +1,3 @@
-```python
-from importlib import import_module
-
 
 def test_all_core_engines_import():
 
