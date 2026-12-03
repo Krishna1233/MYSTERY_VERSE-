@@ -1,9 +1,7 @@
-```python
 from importlib import import_module
 
 
 def test_all_core_engines_import():
-
     engines = [
         "dynamic_case_generator",
         "character_engine",
@@ -33,8 +31,4 @@ def test_all_core_engines_import():
     ]
 
     for engine in engines:
-        module = import_module(f"core.{engine}")
-        assert module is not None
-
-    print("ALL CORE ENGINE IMPORTS PASSED")
-```
+        import_module(f"core.{engine}")
