@@ -1,4 +1,6 @@
 
+from importlib import import_module
+
 def test_all_core_engines_import():
 
     engines = [
@@ -33,5 +35,4 @@ def test_all_core_engines_import():
         module = import_module(f"core.{engine}")
         assert module is not None
 
-    print("ALL CORE ENGINE IMPORTS PASSED")
-```
+    
