@@ -63,3 +63,22 @@ def test_redact_email():
 
     assert "test@example.com" not in result
     assert "[REDACTED EMAIL]" in result
+
+
+def test_invalid_characters():
+    engine = SecurityEngine()
+
+    result = engine.validate_input("Hello\x00World")
+
+    assert result["valid"] is False
+
+
+def test_redact_phone():
+    engine = SecurityEngine()
+
+    result = engine.redact_sensitive_data(
+        "Contact 9876543210"
+    )
+
+    assert "9876543210" not in result
+    assert "[REDACTED PHONE]" in result
