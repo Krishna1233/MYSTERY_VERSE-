@@ -1,5 +1,4 @@
 
-
 from core.mystery_service import MysteryService
 
 
