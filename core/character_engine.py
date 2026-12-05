@@ -1,5 +1,6 @@
 
 import random
+from copy import deepcopy
 
 
 class CharacterEngine:
@@ -39,6 +40,8 @@ class CharacterEngine:
                 "message": "At least one suspect is required."
             }
 
+        seen = set()
+
         for index, name in enumerate(suspects):
 
             if not isinstance(name, str) or not name.strip():
@@ -46,6 +49,16 @@ class CharacterEngine:
                     "valid": False,
                     "message": f"Invalid suspect at position {index + 1}."
                 }
+
+            normalized = name.strip().casefold()
+
+            if normalized in seen:
+                return {
+                    "valid": False,
+                    "message": f"Duplicate suspect: {name.strip()}"
+                }
+
+            seen.add(normalized)
 
         return {
             "valid": True,
@@ -129,17 +142,15 @@ class CharacterEngine:
         if not validation["valid"]:
             raise ValueError(validation["message"])
 
-        return {
+        return deepcopy({
             "name": character["name"],
             "personality": character["personality"],
             "possible_motive": character["possible_motive"],
             "background": character["background"]
-        }
+        })
 
     def get_personalities(self):
-
         return self.PERSONALITIES.copy()
 
     def get_motives(self):
-
         return self.MOTIVES.copy()
