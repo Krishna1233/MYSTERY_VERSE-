@@ -1,179 +1,181 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>MYSTERYVERSE 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MYSTERYVERSE</title>
 
 <style>
-*{box-sizing:border-box}
-
-body{
-    margin:0;
-    overflow:hidden;
-    background:#050914;
-    color:white;
-    font-family:Arial,sans-serif;
+* {
+    box-sizing: border-box;
 }
 
-#game{position:fixed;inset:0}
-canvas{display:block}
-
-#top{
-    position:fixed;
-    top:0;
-    left:0;
-    width:100%;
-    padding:12px;
-    background:linear-gradient(#050914dd,transparent);
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    pointer-events:none;
-    z-index:3;
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #080d18;
+    color: white;
+    font-family: Arial, sans-serif;
 }
 
-#logo{
-    font-size:20px;
-    font-weight:bold;
-    letter-spacing:3px;
-    color:#e9c47c;
+#game {
+    position: fixed;
+    inset: 0;
 }
 
-#info{font-size:12px}
-
-#message{
-    position:fixed;
-    top:65px;
-    left:50%;
-    transform:translateX(-50%);
-    background:#111c30ef;
-    border:1px solid #c8a568;
-    padding:12px 17px;
-    border-radius:10px;
-    text-align:center;
-    width:min(90%,440px);
-    font-size:14px;
-    z-index:4;
+canvas {
+    display: block;
 }
 
-#controls{
-    position:fixed;
-    bottom:18px;
-    left:15px;
-    z-index:5;
-    display:grid;
-    grid-template-columns:52px 52px 52px;
-    gap:5px;
+#top {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
 }
 
-#controls button,#actions button,#turn button{
-    border:1px solid #c6a66b;
-    background:#17243bdc;
-    color:#ffe0a5;
-    border-radius:10px;
-    padding:13px 8px;
-    font-size:17px;
-    touch-action:none;
+#brand {
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: #e8c77b;
 }
 
-#controls button{min-height:48px}
-#up{grid-column:2}
-#left{grid-column:1;grid-row:2}
-#down{grid-column:2;grid-row:2}
-#right{grid-column:3;grid-row:2}
-
-#turn{
-    position:fixed;
-    right:15px;
-    bottom:24px;
-    z-index:5;
-    display:flex;
-    gap:8px;
+#count {
+    background: #111d2d;
+    border: 1px solid #b99b5c;
+    padding: 9px 13px;
+    border-radius: 8px;
 }
 
-#turn button{
-    width:53px;
-    height:53px;
-    border-radius:50%;
+#message {
+    position: fixed;
+    top: 65px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    width: 90%;
+    max-width: 420px;
+    text-align: center;
+    background: rgba(5,12,24,.85);
+    padding: 12px;
+    border-radius: 8px;
+    color: #f1d28a;
+    pointer-events: none;
 }
 
-#actions{
-    position:fixed;
-    right:15px;
-    top:85px;
-    z-index:5;
-    display:flex;
-    flex-direction:column;
-    gap:8px;
+#cross {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    color: #e8c77b;
+    font-size: 25px;
+    z-index: 4;
+    pointer-events: none;
 }
 
-#actions button{font-size:13px}
-
-#panel{
-    display:none;
-    position:fixed;
-    z-index:10;
-    left:5%;
-    top:12%;
-    width:90%;
-    max-height:75%;
-    overflow:auto;
-    background:#111c30;
-    border:1px solid #c6a66b;
-    border-radius:14px;
-    padding:18px;
+#controls {
+    position: fixed;
+    bottom: 18px;
+    left: 15px;
+    z-index: 6;
+    display: grid;
+    grid-template-columns: repeat(3,48px);
+    gap: 5px;
 }
 
-#panel h2{color:#e9c47c}
-
-#panel button{
-    display:block;
-    width:100%;
-    margin:8px 0;
-    padding:12px;
-    background:#243653;
-    color:white;
-    border:1px solid #c6a66b;
-    border-radius:8px;
-    text-align:left;
+.control {
+    width: 48px;
+    height: 45px;
+    border: 1px solid #b99b5c;
+    border-radius: 9px;
+    background: rgba(12,25,43,.85);
+    color: white;
+    font-size: 17px;
+    touch-action: none;
 }
 
-#close{background:#7d3333!important}
-
-#cross{
-    position:fixed;
-    left:50%;
-    top:50%;
-    transform:translate(-50%,-50%);
-    color:#e9c47c;
-    font-size:22px;
-    pointer-events:none;
-    z-index:2;
+#actions {
+    position: fixed;
+    right: 12px;
+    bottom: 22px;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
-#hint{
-    position:fixed;
-    bottom:5px;
-    left:50%;
-    transform:translateX(-50%);
-    font-size:11px;
-    color:#d7c8a8;
-    z-index:4;
-    white-space:nowrap;
+.action {
+    background: #17263a;
+    color: #f0d18a;
+    border: 1px solid #b99b5c;
+    border-radius: 8px;
+    padding: 11px;
+    font-weight: bold;
 }
 
-@media(max-width:500px){
-    #logo{font-size:16px}
-    #hint{font-size:9px}
+#panel {
+    display: none;
+    position: fixed;
+    z-index: 10;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    width: 90%;
+    max-width: 440px;
+    max-height: 75vh;
+    overflow-y: auto;
+    background: #101b2d;
+    border: 1px solid #c6a45d;
+    border-radius: 12px;
+    padding: 18px;
+    color: white;
+}
+
+#panel h2 {
+    color: #e8c77b;
+}
+
+#panel h3 {
+    color: #e8c77b;
+}
+
+#panel button {
+    display: block;
+    width: 100%;
+    margin: 9px 0;
+    padding: 11px;
+    background: #263a52;
+    color: white;
+    border: 1px solid #b99b5c;
+    border-radius: 7px;
+}
+
+#closePanel {
+    background: #6b2930 !important;
+}
+
+@media(max-width:600px) {
+    #brand {
+        font-size: 15px;
+    }
+
+    #message {
+        font-size: 12px;
+    }
 }
 </style>
 
 <script type="importmap">
 {
-    "imports":{
-        "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
     }
 }
 </script>
@@ -184,42 +186,37 @@ canvas{display:block}
 <div id="game"></div>
 
 <div id="top">
-    <div id="logo">MYSTERYVERSE</div>
-    <div id="info">CLUES <span id="count">0/4</span></div>
+    <div id="brand">MYSTERYVERSE</div>
+    <div id="count">0/4</div>
 </div>
 
-<div id="message">Explore the mystery and find evidence.</div>
+<div id="message">
+    You are inside the museum. Explore and find evidence.
+</div>
+
 <div id="cross">+</div>
 
-<div id="actions">
-    <button onclick="openPanel('evidence')">🔎 EVIDENCE</button>
-    <button onclick="openPanel('suspects')">👤 SUSPECTS</button>
-    <button onclick="openPanel('case')">🧩 CASE BOARD</button>
-</div>
-
 <div id="controls">
-    <button id="up">▲</button>
-    <button id="left">◀</button>
-    <button id="down">▼</button>
-    <button id="right">▶</button>
+    <div></div>
+    <button class="control" id="up">▲</button>
+    <div></div>
+
+    <button class="control" id="left">◀</button>
+    <button class="control" id="down">▼</button>
+    <button class="control" id="right">▶</button>
 </div>
 
-<div id="turn">
-    <button id="turnleft">↶</button>
-    <button id="turnright">↷</button>
-</div>
-
-<div id="hint">
-    MOVE: Arrow / WASD · LOOK: ↶ ↷ · TAP OBJECTS
+<div id="actions">
+    <button class="action" onclick="openPanel('evidence')">EVIDENCE</button>
+    <button class="action" onclick="openPanel('suspects')">SUSPECTS</button>
+    <button class="action" onclick="openPanel('case')">CASE BOARD</button>
 </div>
 
 <div id="panel">
-    <h2 id="panelTitle">CASE FILE</h2>
+    <h2 id="panelTitle">INVESTIGATION</h2>
     <div id="panelContent"></div>
-    <button id="close" onclick="closePanel()">CLOSE</button>
+    <button id="closePanel" onclick="closePanel()">CLOSE</button>
 </div>
-
-<!-- STREAMLIT COMMUNICATION BRIDGE -->
 
 <script>
 (function(){
@@ -230,51 +227,47 @@ canvas{display:block}
     window.sendToPython = function(payload){
 
         payload.event_id =
-            Date.now() + "_" +
-            Math.random().toString(36).slice(2);
+            Date.now() + "_" + Math.random().toString(36).slice(2);
 
         window.parent.postMessage({
-            isStreamlitMessage:true,
-            type:"streamlit:setComponentValue",
-            value:payload
-        },"*");
+            isStreamlitMessage: true,
+            type: "streamlit:setComponentValue",
+            value: payload
+        }, "*");
     };
 
-    window.addEventListener("message",function(event){
+    window.addEventListener("message", function(event){
 
         const data = event.data;
 
-        if(!data || data.type !== "streamlit:render"){
-            return;
-        }
+        if(!data || data.type !== "streamlit:render") return;
 
         const args = data.args || {};
 
-        if(args.case_data){
+        if(args.case_data)
             window.MYSTERY_CASE = args.case_data;
-        }
 
         if(args.backend_result){
             window.BACKEND_RESULT = args.backend_result;
 
             window.dispatchEvent(
-                new CustomEvent("mysteryverse-result",{
-                    detail:args.backend_result
+                new CustomEvent("mysteryverse-result", {
+                    detail: args.backend_result
                 })
             );
         }
 
         window.dispatchEvent(
-            new CustomEvent("mysteryverse-data",{
-                detail:args
+            new CustomEvent("mysteryverse-data", {
+                detail: args
             })
         );
     });
 
     window.parent.postMessage({
-        type:"streamlit:componentReady",
-        apiVersion:1
-    },"*");
+        type: "streamlit:componentReady",
+        apiVersion: 1
+    }, "*");
 
 })();
 </script>
@@ -283,15 +276,12 @@ canvas{display:block}
 
 import * as THREE from "three";
 
-// =====================================
 // 1. CASE DATA
-// =====================================
 
 let caseData = window.MYSTERY_CASE || {};
 
 let caseTitle = "The Missing Artifact";
 let caseLocation = "Forgotten Museum";
-
 let suspects = [];
 
 function applyCaseData(data){
@@ -306,21 +296,22 @@ function applyCaseData(data){
         : [];
 
     if(suspects.length === 0){
+
         suspects = [
             {
-                name:"Adrian Vale",
-                role:"Curator",
-                statement:"I did not switch off the sensor."
+                name: "Adrian Vale",
+                role: "Curator",
+                statement: "I did not switch off the sensor."
             },
             {
-                name:"Marcus Reed",
-                role:"Security Officer",
-                statement:"My patrol was completed at 11:30 PM."
+                name: "Marcus Reed",
+                role: "Security Officer",
+                statement: "My patrol was completed at 11:30 PM."
             },
             {
-                name:"Elena Cross",
-                role:"Researcher",
-                statement:"I left before closing."
+                name: "Elena Cross",
+                role: "Researcher",
+                statement: "I left before closing."
             }
         ];
     }
@@ -328,90 +319,99 @@ function applyCaseData(data){
 
 applyCaseData(caseData);
 
-window.addEventListener("mysteryverse-data",function(event){
+window.addEventListener("mysteryverse-data", function(event){
+
     applyCaseData(event.detail.case_data || {});
+
     message("Case data connected.");
+
     renderSuspects();
 });
 
-// =====================================
-// 2. GAME SETUP
-// =====================================
+// 2. MESSAGE HELPER
+
+function message(text){
+
+    document.getElementById("message").textContent = text;
+}
+
+// 3. GAME SETUP
 
 const host = document.getElementById("game");
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x080e1c);
-scene.fog = new THREE.Fog(0x080e1c,12,27);
+
+scene.background = new THREE.Color(0x080d18);
+
+scene.fog = new THREE.Fog(0x080d18, 8, 22);
 
 const camera = new THREE.PerspectiveCamera(
-    72,innerWidth/innerHeight,0.1,100
+    70,
+    innerWidth / innerHeight,
+    0.1,
+    100
 );
 
-camera.position.set(0,1.7,5);
-camera.rotation.order = "YXZ";
+camera.position.set(0, 1.7, 5);
+
+let yaw = 0;
+let pitch = 0;
 
 const renderer = new THREE.WebGLRenderer({
-    antialias:true
+    antialias: true
 });
 
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.setSize(innerWidth,innerHeight);
+renderer.setSize(innerWidth, innerHeight);
+
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 host.appendChild(renderer.domElement);
 
-// =====================================
-// 3. LIGHTING
-// =====================================
+// 4. LIGHTING
 
-scene.add(
-    new THREE.HemisphereLight(0x9db8df,0x302018,2)
-);
+const ambient = new THREE.AmbientLight(0x8090aa, 1.5);
 
-const lamp = new THREE.PointLight(0xffd18b,90,18);
-lamp.position.set(0,5,-1);
+scene.add(ambient);
+
+const lamp = new THREE.PointLight(0xffd18b, 90, 18);
+
+lamp.position.set(0, 3.5, 0);
+
 lamp.castShadow = true;
+
 scene.add(lamp);
 
-// =====================================
-// 4. MATERIALS
-// =====================================
+// 5. MATERIALS
 
-const gold = new THREE.MeshStandardMaterial({
-    color:0xc99c45,
-    metalness:0.8,
-    roughness:0.25
-});
-
-const dark = new THREE.MeshStandardMaterial({
-    color:0x17243a,
-    roughness:0.8
-});
-
-const wood = new THREE.MeshStandardMaterial({
-    color:0x51351f,
-    roughness:0.7
-});
-
-const wall = new THREE.MeshStandardMaterial({
-    color:0x263650
+const wallMat = new THREE.MeshStandardMaterial({
+    color: 0x29384b,
+    roughness: 0.9
 });
 
 const floorMat = new THREE.MeshStandardMaterial({
-    color:0x292632
+    color: 0x34302b,
+    roughness: 0.85
 });
 
-const glass = new THREE.MeshStandardMaterial({
-    color:0x42617b,
-    metalness:0.4,
-    roughness:0.2
+const woodMat = new THREE.MeshStandardMaterial({
+    color: 0x68462c,
+    roughness: 0.8
 });
 
-// =====================================
-// 5. OBJECT FUNCTIONS
-// =====================================
+const goldMat = new THREE.MeshStandardMaterial({
+    color: 0xc6a34e,
+    metalness: 0.65,
+    roughness: 0.3
+});
+
+const darkMat = new THREE.MeshStandardMaterial({
+    color: 0x111820,
+    roughness: 0.9
+});
+
+// 6. OBJECT HELPERS
 
 function box(x,y,z,w,h,d,mat,clue=null){
 
@@ -421,105 +421,80 @@ function box(x,y,z,w,h,d,mat,clue=null){
     );
 
     mesh.position.set(x,y,z);
+
     mesh.castShadow = true;
     mesh.receiveShadow = true;
 
-    if(clue) mesh.userData.clue = clue;
+    if(clue)
+        mesh.userData.clue = clue;
 
     scene.add(mesh);
+
     return mesh;
 }
 
 function group(){
+
     const g = new THREE.Group();
+
     scene.add(g);
+
     return g;
 }
 
-function addBox(g,x,y,z,w,h,d,mat,clue){
+function addBox(g,x,y,z,w,h,d,mat,clue=null){
 
-    const m = new THREE.Mesh(
+    const mesh = new THREE.Mesh(
         new THREE.BoxGeometry(w,h,d),
         mat
     );
 
-    m.position.set(x,y,z);
-    m.castShadow = true;
-    m.receiveShadow = true;
+    mesh.position.set(x,y,z);
 
-    if(clue) m.userData.clue = clue;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
 
-    g.add(m);
-    return m;
+    if(clue)
+        mesh.userData.clue = clue;
+
+    g.add(mesh);
+
+    return mesh;
 }
 
-// =====================================
-// 6. MUSEUM ARCHITECTURE
-// =====================================
+// 7. MUSEUM ROOM
 
 box(0,-0.15,0,12,0.3,12,floorMat);
-box(0,4,-6,12,8,0.3,wall);
-box(-6,4,0,0.3,8,12,wall);
-box(6,4,0,0.3,8,12,wall);
-box(0,8,0,12,0.3,12,dark);
 
-for(let i=-5;i<=5;i+=2){
-    box(
-        i,0.012,0,0.025,0.02,11,
-        new THREE.MeshStandardMaterial({color:0x514553})
-    );
-}
+box(0,2.5,-6,12,5,0.3,wallMat);
 
-// =====================================
-// 7. WINDOW
-// =====================================
+box(-6,2.5,0,0.3,5,12,wallMat);
 
-const win = group();
+box(6,2.5,0,0.3,5,12,wallMat);
 
-addBox(win,3,2.8,-5.78,2.1,2.1,0.15,glass,"window");
-addBox(win,3,2.8,-5.65,0.12,2.3,0.18,gold);
-addBox(win,3,2.8,-5.65,2.3,0.12,0.18,gold);
+box(0,2.5,6,12,5,0.3,wallMat);
 
-// =====================================
-// 8. DISPLAY CASE
-// =====================================
+// 8. WINDOW
+
+box(-5.8,2.5,-2,0.1,1.8,2.5,darkMat,"window");
+
+// 9. DISPLAY CASE
 
 const display = group();
 
-addBox(display,0,1,-3.5,2.5,0.2,1.5,wood);
-addBox(display,0,1.8,-3.5,2.35,1.4,1.35,glass,"sensor");
-addBox(display,0,2.55,-3.5,2.6,0.12,1.6,gold);
-addBox(display,0,0.3,-3.5,2.5,0.3,1.5,gold);
+addBox(display,0,0.5,-1,2,1,1.2,woodMat,"sensor");
 
-const crown = new THREE.Mesh(
-    new THREE.ConeGeometry(0.38,0.8,5),
-    gold
-);
+addBox(display,0,1.2,-1,1.8,0.12,1,goldMat,"sensor");
 
-crown.position.set(0,2.25,-3.5);
-crown.castShadow = true;
-scene.add(crown);
-
-// =====================================
-// 9. DESK AND NOTE
-// =====================================
+// 10. DESK
 
 const desk = group();
 
-addBox(desk,-3,1,-1.6,2.2,0.25,1.1,wood,"log");
-addBox(desk,-3,0.55,-1.6,0.15,0.9,0.15,wood);
-addBox(desk,-2.1,0.55,-1.6,0.15,0.9,0.15,wood);
+addBox(desk,2,0.5,-3,2,1,1,woodMat,"log");
 
-addBox(
-    desk,-3,1.17,-1.55,0.7,0.04,0.4,
-    new THREE.MeshStandardMaterial({color:0xe8dfc8}),
-    "log"
-);
+addBox(desk,2,1.05,-3,1.8,0.1,0.9,goldMat,"log");
 
-// =====================================
-// 10. FOOTPRINT
-// =====================================
-
+// 11. FOOTPRINT
 
 const footprint = group();
 
@@ -528,19 +503,19 @@ const printMat = new THREE.MeshStandardMaterial({
     roughness: 0.9
 });
 
-for (let i = 0; i < 3; i++) {
+for(let i=0;i<3;i++){
 
     const p = new THREE.Mesh(
-        new THREE.SphereGeometry(0.14, 16, 12),
+        new THREE.SphereGeometry(0.14,16,12),
         printMat
     );
 
-    p.scale.set(1, 0.12, 1.5);
+    p.scale.set(1,0.12,1.5);
 
     p.position.set(
-        1.2 + i * 0.22,
+        1.2+i*0.22,
         0.08,
-        1.4 - i * 0.35
+        1.4-i*0.35
     );
 
     p.userData.clue = "footprint";
@@ -548,66 +523,40 @@ for (let i = 0; i < 3; i++) {
     footprint.add(p);
 }
 
-footprint.userData.clue = "footprint";
 scene.add(footprint);
 
-
- 
-
-    =====================================
-// 11. WALL DECORATION
-// =====================================
-
-for(let x of [-4.5,4.5]){
-    box(x,3.5,-5.78,1.2,1.6,0.12,gold);
-    box(x,3.5,-5.68,1,1.4,0.12,dark);
-}
-
-// =====================================
 // 12. CLUE DATABASE
-// =====================================
 
 const clues = {
 
-    footprint:[
+    footprint: [
         "Muddy Bootprint",
         "A heavy bootprint was found near the display."
     ],
 
-    sensor:[
+    sensor: [
         "Disabled Sensor",
-        "The display sensor was switched off with an authorised override."
+        "The display sensor was switched off with an authorised security override."
     ],
 
-    window:[
+    window: [
         "Locked Window",
         "The window was locked from inside. No forced entry was found."
     ],
 
-    log:[
+    log: [
         "Altered Patrol Log",
         "The 11:30 PM patrol was marked complete, but no check-in was recorded."
     ]
-
 };
 
 const found = [];
-let yaw = 0;
-let pitch = 0;
+
 let keys = {};
+
 let solved = false;
 
-// =====================================
-// 13. MESSAGE SYSTEM
-// =====================================
-
-function message(t){
-    document.getElementById("message").textContent = t;
-}
-
-// =====================================
-// 14. CLUE DISCOVERY
-// =====================================
+// 13. CLUE DETECTION
 
 function getClue(obj){
 
@@ -615,9 +564,8 @@ function getClue(obj){
 
     while(p){
 
-        if(p.userData && p.userData.clue){
+        if(p.userData && p.userData.clue)
             return p.userData.clue;
-        }
 
         p = p.parent;
     }
@@ -626,12 +574,14 @@ function getClue(obj){
 }
 
 const ray = new THREE.Raycaster();
+
 const pointer = new THREE.Vector2();
 
-renderer.domElement.addEventListener("pointerdown",e=>{
+renderer.domElement.addEventListener("pointerdown", function(e){
 
-    pointer.x = (e.clientX/innerWidth)*2-1;
-    pointer.y = -(e.clientY/innerHeight)*2+1;
+    pointer.x = (e.clientX / innerWidth) * 2 - 1;
+
+    pointer.y = -(e.clientY / innerHeight) * 2 + 1;
 
     ray.setFromCamera(pointer,camera);
 
@@ -648,33 +598,40 @@ renderer.domElement.addEventListener("pointerdown",e=>{
     }
 });
 
+// 14. DISCOVER EVIDENCE
+
 function discover(id){
 
     if(solved || !clues[id]) return;
 
     if(found.includes(id)){
+
         message("You have already examined this object.");
+
         return;
     }
 
     found.push(id);
 
     document.getElementById("count").textContent =
-        found.length + "/4";
+        found.length + "/" + Object.keys(clues).length;
 
     window.sendToPython({
-        type:"evidence_collected",
-        evidence_id:id
+
+        type: "evidence_collected",
+
+        evidence: clues[id][0],
+
+        evidence_id: id
     });
 
     message(
-        found.length===4
+        found.length === Object.keys(clues).length
         ? "ALL EVIDENCE FOUND! Open the Case Board."
         : "EVIDENCE FOUND: " + clues[id][0]
     );
 }
 
-// =====================================
 // 15. EVIDENCE PANEL
 // =====================================
 
@@ -686,36 +643,37 @@ function openPanel(which){
 
     panel.style.display = "block";
 
-    if(which==="evidence"){
+    if(which === "evidence"){
 
         title.textContent = "EVIDENCE COLLECTION";
 
         content.innerHTML = found.length
             ? found.map(id =>
-                "<p><b>"+clues[id][0]+"</b><br>"+
-                clues[id][1]+"</p>"
+                "<p><b>" + clues[id][0] + "</b><br>" +
+                clues[id][1] + "</p>"
               ).join("")
             : "No evidence collected. Explore the museum.";
     }
 
-    if(which==="suspects"){
+    if(which === "suspects"){
 
         title.textContent = "SUSPECT INTERVIEWS";
+
         renderSuspects();
     }
 
-    if(which==="case"){
+    if(which === "case"){
 
         title.textContent = "FINAL CASE BOARD";
 
         let html = `
             <p><b>${escapeHTML(caseTitle)}</b></p>
             <p>Location: ${escapeHTML(caseLocation)}</p>
-            <p>Collected clues: ${found.length}/4</p>
+            <p>Collected clues: ${found.length}/${Object.keys(clues).length}</p>
             <p>Compare the bootprint, sensor, window and patrol log.</p>
         `;
 
-        if(found.length===4 && !solved){
+        if(found.length === Object.keys(clues).length && !solved){
 
             html += "<h3>Who stole the Golden Crown?</h3>";
 
@@ -732,7 +690,7 @@ function openPanel(which){
 
         }else if(solved){
 
-            html += "<h3>Case result received from backend.</h3>";
+            html += "<h3>Case solved! Backend verified.</h3>";
 
         }else{
 
@@ -748,19 +706,22 @@ function openPanel(which){
 // =====================================
 
 function getSuspectName(s){
-    if(typeof s==="string") return s;
+
+    if(typeof s === "string") return s;
+
     return s.name || s.full_name || "Unknown Suspect";
 }
 
 function escapeHTML(value){
 
     return String(value).replace(/[&<>"']/g,function(ch){
+
         return {
-            "&":"&amp;",
-            "<":"&lt;",
-            ">":"&gt;",
-            '"':"&quot;",
-            "'":"&#39;"
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
         }[ch];
     });
 }
@@ -772,11 +733,12 @@ function renderSuspects(){
     content.innerHTML = suspects.map((s,index)=>{
 
         const name = getSuspectName(s);
-        const role = typeof s==="object"
+
+        const role = typeof s === "object"
             ? (s.role || "Suspect")
             : "Suspect";
 
-        const statement = typeof s==="object"
+        const statement = typeof s === "object"
             ? (s.statement || s.description || "No statement available.")
             : "No statement available.";
 
@@ -804,11 +766,13 @@ window.interviewSuspect = function(index){
     const name = getSuspectName(suspect);
 
     window.sendToPython({
-        type:"suspect_interview",
-        suspect:name
+
+        type: "suspect_interview",
+
+        suspect: name
     });
 
-    message("Interview submitted: "+name);
+    message("Interview submitted: " + name);
 };
 
 // =====================================
@@ -816,10 +780,12 @@ window.interviewSuspect = function(index){
 // =====================================
 
 function closePanel(){
+
     document.getElementById("panel").style.display = "none";
 }
 
 window.openPanel = openPanel;
+
 window.closePanel = closePanel;
 
 // =====================================
@@ -830,8 +796,10 @@ window.accuse = function(index){
 
     if(solved) return;
 
-    if(found.length!==4){
+    if(found.length !== Object.keys(clues).length){
+
         message("Collect all evidence first.");
+
         return;
     }
 
@@ -842,9 +810,12 @@ window.accuse = function(index){
     const name = getSuspectName(suspect);
 
     window.sendToPython({
-        type:"accusation",
-        suspect:name,
-        evidence:found
+
+        type: "accusation",
+
+        suspect: name,
+
+        evidence: found.map(id => clues[id][0])
     });
 
     message("Accusation sent for backend verification...");
@@ -885,10 +856,12 @@ window.addEventListener("mysteryverse-result",function(event){
 // =====================================
 
 addEventListener("keydown",e=>{
+
     keys[e.key.toLowerCase()] = true;
 });
 
 addEventListener("keyup",e=>{
+
     keys[e.key.toLowerCase()] = false;
 });
 
@@ -901,12 +874,16 @@ function hold(id,key){
     const b = document.getElementById(id);
 
     b.addEventListener("pointerdown",e=>{
+
         e.preventDefault();
+
         keys[key] = true;
     });
 
     ["pointerup","pointercancel","pointerleave"].forEach(ev=>{
+
         b.addEventListener(ev,()=>{
+
             keys[key] = false;
         });
     });
@@ -916,8 +893,6 @@ hold("up","w");
 hold("down","s");
 hold("left","a");
 hold("right","d");
-hold("turnleft","q");
-hold("turnright","e");
 
 // =====================================
 // 23. MOBILE TOUCH CAMERA
@@ -929,6 +904,7 @@ let touchY = 0;
 renderer.domElement.addEventListener("touchstart",e=>{
 
     touchX = e.touches[0].clientX;
+
     touchY = e.touches[0].clientY;
 
 },{passive:true});
@@ -936,17 +912,21 @@ renderer.domElement.addEventListener("touchstart",e=>{
 renderer.domElement.addEventListener("touchmove",e=>{
 
     const x = e.touches[0].clientX;
+
     const y = e.touches[0].clientY;
 
     const dx = x-touchX;
+
     const dy = y-touchY;
 
     yaw -= dx*0.006;
+
     pitch -= dy*0.004;
 
     pitch = THREE.MathUtils.clamp(pitch,-0.7,0.7);
 
     touchX = x;
+
     touchY = y;
 
 },{passive:true});
@@ -955,7 +935,6 @@ renderer.domElement.addEventListener("touchmove",e=>{
 // 24. GAME ANIMATION
 // =====================================
 
-
 function animate(){
 
     requestAnimationFrame(animate);
@@ -963,6 +942,7 @@ function animate(){
     const speed = 0.075;
 
     if(keys["q"]) yaw += 0.035;
+
     if(keys["e"]) yaw -= 0.035;
 
     const forward = new THREE.Vector3(
@@ -974,30 +954,30 @@ function animate(){
     );
 
     if(keys["w"] || keys["arrowup"])
-        camera.position.addScaledVector(forward, speed);
+        camera.position.addScaledVector(forward,speed);
 
     if(keys["s"] || keys["arrowdown"])
-        camera.position.addScaledVector(forward, -speed);
+        camera.position.addScaledVector(forward,-speed);
 
     if(keys["a"] || keys["arrowleft"])
-        camera.position.addScaledVector(side, -speed);
+        camera.position.addScaledVector(side,-speed);
 
     if(keys["d"] || keys["arrowright"])
-        camera.position.addScaledVector(side, speed);
+        camera.position.addScaledVector(side,speed);
 
     camera.position.x = THREE.MathUtils.clamp(
-        camera.position.x, -5.2, 5.2
+        camera.position.x,-5.2,5.2
     );
 
     camera.position.z = THREE.MathUtils.clamp(
-        camera.position.z, -5.2, 5.2
+        camera.position.z,-5.2,5.2
     );
 
     camera.position.y = 1.7;
 
-    camera.rotation.set(pitch, yaw, 0, "YXZ");
+    camera.rotation.set(pitch,yaw,0,"YXZ");
 
-    renderer.render(scene, camera);
+    renderer.render(scene,camera);
 }
 
 animate();
@@ -1009,9 +989,10 @@ animate();
 addEventListener("resize",()=>{
 
     camera.aspect = innerWidth / innerHeight;
+
     camera.updateProjectionMatrix();
 
-    renderer.setSize(innerWidth, innerHeight);
+    renderer.setSize(innerWidth,innerHeight);
 
 });
 
