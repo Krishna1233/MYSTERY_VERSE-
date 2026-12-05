@@ -1,14 +1,10 @@
 
 import streamlit as st
-import streamlit.components.v1 as components
-import base64
 import json
+
+from mystery_component import mystery_game
 from core.mystery_service import MysteryService
 
-
-# ==================================================
-# PAGE CONFIG
-# ==================================================
 
 st.set_page_config(
     page_title="MYSTERYVERSE",
@@ -17,43 +13,33 @@ st.set_page_config(
 )
 
 
-# ==================================================
-# MYSTERY SERVICE
-# ==================================================
+# --------------------------------------------------
+# SESSION STATE
+# --------------------------------------------------
 
 if "mystery_service" not in st.session_state:
     st.session_state.mystery_service = MysteryService()
 
 service = st.session_state.mystery_service
 
-
-# ==================================================
-# CREATE CASE
-# ==================================================
-
 if "current_case" not in st.session_state:
-
     st.session_state.current_case = service.create_case()
 
+if "last_event_id" not in st.session_state:
+    st.session_state.last_event_id = None
+
+if "backend_result" not in st.session_state:
+    st.session_state.backend_result = None
+
 case = st.session_state.current_case
+case_id = case.case_id
+
+service.start_investigation(case_id)
 
 
-# ==================================================
-# GET CASE DATA
-# ==================================================
-
-case_data = service.get_case_data(case.case_id)
-
-if not case_data:
-    st.error("Unable to load mystery case.")
-    st.stop()
-
-service.start_investigation(case.case_id)
-
-
-# ==================================================
-# PREPARE GAME DATA
-# ==================================================
+# --------------------------------------------------
+# CONVERT DATA FOR GAME
+# --------------------------------------------------
 
 def make_json_safe(value):
 
@@ -69,113 +55,179 @@ def make_json_safe(value):
             for key, val in value.items()
         }
 
-    if isinstance(value, (list, tuple)):
-        return [make_json_safe(item) for item in value]
+    if isinstance(value, (list, tuple, set)):
+        return [
+            make_json_safe(item)
+            for item in value
+        ]
 
-    if value is None or isinstance(value, (str, int, float, bool)):
+    if value is None or isinstance(
+        value, (str, int, float, bool)
+    ):
         return value
 
     return str(value)
 
 
-game_data = {
+case_data = {
     "case_id": case.case_id,
     "title": case.title,
     "description": case.description,
     "location": case.location,
     "suspects": make_json_safe(case.suspects),
-    "evidence": make_json_safe(case.evidence)
+    "evidence": make_json_safe(case.evidence),
+    "difficulty": case.difficulty
 }
 
-game_json = json.dumps(game_data, ensure_ascii=False)
+
+# --------------------------------------------------
+# GAME EVENT PROCESSING
+# --------------------------------------------------
+
+def process_event(event):
+
+    if not isinstance(event, dict):
+        return None
+
+    event_id = event.get("event_id")
+
+    if not event_id:
+        return None
+
+    if event_id == st.session_state.last_event_id:
+        return None
+
+    st.session_state.last_event_id = event_id
+
+    event_type = event.get("type")
+
+    if event_type == "evidence_collected":
+
+        evidence = event.get("evidence")
+
+        if not isinstance(evidence, str) or not evidence.strip():
+            return {
+                "success": False,
+                "message": "Invalid evidence."
+            }
+
+        result = service.collect_evidence(
+            case_id,
+            evidence
+        )
+
+        return {
+            "success": bool(result),
+            "message": (
+                "Evidence saved successfully."
+                if result
+                else "Evidence could not be saved."
+            )
+        }
+
+    if event_type == "suspect_interview":
+
+        suspect = event.get("suspect")
+
+        if not isinstance(suspect, str) or not suspect.strip():
+            return {
+                "success": False,
+                "message": "Invalid suspect."
+            }
+
+        try:
+            result = service.investigation_engine.interview_suspect(
+                case_id,
+                suspect
+            )
+
+            return {
+                "success": bool(result),
+                "message": "Interview recorded."
+            }
+
+        except Exception:
+            return {
+                "success": False,
+                "message": "Interview could not be recorded."
+            }
+
+    if event_type == "accusation":
+
+        accused = event.get("suspect")
+
+        progress = service.get_investigation_progress(case_id)
+
+        collected = []
+
+        if isinstance(progress, dict):
+            collected = progress.get("collected_evidence", [])
+
+        result = service.verify_solution(
+            case_id,
+            collected,
+            accused_suspect=accused
+        )
+
+        return result
+
+    return {
+        "success": False,
+        "message": "Unknown game event."
+    }
 
 
-# ==================================================
-# LOAD RECEPTION HALL IMAGE
-# ==================================================
-
-try:
-
-    with open(
-        "assets/f31998c2-515e-454e-a3e2-60575b5289b0.png",
-        "rb"
-    ) as image_file:
-
-        photo_data = base64.b64encode(
-            image_file.read()
-        ).decode()
-
-except FileNotFoundError:
-
-    photo_data = ""
-
-    st.warning("Reception hall image not found.")
-
-
-# ==================================================
-# LOAD 3D GAME
-# ==================================================
-
-try:
-
-    with open(
-        "game.html",
-        "r",
-        encoding="utf-8"
-    ) as file:
-
-        game_code = file.read()
-
-except FileNotFoundError:
-
-    st.error("game.html file not found.")
-    st.stop()
-
-
-# ==================================================
-# INJECT PYTHON CASE DATA
-# ==================================================
-
-injection = (
-    "<script>"
-    "window.MYSTERY_CASE = "
-    + game_json
-    + ";"
-    "</script>"
-)
-
-game_code = game_code.replace(
-    "</body>",
-    injection + "</body>"
-)
-
-
-# ==================================================
-# INSERT IMAGE DATA
-# ==================================================
-
-game_code = game_code.replace(
-    "PHOTO_DATA",
-    photo_data
-)
-
-
-# ==================================================
-# DISPLAY GAME
-# ==================================================
+# --------------------------------------------------
+# PAGE
+# --------------------------------------------------
 
 st.title("🔍 MYSTERYVERSE")
+st.caption("Explore the mystery. Discover clues. Solve the case.")
 
-st.caption(
-    "Explore the mystery, discover clues and solve the case."
+st.subheader(case.title)
+st.write(case.description)
+st.caption(f"Location: {case.location}")
+st.caption(f"Difficulty: {case.difficulty}")
+
+
+# --------------------------------------------------
+# RUN GAME
+# --------------------------------------------------
+
+event = mystery_game(
+    case_data=case_data,
+    backend_result=st.session_state.backend_result,
+    key="mysteryverse_game"
 )
 
-st.caption(
-    f"Current Case: {case.title}"
-)
+if event:
+    result = process_event(event)
 
-components.html(
-    game_code,
-    height=900,
-    scrolling=True
-)
+    if result is not None:
+        st.session_state.backend_result = result
+        st.rerun()
+
+
+# --------------------------------------------------
+# BACKEND STATUS
+# --------------------------------------------------
+
+progress = service.get_investigation_progress(case_id)
+
+if isinstance(progress, dict):
+    st.divider()
+    st.subheader("Investigation Progress")
+    st.json(make_json_safe(progress))
+
+if st.session_state.backend_result:
+    result = st.session_state.backend_result
+
+    if result.get("success"):
+        st.success(result.get("message", "Case completed!"))
+
+        if result.get("solution"):
+            st.write("### Case Solution")
+            st.write(result["solution"])
+
+    else:
+        st.warning(result.get("message", "Keep investigating."))
