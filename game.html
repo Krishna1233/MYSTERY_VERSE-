@@ -230,6 +230,15 @@ for(let x of [-4.5,4.5]){
  box(x,3.5,-5.68,1,1.4,.12,dark);
 }
 
+// Python Dynamic Case Data
+const caseData = window.MYSTERY_CASE || {};
+
+const caseTitle = caseData.title || "Mystery Case";
+const caseLocation = caseData.location || "Unknown Location";
+
+const suspects = caseData.suspects || [];
+const evidence = caseData.evidence || [];
+
 // Clue data
 const clues={
  footprint:["Muddy Bootprint","A heavy bootprint was found near the display. Its tread matches the boots used by night security."],
