@@ -1,4 +1,3 @@
-
 import streamlit as st
 import json
 
@@ -13,14 +12,15 @@ st.set_page_config(
 )
 
 
-# --------------------------------------------------
-# SESSION STATE
-# --------------------------------------------------
+# ==========================================
+# 1. SESSION STATE
+# ==========================================
 
 if "mystery_service" not in st.session_state:
     st.session_state.mystery_service = MysteryService()
 
 service = st.session_state.mystery_service
+
 
 if "current_case" not in st.session_state:
     st.session_state.current_case = service.create_case()
@@ -31,15 +31,16 @@ if "last_event_id" not in st.session_state:
 if "backend_result" not in st.session_state:
     st.session_state.backend_result = None
 
+
 case = st.session_state.current_case
 case_id = case.case_id
 
 service.start_investigation(case_id)
 
 
-# --------------------------------------------------
-# CONVERT DATA FOR GAME
-# --------------------------------------------------
+# ==========================================
+# 2. CONVERT DATA FOR GAME
+# ==========================================
 
 def make_json_safe(value):
 
@@ -80,9 +81,9 @@ case_data = {
 }
 
 
-# --------------------------------------------------
-# GAME EVENT PROCESSING
-# --------------------------------------------------
+# ==========================================
+# 3. GAME EVENT PROCESSING
+# ==========================================
 
 def process_event(event):
 
@@ -101,11 +102,17 @@ def process_event(event):
 
     event_type = event.get("type")
 
+
+    # --------------------------------------
+    # EVIDENCE COLLECTION
+    # --------------------------------------
+
     if event_type == "evidence_collected":
 
         evidence = event.get("evidence")
 
         if not isinstance(evidence, str) or not evidence.strip():
+
             return {
                 "success": False,
                 "message": "Invalid evidence."
@@ -125,17 +132,24 @@ def process_event(event):
             )
         }
 
+
+    # --------------------------------------
+    # SUSPECT INTERVIEW
+    # --------------------------------------
+
     if event_type == "suspect_interview":
 
         suspect = event.get("suspect")
 
         if not isinstance(suspect, str) or not suspect.strip():
+
             return {
                 "success": False,
                 "message": "Invalid suspect."
             }
 
         try:
+
             result = service.investigation_engine.interview_suspect(
                 case_id,
                 suspect
@@ -147,14 +161,27 @@ def process_event(event):
             }
 
         except Exception:
+
             return {
                 "success": False,
                 "message": "Interview could not be recorded."
             }
 
+
+# ==========================================
+# 4. FINAL ACCUSATION
+# ==========================================
+
     if event_type == "accusation":
 
         accused = event.get("suspect")
+
+        if not isinstance(accused, str) or not accused.strip():
+
+            return {
+                "success": False,
+                "message": "Invalid accusation."
+            }
 
         progress = service.get_investigation_progress(case_id)
 
@@ -169,7 +196,8 @@ def process_event(event):
             accused_suspect=accused
         )
 
-        return result
+        return make_json_safe(result)
+
 
     return {
         "success": False,
@@ -177,22 +205,28 @@ def process_event(event):
     }
 
 
-# --------------------------------------------------
-# PAGE
-# --------------------------------------------------
+# ==========================================
+# 5. PAGE
+# ==========================================
 
 st.title("🔍 MYSTERYVERSE")
-st.caption("Explore the mystery. Discover clues. Solve the case.")
+
+st.caption(
+    "Explore the mystery. Discover clues. Solve the case."
+)
 
 st.subheader(case.title)
+
 st.write(case.description)
+
 st.caption(f"Location: {case.location}")
+
 st.caption(f"Difficulty: {case.difficulty}")
 
 
-# --------------------------------------------------
-# RUN GAME
-# --------------------------------------------------
+# ==========================================
+# 6. RUN 3D GAME
+# ==========================================
 
 event = mystery_game(
     case_data=case_data,
@@ -201,33 +235,53 @@ event = mystery_game(
 )
 
 if event:
+
     result = process_event(event)
 
     if result is not None:
+
         st.session_state.backend_result = result
+
         st.rerun()
 
 
-# --------------------------------------------------
-# BACKEND STATUS
-# --------------------------------------------------
+# ==========================================
+# 7. BACKEND STATUS
+# ==========================================
 
 progress = service.get_investigation_progress(case_id)
 
 if isinstance(progress, dict):
+
     st.divider()
+
     st.subheader("Investigation Progress")
+
     st.json(make_json_safe(progress))
 
+
+# ==========================================
+# 8. CASE RESULT
+# ==========================================
+
 if st.session_state.backend_result:
+
     result = st.session_state.backend_result
 
     if result.get("success"):
-        st.success(result.get("message", "Case completed!"))
+
+        st.success(
+            result.get("message", "Case completed!")
+        )
 
         if result.get("solution"):
+
             st.write("### Case Solution")
+
             st.write(result["solution"])
 
     else:
-        st.warning(result.get("message", "Keep investigating."))
+
+        st.warning(
+            result.get("message", "Keep investigating.")
+        )
