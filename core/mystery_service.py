@@ -104,7 +104,28 @@ class MysteryService:
         return self.mystery_engine.get_case(case_id)
 
     # ========================================================
-    # 4. ANALYZE CASE EVIDENCE
+    # 4. GET CASE DATA
+    # ========================================================
+
+    def get_case_data(self, case_id):
+
+        case = self.get_case(case_id)
+
+        if not case:
+            return None
+
+        return {
+            "case_id": case.case_id,
+            "title": case.title,
+            "description": case.description,
+            "location": case.location,
+            "suspects": case.suspects,
+            "evidence": case.evidence,
+            "difficulty": case.difficulty
+        }
+
+    # ========================================================
+    # 5. ANALYZE CASE EVIDENCE
     # ========================================================
 
     def analyze_case_evidence(self, case_id):
@@ -119,7 +140,7 @@ class MysteryService:
         )
 
     # ========================================================
-    # 5. GENERATE STORY
+    # 6. GENERATE STORY
     # ========================================================
 
     def generate_story(self, case_id):
@@ -141,7 +162,7 @@ class MysteryService:
         return self.story_engine.generate_story(case_data)
 
     # ========================================================
-    # 6. GENERATE CHARACTERS
+    # 7. GENERATE CHARACTERS
     # ========================================================
 
     def generate_characters(self, case_id):
@@ -156,7 +177,7 @@ class MysteryService:
         )
 
     # ========================================================
-    # 7. START INVESTIGATION
+    # 8. START INVESTIGATION
     # ========================================================
 
     def start_investigation(self, case_id):
@@ -169,7 +190,7 @@ class MysteryService:
         )
 
     # ========================================================
-    # 8. COLLECT EVIDENCE
+    # 9. COLLECT EVIDENCE
     # ========================================================
 
     def collect_evidence(self, case_id, evidence):
@@ -183,7 +204,7 @@ class MysteryService:
         )
 
     # ========================================================
-    # 9. VERIFY SOLUTION AND SUSPECT
+    # 10. VERIFY SOLUTION AND SUSPECT
     # ========================================================
 
     def verify_solution(
@@ -206,7 +227,7 @@ class MysteryService:
         )
 
     # ========================================================
-    # 10. GET INVESTIGATION PROGRESS
+    # 11. GET INVESTIGATION PROGRESS
     # ========================================================
 
     def get_investigation_progress(self, case_id):
