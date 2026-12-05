@@ -2,6 +2,12 @@
 import streamlit as st
 import streamlit.components.v1 as components
 import base64
+from core.mystery_service import MysteryService
+
+if "mystery_service" not in st.session_state:
+    st.session_state.mystery_service = MysteryService()
+
+mystery_service = st.session_state.mystery_service
 
 st.set_page_config(
     page_title="MYSTERYVERSE",
