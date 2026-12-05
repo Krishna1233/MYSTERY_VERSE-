@@ -62,7 +62,21 @@ with open(
 
     game_code = file.read()
 
+import json
 
+case_data = {
+    "case_id": case.case_id,
+    "title": case.title,
+    "description": case.description,
+    "location": case.location,
+    "suspects": case.suspects,
+    "evidence": case.evidence
+}
+
+game_code = game_code.replace(
+    "</body>",
+    f"<script>window.MYSTERY_CASE = {json.dumps(case_data)};</script></body>"
+)
 # ==================================================
 # INSERT IMAGE
 # ==================================================
