@@ -104,7 +104,7 @@ class MysteryService:
         return self.mystery_engine.get_case(case_id)
 
     # ========================================================
-    # 4. GET CASE DATA
+    # 4. GET SAFE CASE DATA
     # ========================================================
 
     def get_case_data(self, case_id):
@@ -150,14 +150,7 @@ class MysteryService:
         if not case:
             return None
 
-        case_data = {
-            "case_id": case.case_id,
-            "title": case.title,
-            "description": case.description,
-            "location": case.location,
-            "suspects": case.suspects,
-            "evidence": case.evidence
-        }
+        case_data = self.get_case_data(case_id)
 
         return self.story_engine.generate_story(case_data)
 
@@ -238,6 +231,24 @@ class MysteryService:
         return self.investigation_engine.get_progress(
             case_id
         )
+
+    # ========================================================
+    # 12. GET REGISTERED CASE COUNT
+    # ========================================================
+
+    def get_case_details(self, case_id):
+
+        case = self.get_case(case_id)
+
+        if not case:
+            return None
+
+        return {
+            "case_id": case.case_id,
+            "title": case.title,
+            "location": case.location,
+            "difficulty": case.difficulty
+        }
 
 
 # ============================================================
