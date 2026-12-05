@@ -1,4 +1,3 @@
-
 # ============================================================
 # MYSTERYVERSE - DYNAMIC CASE GENERATOR
 # Advanced Mystery Case Generation System
@@ -18,6 +17,7 @@ class DynamicCaseGenerator:
     def __init__(self, seed=None):
 
         self.random = random.Random(seed)
+
         self.validation_engine = ValidationEngine()
 
         if not isinstance(MYSTERY_BLUEPRINTS, list):
@@ -45,10 +45,13 @@ class DynamicCaseGenerator:
         )
 
         if not result["valid"]:
+
             errors = []
 
             for item in result["results"]:
+
                 if not item["result"]["valid"]:
+
                     errors.append({
                         "blueprint_index": item["index"],
                         "errors": item["result"]["errors"]
@@ -97,6 +100,7 @@ class DynamicCaseGenerator:
         )
 
         if not result["valid"]:
+
             raise ValueError(
                 f"Invalid blueprint: {result['errors']}"
             )
@@ -110,6 +114,7 @@ class DynamicCaseGenerator:
     def validate_case(self, case):
 
         if not isinstance(case, MysteryCase):
+
             raise TypeError(
                 "Generated object must be a MysteryCase."
             )
@@ -123,22 +128,27 @@ class DynamicCaseGenerator:
         }
 
         for field, value in required_values.items():
+
             if not isinstance(value, str) or not value.strip():
+
                 raise ValueError(
                     f"Invalid generated case field: {field}"
                 )
 
         if not isinstance(case.suspects, list) or len(case.suspects) < 2:
+
             raise ValueError(
                 "At least two suspects are required."
             )
 
         if not isinstance(case.evidence, list) or len(case.evidence) < 2:
+
             raise ValueError(
                 "At least two evidence items are required."
             )
 
         if case.culprit not in case.suspects:
+
             raise ValueError(
                 "Generated case culprit must be a valid suspect."
             )
@@ -152,11 +162,13 @@ class DynamicCaseGenerator:
     def generate_multiple_cases(self, count=5):
 
         if not isinstance(count, int) or isinstance(count, bool):
+
             raise TypeError(
                 "Count must be an integer."
             )
 
         if count < 1 or count > 100:
+
             raise ValueError(
                 "Count must be between 1 and 100."
             )
