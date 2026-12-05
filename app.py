@@ -35,6 +35,20 @@ if "current_case" not in st.session_state:
 
 case = st.session_state.current_case
 
+case_data = (
+    st.session_state.mystery_service.get_case_data(
+        case.case_id
+    )
+)
+
+if not case_data:
+    st.error("Unable to load mystery case.")
+    st.stop()
+
+st.session_state.mystery_service.start_investigation(
+    case.case_id
+)
+
 
 # ==================================================
 # LOAD RECEPTION HALL IMAGE
