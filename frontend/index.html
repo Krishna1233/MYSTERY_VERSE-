@@ -520,31 +520,41 @@ addBox(
 // 10. FOOTPRINT
 // =====================================
 
+
 const footprint = group();
 
 const printMat = new THREE.MeshStandardMaterial({
-    color:0x16120f
+    color: 0x16120f,
+    roughness: 0.9
 });
 
-for(let i=0;i<3;i++){
+for (let i = 0; i < 3; i++) {
 
     const p = new THREE.Mesh(
-        new THREE.SphereGeometry(0.14,12,8),
+        new THREE.SphereGeometry(0.14, 16, 12),
         printMat
     );
 
-    p.scale.set(1,0.12,1.5);
+    p.scale.set(1, 0.12, 1.5);
+
     p.position.set(
-        1.2+i*0.22,
-        0.035,
-        1.4-i*0.35
+        1.2 + i * 0.22,
+        0.08,
+        1.4 - i * 0.35
     );
 
     p.userData.clue = "footprint";
+
     footprint.add(p);
 }
 
-// =====================================
+footprint.userData.clue = "footprint";
+scene.add(footprint);
+
+
+ 
+
+    =====================================
 // 11. WALL DECORATION
 // =====================================
 
