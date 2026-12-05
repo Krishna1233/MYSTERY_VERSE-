@@ -55,10 +55,7 @@ class InvestigationEngine:
     def collect_evidence(self, case_id, evidence):
         investigation = self._get_active_investigation(case_id)
 
-        if investigation is None:
-            return False
-
-        if evidence is None:
+        if investigation is None or evidence is None:
             return False
 
         if isinstance(evidence, str) and not evidence.strip():
@@ -74,10 +71,7 @@ class InvestigationEngine:
     def interview_suspect(self, case_id, suspect):
         investigation = self._get_active_investigation(case_id)
 
-        if investigation is None:
-            return False
-
-        if suspect is None:
+        if investigation is None or suspect is None:
             return False
 
         if isinstance(suspect, str) and not suspect.strip():
