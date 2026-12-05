@@ -1,6 +1,6 @@
 
 from copy import deepcopy
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 class TimelineEngine:
@@ -10,26 +10,33 @@ class TimelineEngine:
 
     def _validate_event(self, event_id, time, description, person=None):
 
-        if event_id is None or not str(event_id).strip():
+        if not isinstance(event_id, str) or not event_id.strip():
             raise ValueError("Event ID is required.")
 
         if not isinstance(time, (str, int, float, datetime)):
-            raise TypeError("Time must be a string, number or datetime.")
+            raise TypeError("Invalid event time.")
 
         if isinstance(time, str) and not time.strip():
             raise ValueError("Time cannot be empty.")
 
+        if isinstance(time, float) and not float("-inf") < time < float("inf"):
+            raise ValueError("Time must be finite.")
+
         if not isinstance(description, str) or not description.strip():
             raise ValueError("Event description is required.")
 
-        if person is not None and not isinstance(person, str):
-            raise TypeError("Person must be a string or None.")
+        if person is not None and (
+            not isinstance(person, str) or not person.strip()
+        ):
+            raise ValueError("Person must be a non-empty string or None.")
 
     def _sort_key(self, event):
 
         value = event["time"]
 
         if isinstance(value, datetime):
+            if value.tzinfo is None:
+                value = value.replace(tzinfo=timezone.utc)
             return (0, value.timestamp())
 
         if isinstance(value, (int, float)):
@@ -40,19 +47,19 @@ class TimelineEngine:
                 value.replace("Z", "+00:00")
             )
 
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+
             return (0, parsed.timestamp())
 
         except ValueError:
-            return (1, str(value).casefold())
+            return (1, value.casefold())
 
     def add_event(self, event_id, time, description, person=None):
 
-        self._validate_event(
-            event_id,
-            time,
-            description,
-            person
-        )
+        self._validate_event(event_id, time, description, person)
+
+        event_id = event_id.strip()
 
         if any(
             event["event_id"] == event_id
@@ -64,7 +71,7 @@ class TimelineEngine:
             "event_id": event_id,
             "time": time,
             "description": description.strip(),
-            "person": person
+            "person": person.strip() if person else None
         }
 
         self.events.append(event)
@@ -80,17 +87,23 @@ class TimelineEngine:
 
     def find_person_events(self, person):
 
+        if not isinstance(person, str) or not person.strip():
+            return []
+
         return [
             deepcopy(event)
             for event in self.get_timeline()
-            if event["person"] == person
+            if event["person"] is not None
+            and event["person"].casefold() == person.strip().casefold()
         ]
 
     def find_event(self, event_id):
 
-        for event in self.events:
+        if not isinstance(event_id, str):
+            return None
 
-            if event["event_id"] == event_id:
+        for event in self.events:
+            if event["event_id"] == event_id.strip():
                 return deepcopy(event)
 
         return None
@@ -100,27 +113,31 @@ class TimelineEngine:
         if not isinstance(keyword, str) or not keyword.strip():
             return []
 
-        keyword = keyword.casefold()
+        keyword = keyword.strip().casefold()
 
         return [
             deepcopy(event)
             for event in self.get_timeline()
             if keyword in event["description"].casefold()
-            or keyword in str(event["person"]).casefold()
+            or (
+                event["person"] is not None
+                and keyword in event["person"].casefold()
+            )
         ]
 
     def remove_event(self, event_id):
 
-        for index, event in enumerate(self.events):
+        if not isinstance(event_id, str):
+            return False
 
-            if event["event_id"] == event_id:
+        for index, event in enumerate(self.events):
+            if event["event_id"] == event_id.strip():
                 del self.events[index]
                 return True
 
         return False
 
     def get_event_count(self):
-
         return len(self.events)
 
     def get_timeline_summary(self):
@@ -141,6 +158,4 @@ class TimelineEngine:
     def clear_timeline(self):
 
         self.events.clear()
-
         return True
-
