@@ -1,7 +1,7 @@
 import streamlit as st
 import streamlit.components.v1 as components
 import base64
-
+import json
 from core.mystery_service import MysteryService
 
 
@@ -76,6 +76,12 @@ with open(
 
     game_code = file.read()
 
+game_code = game_code.replace(
+    "</body>",
+    "<script>window.MYSTERY_CASE = "
+    + json.dumps(case_data)
+    + ";</script></body>"
+)
 import json
 
 case_data = {
