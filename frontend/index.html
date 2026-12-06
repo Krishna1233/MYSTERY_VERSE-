@@ -1,10 +1,17 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MYSTERYVERSE</title>
+<title>MYSTERYVERSE 3D</title>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
 
 <style>
 * {
@@ -22,6 +29,7 @@ body {
 #game {
     position: fixed;
     inset: 0;
+    overflow: hidden;
 }
 
 canvas {
@@ -29,7 +37,7 @@ canvas {
 }
 
 #topbar {
-    position: fixed;
+    position: absolute;
     top: 10px;
     left: 10px;
     right: 10px;
@@ -37,805 +45,1080 @@ canvas {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    background: rgba(5,12,25,.85);
     padding: 12px;
-    background: rgba(8, 13, 24, 0.85);
-    border: 1px solid #b99550;
+    border: 1px solid #34445f;
     border-radius: 10px;
 }
 
-#brand {
-    color: #e5c681;
+#gameTitle {
     font-weight: bold;
-    letter-spacing: 2px;
-}
-
-#counter {
-    color: #e5c681;
+    color: #f4c95d;
 }
 
 #message {
-    position: fixed;
-    top: 75px;
+    position: absolute;
+    top: 72px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 5;
-    width: 90%;
-    max-width: 500px;
-    padding: 10px;
-    text-align: center;
-    background: rgba(8, 13, 24, 0.85);
+    background: rgba(0,0,0,.8);
+    padding: 10px 16px;
     border-radius: 8px;
-    font-size: 14px;
+    z-index: 5;
+    text-align: center;
+    width: max-content;
+    max-width: 90%;
 }
 
-#cross {
-    position: fixed;
+#crosshair {
+    position: absolute;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 3;
-    color: #e5c681;
-    font-size: 25px;
+    transform: translate(-50%,-50%);
+    color: white;
+    font-size: 24px;
     pointer-events: none;
 }
 
 #controls {
-    position: fixed;
-    bottom: 18px;
+    position: absolute;
+    bottom: 20px;
     left: 15px;
-    z-index: 6;
+    z-index: 5;
     display: grid;
     grid-template-columns: 48px 48px 48px;
     gap: 5px;
 }
 
 .control {
-    width: 48px;
-    height: 48px;
-    border: 1px solid #b99550;
-    border-radius: 10px;
+    height: 45px;
+    border: 1px solid #53647e;
+    background: rgba(10,20,40,.85);
     color: white;
-    background: rgba(20, 32, 52, 0.9);
-    font-size: 20px;
-    touch-action: none;
+    border-radius: 9px;
+    font-size: 18px;
 }
 
 #actions {
-    position: fixed;
+    position: absolute;
     bottom: 20px;
     right: 12px;
-    z-index: 6;
+    z-index: 5;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
 }
 
 .action {
-    padding: 11px 14px;
-    background: #14243b;
-    border: 1px solid #c9a96e;
+    padding: 11px;
+    border: 1px solid #d3ad51;
+    background: rgba(10,20,40,.9);
+    color: #f4d27b;
     border-radius: 8px;
-    color: #f4dfae;
     font-weight: bold;
 }
 
 #panel {
     display: none;
-    position: fixed;
+    position: absolute;
     z-index: 10;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
-    width: 90%;
-    max-width: 450px;
+    transform: translate(-50%,-50%);
+    width: min(92%, 420px);
     max-height: 75vh;
     overflow-y: auto;
-    padding: 18px;
-    background: #101a2c;
-    border: 1px solid #c9a96e;
+    background: #101a2b;
+    border: 1px solid #c5a34b;
     border-radius: 12px;
+    padding: 18px;
 }
 
 #panelTitle {
-    color: #e5c681;
+    color: #f4c95d;
     margin-top: 0;
 }
 
-.panelButton {
-    display: block;
-    width: 100%;
+.panelItem {
+    background: #1d2b40;
+    padding: 12px;
     margin: 8px 0;
-    padding: 11px;
-    background: #1d3451;
-    border: 1px solid #b99550;
-    border-radius: 7px;
-    color: white;
+    border-radius: 8px;
+}
+
+.panelItem button {
+    margin-top: 8px;
+}
+
+.panelButton {
+    background: #b58b32;
+    color: #111;
+    border: none;
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-weight: bold;
 }
 
 #closePanel {
     float: right;
-    background: #633333;
+    background: #8d2935;
     color: white;
-    border: 0;
-    padding: 7px 12px;
+    border: none;
+    padding: 7px 11px;
     border-radius: 6px;
 }
-</style>
 
-<script type="importmap">
-{
-    "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+#mobileHint {
+    position: absolute;
+    bottom: 135px;
+    left: 12px;
+    z-index: 4;
+    color: #d3d9e5;
+    font-size: 11px;
+    background: rgba(0,0,0,.5);
+    padding: 6px;
+    border-radius: 5px;
+}
+
+@media (max-width: 600px) {
+    #gameTitle {
+        font-size: 13px;
+    }
+
+    #message {
+        font-size: 12px;
+    }
+
+    #controls {
+        bottom: 15px;
+        left: 8px;
+        grid-template-columns: 42px 42px 42px;
+    }
+
+    .control {
+        height: 42px;
+    }
+
+    #actions {
+        right: 8px;
+        bottom: 15px;
+    }
+
+    .action {
+        font-size: 11px;
+        padding: 9px;
     }
 }
-</script>
+</style>
 </head>
 
 <body>
 
-<div id="game"></div>
+<div id="game">
 
-<div id="topbar">
-    <div id="brand">MYSTERYVERSE</div>
-    <div id="counter">Evidence: 0 / 4</div>
+    <div id="topbar">
+        <span id="gameTitle">🔍 MYSTERYVERSE</span>
+        <span id="evidenceCounter">Evidence: 0</span>
+    </div>
+
+    <div id="message">
+        Explore the mystery and find evidence.
+    </div>
+
+    <div id="crosshair">+</div>
+
+    <div id="mobileHint">
+        Use controls to explore
+    </div>
+
+    <div id="controls">
+        <button class="control" id="forward">▲</button>
+        <button class="control" id="turnLeft">↶</button>
+        <button class="control" id="backward">▼</button>
+        <button class="control" id="left">◀</button>
+        <button class="control" id="turnRight">↷</button>
+        <button class="control" id="right">▶</button>
+    </div>
+
+    <div id="actions">
+        <button class="action" onclick="openPanel('evidence')">
+            EVIDENCE
+        </button>
+
+        <button class="action" onclick="openPanel('suspects')">
+            SUSPECTS
+        </button>
+
+        <button class="action" onclick="openPanel('board')">
+            CASE BOARD
+        </button>
+    </div>
+
+    <div id="panel">
+        <button id="closePanel" onclick="closePanel()">CLOSE</button>
+        <h3 id="panelTitle">INVESTIGATION</h3>
+        <div id="panelContent"></div>
+    </div>
+
 </div>
 
-<div id="message">
-    Explore the room. Find evidence and solve the mystery.
-</div>
 
-<div id="cross">+</div>
+<script type="module">
 
-<div id="controls">
-    <div></div>
-    <button class="control" id="up">▲</button>
-    <div></div>
-    <button class="control" id="left">◀</button>
-    <button class="control" id="down">▼</button>
-    <button class="control" id="right">▶</button>
-</div>
+// ======================================================
+// 1. THREE.JS IMPORTS
+// ======================================================
 
-<div id="actions">
-    <button class="action" onclick="openPanel('evidence')">Evidence</button>
-    <button class="action" onclick="openPanel('suspects')">Suspects</button>
-    <button class="action" onclick="openPanel('board')">Case Board</button>
-</div>
+import * as THREE from "three";
 
-<div id="panel">
-    <button id="closePanel" onclick="closePanel()">Close</button>
-    <h3 id="panelTitle">INVESTIGATION</h3>
-    <div id="panelContent"></div>
-</div>
 
-<script>
-(function () {
-    window.MYSTERY_CASE = {};
-    window.BACKEND_RESULT = null;
+// ======================================================
+// 2. STREAMLIT COMPONENT CONNECTION
+// ======================================================
 
-    window.sendToPython = function (payload) {
-        payload.event_id =
-            Date.now() + "_" + Math.random().toString(36).slice(2);
+window.MYSTERY_CASE = {};
+window.BACKEND_RESULT = null;
 
-        window.parent.postMessage({
-            isStreamlitMessage: true,
-            type: "streamlit:setComponentValue",
-            value: payload
-        }, "*");
-    };
+window.sendToPython = function(payload) {
 
-    window.addEventListener("message", function (event) {
-        const data = event.data;
+    payload.event_id =
+        Date.now().toString() + "_" +
+        Math.random().toString(36).slice(2);
 
-        if (!data || data.type !== "streamlit:render") return;
+    window.parent.postMessage({
+        isStreamlitMessage: true,
+        type: "streamlit:setComponentValue",
+        value: payload
+    }, "*");
+};
 
-        const args = data.args || {};
+
+window.addEventListener("message", function(event) {
+
+    if (
+        event.data &&
+        event.data.type === "streamlit:render"
+    ) {
+
+        const args = event.data.args || {};
 
         if (args.case_data) {
+
             window.MYSTERY_CASE = args.case_data;
+
             window.dispatchEvent(
-                new CustomEvent("mysteryverse-data", { detail: args })
+                new CustomEvent("mysteryverse-data")
             );
         }
 
-        if (args.backend_result) {
+        if (
+            Object.prototype.hasOwnProperty.call(
+                args, "backend_result"
+            )
+        ) {
+
             window.BACKEND_RESULT = args.backend_result;
+
             window.dispatchEvent(
-                new CustomEvent("mysteryverse-result", {
-                    detail: args.backend_result
-                })
+                new CustomEvent("mysteryverse-result")
             );
         }
-    });
+    }
+});
 
-    
 window.parent.postMessage({
     isStreamlitMessage: true,
     type: "streamlit:componentReady",
     apiVersion: 1
 }, "*");
 
-</script>
+window.parent.postMessage({
+    isStreamlitMessage: true,
+    type: "streamlit:setFrameHeight",
+    height: 760
+}, "*");
 
-<script type="module">
-import * as THREE from "three";
 
-// =====================================
-// 1. GAME SETUP
-// =====================================
+// ======================================================
+// 3. GAME STATE
+// ======================================================
 
-const game = document.getElementById("game");
+let scene;
+let camera;
+let renderer;
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x080d18);
-scene.fog = new THREE.Fog(0x080d18, 8, 35);
+let found = [];
+let keys = {};
 
-const camera = new THREE.PerspectiveCamera(
-    75,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    100
-);
+let yaw = 0;
+let pitch = 0;
 
-camera.position.set(0, 1.7, 7);
+let solved = false;
+let clueObjects = [];
 
-const renderer = new THREE.WebGLRenderer({
-    antialias: true
-});
+let raycaster = new THREE.Raycaster();
+let mouse = new THREE.Vector2();
 
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-game.appendChild(renderer.domElement);
+let gameStarted = false;
 
-// =====================================
-// 2. LIGHTING
-// =====================================
 
-scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+// ======================================================
+// 4. GAME MESSAGE
+// ======================================================
 
-const mainLight = new THREE.PointLight(
-    0xffd28a,
-    35,
-    30
-);
+function showMessage(message) {
 
-mainLight.position.set(0, 5, 0);
-scene.add(mainLight);
+    document.getElementById("message").textContent =
+        message;
+}
 
-// =====================================
-// 3. MATERIALS
-// =====================================
 
-const floorMaterial = new THREE.MeshStandardMaterial({
-    color: 0x303747,
-    roughness: 0.8
-});
+// ======================================================
+// 5. SCENE INITIALIZATION
+// ======================================================
 
-const wallMaterial = new THREE.MeshStandardMaterial({
-    color: 0x18243a
-});
+function initializeGame() {
 
-const goldMaterial = new THREE.MeshStandardMaterial({
-    color: 0xc9a96e,
-    metalness: 0.65,
-    roughness: 0.3
-});
+    if (gameStarted) return;
 
-const clueMaterial = new THREE.MeshStandardMaterial({
-    color: 0xe5c681,
-    emissive: 0x72501c,
-    emissiveIntensity: 0.7
-});
+    gameStarted = true;
 
-// =====================================
-// 4. ROOM
-// =====================================
+    scene = new THREE.Scene();
 
-function createBox(name, x, y, z, sx, sy, sz, material) {
-    const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(sx, sy, sz),
+    scene.background = new THREE.Color(0x101827);
+
+    scene.fog = new THREE.Fog(
+        0x101827,
+        8,
+        35
+    );
+
+    camera = new THREE.PerspectiveCamera(
+        75,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        100
+    );
+
+    camera.position.set(0, 1.7, 7);
+
+    renderer = new THREE.WebGLRenderer({
+        antialias: true
+    });
+
+    renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio, 2)
+    );
+
+    renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
+
+    document.getElementById("game").prepend(
+        renderer.domElement
+    );
+
+    const ambient = new THREE.AmbientLight(
+        0xffffff,
+        1.1
+    );
+
+    scene.add(ambient);
+
+    const light = new THREE.PointLight(
+        0xffd58a,
+        2,
+        30
+    );
+
+    light.position.set(0, 5, 0);
+
+    scene.add(light);
+
+    createRoom();
+
+    animate();
+}
+
+
+// ======================================================
+// 6. ROOM CREATION
+// ======================================================
+
+function createRoom() {
+
+    const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(24, 24),
+        new THREE.MeshStandardMaterial({
+            color: 0x303846,
+            roughness: 0.9
+        })
+    );
+
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = 0;
+
+    scene.add(floor);
+
+
+    const wallMaterial =
+        new THREE.MeshStandardMaterial({
+            color: 0x202d40
+        });
+
+
+    function wall(x, y, z, width, height, depth) {
+
+        const object = new THREE.Mesh(
+            new THREE.BoxGeometry(
+                width,
+                height,
+                depth
+            ),
+            wallMaterial
+        );
+
+        object.position.set(x, y, z);
+
+        scene.add(object);
+    }
+
+    wall(0, 2.5, -12, 24, 5, 0.3);
+    wall(-12, 2.5, 0, 0.3, 5, 24);
+    wall(12, 2.5, 0, 0.3, 5, 24);
+    wall(0, 2.5, 12, 24, 5, 0.3);
+
+
+    const table = new THREE.Mesh(
+        new THREE.BoxGeometry(3, 0.25, 2),
+        new THREE.MeshStandardMaterial({
+            color: 0x65452e
+        })
+    );
+
+    table.position.set(0, 1, -3);
+
+    scene.add(table);
+
+
+    const desk = new THREE.Mesh(
+        new THREE.BoxGeometry(2, 1.1, 1),
+        new THREE.MeshStandardMaterial({
+            color: 0x493629
+        })
+    );
+
+    desk.position.set(-5, 0.55, -5);
+
+    scene.add(desk);
+
+
+    const windowFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(2.5, 2, 0.15),
+        new THREE.MeshStandardMaterial({
+            color: 0x526e88
+        })
+    );
+
+    windowFrame.position.set(5, 2.5, -11.7);
+
+    scene.add(windowFrame);
+}
+
+
+// ======================================================
+// 7. DYNAMIC EVIDENCE OBJECTS
+// ======================================================
+
+function clearClueObjects() {
+
+    clueObjects.forEach(object => {
+
+        scene.remove(object);
+
+        if (object.geometry) {
+            object.geometry.dispose();
+        }
+    });
+
+    clueObjects = [];
+}
+
+
+function createClueObject(evidence, index) {
+
+    const materials = [
+        0xd6b45b,
+        0x9caec4,
+        0x9d6e4b,
+        0x77a9a0,
+        0xb18bd1
+    ];
+
+    const geometry = new THREE.BoxGeometry(
+        0.65,
+        0.45,
+        0.65
+    );
+
+    const material = new THREE.MeshStandardMaterial({
+        color: materials[index % materials.length],
+        emissive: materials[index % materials.length],
+        emissiveIntensity: 0.15
+    });
+
+    const object = new THREE.Mesh(
+        geometry,
         material
     );
 
-    mesh.name = name;
-    mesh.position.set(x, y, z);
-    scene.add(mesh);
+    const positions = [
+        [-3, 0.35, -2],
+        [3, 0.35, -4],
+        [-5, 0.35, 2],
+        [5, 0.35, 3],
+        [0, 0.35, -8],
+        [7, 0.35, -5]
+    ];
 
-    return mesh;
-}
+    const position =
+        positions[index % positions.length];
 
-createBox("floor", 0, -0.15, 0, 18, 0.3, 18, floorMaterial);
+    object.position.set(
+        position[0],
+        position[1],
+        position[2]
+    );
 
-createBox("backWall", 0, 3, -9, 18, 6, 0.3, wallMaterial);
-createBox("leftWall", -9, 3, 0, 0.3, 6, 18, wallMaterial);
-createBox("rightWall", 9, 3, 0, 0.3, 6, 18, wallMaterial);
+    object.userData.evidenceId =
+        String(evidence.id);
 
-// =====================================
-// 5. ROOM OBJECTS
-// =====================================
+    object.userData.evidenceName =
+        String(evidence.name);
 
-// Display table
-createBox(
-    "displayTable",
-    0, 0.6, -3,
-    3, 1.2, 1.5,
-    goldMaterial
-);
-
-// Desk
-createBox(
-    "desk",
-    -5, 0.6, -5,
-    2.5, 1.2, 1.3,
-    wallMaterial
-);
-
-// Window
-createBox(
-    "windowFrame",
-    5, 2.5, -8.7,
-    3, 2, 0.2,
-    goldMaterial
-);
-
-// =====================================
-// 6. EVIDENCE OBJECTS
-// =====================================
-
-const clues = {
-    footprint: [
-        "Muddy Bootprint",
-        "A heavy bootprint was found near the display."
-    ],
-
-    sensor: [
-        "Disabled Sensor",
-        "The display sensor was switched off using an override."
-    ],
-
-    window: [
-        "Locked Window",
-        "The window was locked from inside. No forced entry was found."
-    ],
-
-    log: [
-        "Altered Patrol Log",
-        "The 11:30 PM patrol was marked complete, but no check-in was recorded."
-    ]
-};
-
-function createClue(id, x, y, z, geometry) {
-    const object = new THREE.Mesh(geometry, clueMaterial);
-
-    object.name = id;
-    object.position.set(x, y, z);
-    object.userData.evidenceId = id;
+    object.userData.isEvidence = true;
 
     scene.add(object);
 
-    return object;
+    clueObjects.push(object);
 }
 
-createClue(
-    "footprint",
-    -2,
-    0.12,
-    -1,
-    new THREE.CylinderGeometry(0.22, 0.28, 0.08, 12)
-);
 
-createClue(
-    "sensor",
-    0,
-    1.45,
-    -3,
-    new THREE.SphereGeometry(0.3, 16, 16)
-);
+// ======================================================
+// 8. LOAD DYNAMIC CASE DATA
+// ======================================================
 
-createClue(
-    "window",
-    5,
-    2.5,
-    -8.3,
-    new THREE.BoxGeometry(0.5, 0.5, 0.15)
-);
+function loadDynamicCase() {
 
-createClue(
-    "log",
-    -5,
-    1.35,
-    -5,
-    new THREE.BoxGeometry(0.6, 0.08, 0.8)
-);
-
-// =====================================
-// 7. GAME STATE
-// =====================================
-
-const found = [];
-let keys = {};
-let yaw = 0;
-let pitch = 0;
-let solved = false;
-
-const raycaster = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
-
-function showMessage(message) {
-    document.getElementById("message").textContent = message;
-}
-
-// =====================================
-// 8. EVIDENCE DISCOVERY
-// =====================================
-
-function discover(id) {
-    if (!clues[id]) return;
-
-    if (found.includes(id)) {
-        showMessage("You have already collected this evidence.");
+    if (!scene || !window.MYSTERY_CASE) {
         return;
     }
 
-    found.push(id);
+    const data = window.MYSTERY_CASE;
 
-    document.getElementById("counter").textContent =
-        "Evidence: " + found.length + " / 4";
+    document.getElementById("gameTitle").textContent =
+        "🔍 " + (data.title || "MYSTERYVERSE");
 
-    showMessage("Evidence discovered: " + clues[id][0]);
+    clearClueObjects();
+
+    found = [];
+
+    const evidence = Array.isArray(data.evidence)
+        ? data.evidence
+        : [];
+
+    evidence.forEach((item, index) => {
+
+        createClueObject(item, index);
+
+    });
+
+    updateEvidenceCounter();
+
+    showMessage(
+        "Case loaded. Explore and discover the clues."
+    );
+}
+
+
+// ======================================================
+// 9. EVIDENCE COUNTER
+// ======================================================
+
+function updateEvidenceCounter() {
+
+    document.getElementById(
+        "evidenceCounter"
+    ).textContent =
+        "Evidence: " + found.length;
+}
+
+
+// 
+
+// ======================================================
+// 10. EVIDENCE DISCOVERY
+// ======================================================
+
+function discoverEvidence(object) {
+
+    if (!object || !object.userData.isEvidence) {
+        return;
+    }
+
+    if (solved) {
+        showMessage("This case is already completed.");
+        return;
+    }
+
+    const evidenceId = object.userData.evidenceId;
+    const evidenceName = object.userData.evidenceName;
+
+    if (found.includes(evidenceId)) {
+        showMessage("You already discovered this evidence.");
+        return;
+    }
+
+    found.push(evidenceId);
+
+    updateEvidenceCounter();
+
+    showMessage("Evidence discovered: " + evidenceName);
 
     window.sendToPython({
         type: "evidence_collected",
-        evidence: clues[id][0],
-        evidence_id: id
+        evidence_id: evidenceId,
+        evidence: evidenceName
     });
+
 }
 
-// =====================================
-// 9. CLICK / TAP OBJECTS
-// =====================================
 
-function findEvidenceObject(object) {
-    let current = object;
+// ======================================================
+// 11. OBJECT INTERACTION
+// ======================================================
 
-    while (current) {
-        if (current.userData && current.userData.evidenceId) {
-            return current.userData.evidenceId;
+renderer.domElement.addEventListener(
+    "pointerdown",
+    function(event) {
+
+        mouse.x =
+            (event.clientX / window.innerWidth) * 2 - 1;
+
+        mouse.y =
+            -(event.clientY / window.innerHeight) * 2 + 1;
+
+        raycaster.setFromCamera(mouse, camera);
+
+        const hits = raycaster.intersectObjects(
+            clueObjects,
+            false
+        );
+
+        if (hits.length > 0) {
+
+            const distance = hits[0].distance;
+
+            if (distance <= 5) {
+                discoverEvidence(hits[0].object);
+            } else {
+                showMessage("Move closer to inspect this object.");
+            }
         }
-
-        current = current.parent;
     }
-
-    return null;
-}
-
-renderer.domElement.addEventListener("pointerdown", function (event) {
-    pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
-    pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
-
-    raycaster.setFromCamera(pointer, camera);
-
-    const hits = raycaster.intersectObjects(scene.children, true);
-
-    if (hits.length > 0) {
-        const id = findEvidenceObject(hits[0].object);
-
-        if (id) {
-            discover(id);
-        }
-    }
-});
+);
 
 
-// =====================================
-// 10. INVESTIGATION PANELS
-// =====================================
+// ======================================================
+// 12. PANEL CONTROLS
+// ======================================================
 
-window.openPanel = function (which) {
-    const panel = document.getElementById("panel");
-    const title = document.getElementById("panelTitle");
-    const content = document.getElementById("panelContent");
+function openPanel(which) {
+
+    const panel =
+        document.getElementById("panel");
+
+    const title =
+        document.getElementById("panelTitle");
+
+    const content =
+        document.getElementById("panelContent");
 
     panel.style.display = "block";
 
     if (which === "evidence") {
+
         title.textContent = "EVIDENCE COLLECTION";
 
         if (found.length === 0) {
-            content.innerHTML = "<p>No evidence collected yet.</p>";
-            return;
+            content.textContent = "No evidence collected yet.";
+        } else {
+
+            content.innerHTML = "";
+
+            found.forEach(id => {
+
+                const item = window.MYSTERY_CASE.evidence
+                    .find(e => String(e.id) === String(id));
+
+                const div = document.createElement("div");
+                div.className = "panelItem";
+
+                const name = document.createElement("strong");
+                name.textContent = item
+                    ? item.name
+                    : "Evidence";
+
+                div.appendChild(name);
+                content.appendChild(div);
+
+            });
         }
 
-        content.innerHTML = found.map(id =>
-            "<p><b>" + clues[id][0] + "</b><br>" +
-            clues[id][1] + "</p>"
-        ).join("");
     }
 
-    if (which === "suspects") {
+    else if (which === "suspects") {
+
         title.textContent = "SUSPECT INVESTIGATION";
-        renderSuspects(content);
+
+        renderSuspects();
+
     }
 
-    if (which === "board") {
+    else if (which === "board") {
+
         title.textContent = "CASE BOARD";
 
-        content.innerHTML =
-            "<p><b>Case:</b> " +
-            escapeHTML(window.MYSTERY_CASE.title || "Mystery Case") +
-            "</p>" +
-            "<p><b>Location:</b> " +
-            escapeHTML(window.MYSTERY_CASE.location || "Unknown") +
-            "</p>" +
-            "<p><b>Evidence collected:</b> " + found.length + "</p>" +
-            "<p><b>Investigation:</b> " +
-            (solved ? "Completed" : "In Progress") +
-            "</p>" +
-            "<button class='panelButton' onclick='showAccusation()'>" +
-            "Make Final Accusation</button>";
-    }
-};
+        renderCaseBoard();
 
-window.closePanel = function () {
-    document.getElementById("panel").style.display = "none";
-};
-
-// =====================================
-// 11. SAFE TEXT
-// =====================================
-
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, function (char) {
-        return {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        }[char];
-    });
-}
-
-// =====================================
-// 12. SUSPECTS
-// =====================================
-
-function getSuspects() {
-    const suspects = window.MYSTERY_CASE.suspects;
-
-    if (Array.isArray(suspects) && suspects.length) {
-        return suspects;
     }
 
-    return [
-        {
-            name: "Adrian Vale",
-            role: "Curator",
-            statement: "I did not switch off the sensor."
-        },
-        {
-            name: "Marcus Reed",
-            role: "Security Officer",
-            statement: "My patrol was completed at 11:30 PM."
-        },
-        {
-            name: "Elena Cross",
-            role: "Researcher",
-            statement: "I left before closing."
-        }
-    ];
 }
 
-function suspectName(suspect) {
-    if (typeof suspect === "string") return suspect;
 
-    return suspect.name ||
-        suspect.full_name ||
-        suspect.suspect_name ||
-        "Unknown Suspect";
+function closePanel() {
+
+    document.getElementById("panel").style.display =
+        "none";
+
 }
 
-function renderSuspects(content) {
-    const suspects = getSuspects();
 
-    content.innerHTML = suspects.map((suspect, index) => {
-        const name = suspectName(suspect);
-        const role = typeof suspect === "object"
-            ? (suspect.role || suspect.position || "Suspect")
-            : "Suspect";
+// ======================================================
+// 13. DYNAMIC SUSPECTS
+// ======================================================
 
-        const statement = typeof suspect === "object"
-            ? (suspect.statement || suspect.description || "")
-            : "";
+function renderSuspects() {
 
-        return `
-            <div style="border-bottom:1px solid #526078;padding:10px 0">
-                <b>${escapeHTML(name)}</b>
-                <p>${escapeHTML(role)}</p>
-                <p>${escapeHTML(statement)}</p>
-                <button class="panelButton"
-                    onclick="interviewSuspect(${index})">
-                    Interview
-                </button>
-            </div>
-        `;
-    }).join("");
-}
+    const content =
+        document.getElementById("panelContent");
 
-// =====================================
-// 13. INTERVIEW SUSPECT
-// =====================================
+    content.innerHTML = "";
 
-window.interviewSuspect = function (index) {
-    const suspects = getSuspects();
-    const suspect = suspects[index];
+    const suspects =
+        window.MYSTERY_CASE.suspects || [];
 
-    if (!suspect) return;
-
-    const name = suspectName(suspect);
-
-    window.sendToPython({
-        type: "suspect_interview",
-        suspect: name
-    });
-
-    showMessage("Interview recorded: " + name);
-};
-
-// =====================================
-// 14. FINAL ACCUSATION
-// =====================================
-
-window.showAccusation = function () {
-    const content = document.getElementById("panelContent");
-
-    const suspects = getSuspects();
-
-    if (found.length === 0) {
-        content.innerHTML = "<p>Collect evidence before making an accusation.</p>";
+    if (suspects.length === 0) {
+        content.textContent = "No suspects available.";
         return;
     }
 
-    content.innerHTML =
-        "<h3>Select the person you believe is responsible:</h3>" +
-        suspects.map((suspect, index) => {
-            const name = suspectName(suspect);
+    suspects.forEach((suspect, index) => {
 
-            return `
-                <button class="panelButton"
-                    onclick="accuseSuspect(${index})">
-                    Accuse ${escapeHTML(name)}
-                </button>
-            `;
-        }).join("");
-};
+        const div = document.createElement("div");
 
-window.accuseSuspect = function (index) {
-    const suspects = getSuspects();
+        div.className = "panelItem";
+
+        const name = document.createElement("strong");
+
+        name.textContent = suspect.name || "Unknown Suspect";
+
+        const details = document.createElement("p");
+
+        const data = suspect.details || {};
+
+        details.textContent =
+            data.role ||
+            data.description ||
+            "Suspect under investigation.";
+
+        const button = document.createElement("button");
+
+        button.className = "panelButton";
+        button.textContent = "INTERVIEW";
+
+        button.onclick = function() {
+            interviewSuspect(index);
+        };
+
+        div.appendChild(name);
+        div.appendChild(details);
+        div.appendChild(button);
+
+        content.appendChild(div);
+
+    });
+
+}
+
+
+// ======================================================
+// 14. SUSPECT INTERVIEW
+// ======================================================
+
+function interviewSuspect(index) {
+
+    const suspects =
+        window.MYSTERY_CASE.suspects || [];
+
     const suspect = suspects[index];
 
     if (!suspect) return;
 
-    const name = suspectName(suspect);
+    window.sendToPython({
+        type: "suspect_interview",
+        suspect: suspect.name
+    });
+
+    showMessage(
+        "Interview request sent: " + suspect.name
+    );
+
+}
+
+
+// ======================================================
+// 15. CASE BOARD
+// ======================================================
+
+function renderCaseBoard() {
+
+    const content =
+        document.getElementById("panelContent");
+
+    content.innerHTML = "";
+
+    const data = window.MYSTERY_CASE;
+
+    const heading = document.createElement("h3");
+
+    heading.textContent = data.title || "Mystery Case";
+
+    const location = document.createElement("p");
+
+    location.textContent =
+        "Location: " + (data.location || "Unknown");
+
+    const difficulty = document.createElement("p");
+
+    difficulty.textContent =
+        "Difficulty: " + (data.difficulty || "Medium");
+
+    const evidence = document.createElement("p");
+
+    evidence.textContent =
+        "Evidence collected: " + found.length +
+        " / " + (data.evidence || []).length;
+
+    content.appendChild(heading);
+    content.appendChild(location);
+    content.appendChild(difficulty);
+    content.appendChild(evidence);
+
+    const button = document.createElement("button");
+
+    button.className = "panelButton";
+    button.textContent = "MAKE FINAL ACCUSATION";
+
+    button.onclick = showAccusation;
+
+    content.appendChild(button);
+
+}
+
+
+// ======================================================
+// 16. FINAL ACCUSATION
+// ======================================================
+
+function showAccusation() {
+
+    const content =
+        document.getElementById("panelContent");
+
+    if (found.length === 0) {
+
+        showMessage("Collect evidence before accusing.");
+
+        return;
+    }
+
+    content.innerHTML = "";
+
+    const heading = document.createElement("h3");
+
+    heading.textContent = "WHO IS THE CULPRIT?";
+
+    content.appendChild(heading);
+
+    const suspects =
+        window.MYSTERY_CASE.suspects || [];
+
+    suspects.forEach(suspect => {
+
+        const button = document.createElement("button");
+
+        button.className = "panelButton";
+        button.style.display = "block";
+        button.style.margin = "8px 0";
+
+        button.textContent = suspect.name;
+
+        button.onclick = function() {
+
+            accuseSuspect(suspect.name);
+
+        };
+
+        content.appendChild(button);
+
+    });
+
+}
+
+
+// ======================================================
+// 17. SUBMIT ACCUSATION TO PYTHON
+// ======================================================
+
+function accuseSuspect(name) {
+
+    if (solved) return;
 
     window.sendToPython({
         type: "accusation",
         suspect: name,
-        evidence: found.map(id => clues[id][0])
+        evidence: found
     });
 
-    showMessage("Your accusation has been submitted for verification.");
+    showMessage(
+        "Accusation submitted. Waiting for verification..."
+    );
 
-    document.getElementById("panelContent").innerHTML =
-        "<p>Checking your evidence and accusation...</p>";
-};
-
-// =====================================
-// 15. BACKEND RESULT
-// =====================================
-
-window.addEventListener("mysteryverse-result", function (event) {
-    const result = event.detail || {};
-
-    if (result.success) {
-        solved = true;
-        showMessage("CASE SOLVED! " + (result.message || ""));
-    } else {
-        showMessage(result.message || "Accusation was not correct. Investigate further.");
-    }
-
-    const content = document.getElementById("panelContent");
-
-    if (content) {
-        content.innerHTML =
-            "<h3>" + (result.success ? "CASE SOLVED" : "RESULT") + "</h3>" +
-            "<p>" + escapeHTML(result.message || "Verification completed.") + "</p>";
-    }
-});
-
-// =====================================
-// 16. KEYBOARD MOVEMENT
-// =====================================
-
-window.addEventListener("keydown", function (event) {
-    keys[event.key.toLowerCase()] = true;
-});
-
-window.addEventListener("keyup", function (event) {
-    keys[event.key.toLowerCase()] = false;
-});
-
-// =====================================
-// 17. MOBILE MOVEMENT
-// =====================================
-
-function holdButton(id, key) {
-    const button = document.getElementById(id);
-
-    button.addEventListener("pointerdown", function (event) {
-        event.preventDefault();
-        keys[key] = true;
-    });
-
-    button.addEventListener("pointerup", function () {
-        keys[key] = false;
-    });
-
-    button.addEventListener("pointerleave", function () {
-        keys[key] = false;
-    });
-
-    button.addEventListener("pointercancel", function () {
-        keys[key] = false;
-    });
 }
 
-holdButton("up", "w");
-holdButton("down", "s");
-holdButton("left", "a");
-holdButton("right", "d");
 
-// =====================================
-// 18. CAMERA LOOK
-// =====================================
+// ======================================================
+// 18. BACKEND RESULT
+// ======================================================
 
-let touchX = null;
-let touchY = null;
+window.addEventListener(
+    "mysteryverse-result",
+    function() {
 
-renderer.domElement.addEventListener("touchstart", function (event) {
-    if (event.touches.length !== 1) return;
+        const result = window.BACKEND_RESULT;
 
-    touchX = event.touches[0].clientX;
-    touchY = event.touches[0].clientY;
-}, { passive: true });
+        if (!result) return;
 
-renderer.domElement.addEventListener("touchmove", function (event) {
-    if (event.touches.length !== 1 || touchX === null) return;
+        const content =
+            document.getElementById("panelContent");
 
-    const x = event.touches[0].clientX;
-    const y = event.touches[0].clientY;
+        if (result.success) {
 
-    yaw -= (x - touchX) * 0.004;
-    pitch -= (y - touchY) * 0.003;
+            solved = true;
 
-    pitch = Math.max(-0.8, Math.min(0.8, pitch));
+            showMessage("CASE SOLVED!");
 
-    touchX = x;
-    touchY = y;
-}, { passive: true });
+            content.innerHTML = "";
 
-renderer.domElement.addEventListener("touchend", function () {
-    touchX = null;
-    touchY = null;
+            const heading = document.createElement("h3");
+
+            heading.textContent = "MYSTERY SOLVED!";
+
+            const message = document.createElement("p");
+
+            message.textContent =
+                result.message || "Correct accusation.";
+
+            content.appendChild(heading);
+            content.appendChild(message);
+
+        } else {
+
+            showMessage(
+                result.message || "Investigation continues."
+            );
+
+        }
+
+    }
+);
+
+
+// ======================================================
+// 19. KEYBOARD MOVEMENT
+// ======================================================
+
+window.addEventListener("keydown", function(event) {
+
+    keys[event.key.toLowerCase()] = true;
+
 });
 
-// =====================================
-// 19. GAME ANIMATION
-// =====================================
+window.addEventListener("keyup", function(event) {
 
-function animate() {
-    requestAnimationFrame(animate);
+    keys[event.key.toLowerCase()] = false;
+
+});
+
+
+// ======================================================
+// 20. MOBILE MOVEMENT BUTTONS
+// ======================================================
+
+function bindControl(id, key) {
+
+    const button = document.getElementById(id);
+
+    button.addEventListener("pointerdown", function(event) {
+
+        event.preventDefault();
+
+        keys[key] = true;
+
+        button.setPointerCapture(event.pointerId);
+
+    });
+
+    function release() {
+        keys[key] = false;
+    }
+
+    button.addEventListener("pointerup", release);
+    button.addEventListener("pointercancel", release);
+    button.addEventListener("lostpointercapture", release);
+
+}
+
+bindControl("forward", "w");
+bindControl("backward", "s");
+bindControl("left", "a");
+bindControl("right", "d");
+bindControl("turnLeft", "q");
+bindControl("turnRight", "e");
+
+
+// ======================================================
+// 21. CAMERA MOVEMENT
+// ======================================================
+
+function updateMovement() {
 
     const speed = 0.075;
+
+    if (keys["q"]) yaw += 0.035;
+    if (keys["e"]) yaw -= 0.035;
 
     const forward = new THREE.Vector3(
         -Math.sin(yaw),
@@ -866,36 +1149,155 @@ function animate() {
     }
 
     camera.position.x = THREE.MathUtils.clamp(
-        camera.position.x, -8, 8
+        camera.position.x, -10.5, 10.5
     );
 
     camera.position.z = THREE.MathUtils.clamp(
-        camera.position.z, -8, 8
+        camera.position.z, -10.5, 10.5
     );
 
+    camera.position.y = 1.7;
+
     camera.rotation.order = "YXZ";
+
     camera.rotation.y = yaw;
     camera.rotation.x = pitch;
 
-    renderer.render(scene, camera);
 }
 
-animate();
 
-// =====================================
-// 20. WINDOW RESIZE
-// =====================================
+// ======================================================
+// 22. TOUCH LOOK CONTROL
+// ======================================================
 
-window.addEventListener("resize", function () {
-    camera.aspect = window.innerWidth / window.innerHeight;
+let touchX = null;
+let touchY = null;
+
+renderer.domElement.addEventListener(
+    "touchstart",
+    function(event) {
+
+        if (event.touches.length !== 1) return;
+
+        touchX = event.touches[0].clientX;
+        touchY = event.touches[0].clientY;
+
+    },
+    { passive: true }
+);
+
+renderer.domElement.addEventListener(
+    "touchmove",
+    function(event) {
+
+        if (event.touches.length !== 1) return;
+
+        const x = event.touches[0].clientX;
+        const y = event.touches[0].clientY;
+
+        if (touchX !== null && touchY !== null) {
+
+            yaw -= (x - touchX) * 0.004;
+
+            pitch -= (y - touchY) * 0.004;
+
+            pitch = THREE.MathUtils.clamp(
+                pitch,
+                -1.2,
+                1.2
+            );
+
+        }
+
+        touchX = x;
+        touchY = y;
+
+    },
+    { passive: true }
+);
+
+renderer.domElement.addEventListener(
+    "touchend",
+    function() {
+        touchX = null;
+        touchY = null;
+    }
+);
+
+
+// ======================================================
+// 23. ANIMATION
+// ======================================================
+
+function animate() {
+
+    requestAnimationFrame(animate);
+
+    if (!camera || !renderer) return;
+
+    updateMovement();
+
+    clueObjects.forEach((object, index) => {
+
+        object.rotation.y += 0.008;
+
+        object.position.y =
+            0.35 + Math.sin(
+                Date.now() * 0.002 + index
+            ) * 0.08;
+
+    });
+
+    renderer.render(scene, camera);
+
+}
+
+
+// ======================================================
+// 24. RESIZE
+// ======================================================
+
+window.addEventListener("resize", function() {
+
+    if (!camera || !renderer) return;
+
+    camera.aspect =
+        window.innerWidth / window.innerHeight;
+
     camera.updateProjectionMatrix();
 
     renderer.setSize(
         window.innerWidth,
         window.innerHeight
     );
+
 });
 
+
+// ======================================================
+// 25. START GAME
+// ======================================================
+
+initializeGame();
+
+window.addEventListener(
+    "mysteryverse-data",
+    loadDynamicCase
+);
+
+if (
+    window.MYSTERY_CASE &&
+    Object.keys(window.MYSTERY_CASE).length > 0
+) {
+    loadDynamicCase();
+}
+
+
+// ======================================================
+// END OF MYSTERYVERSE 3D GAME
+// ======================================================
 </script>
+
 </body>
 </html>
+
