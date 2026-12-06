@@ -1,20 +1,12 @@
+
 import streamlit as st
 import json
 from pathlib import Path
 
-st.write(
-    "Frontend folder:",
-    (Path(__file__).parent / "frontend").exists()
-)
-
-st.write(
-    "Index HTML:",
-    (Path(__file__).parent / "frontend" / "index.html").exists()
-)
-
-from mystery_component import mystery_game
-from core.mystery_service import MysteryService
-
+# ============================================================
+# MYSTERYVERSE - ADVANCED HYBRID MYSTERY GAME
+# Dynamic Case + 3D Frontend + Python Backend Integration
+# ============================================================
 
 st.set_page_config(
     page_title="MYSTERYVERSE",
@@ -22,16 +14,23 @@ st.set_page_config(
     layout="wide"
 )
 
+from mystery_component import mystery_game
+from core.mystery_service import MysteryService
 
-# ==========================================
-# 1. SESSION STATE
-# ==========================================
+
+# ============================================================
+# 1. BACKEND INITIALIZATION
+# ============================================================
 
 if "mystery_service" not in st.session_state:
     st.session_state.mystery_service = MysteryService()
 
 service = st.session_state.mystery_service
 
+
+# ============================================================
+# 2. SESSION STATE
+# ============================================================
 
 if "current_case" not in st.session_state:
     st.session_state.current_case = service.create_case()
@@ -49,15 +48,15 @@ case_id = case.case_id
 service.start_investigation(case_id)
 
 
-# ==========================================
-# 2. CONVERT DATA FOR GAME
-# ==========================================
+# ============================================================
+# 3. JSON SAFE CONVERSION
+# ============================================================
 
 def make_json_safe(value):
 
     if hasattr(value, "__dict__"):
         return {
-            key: make_json_safe(val)
+            str(key): make_json_safe(val)
             for key, val in value.__dict__.items()
         }
 
@@ -81,20 +80,136 @@ def make_json_safe(value):
     return str(value)
 
 
+# ============================================================
+# 4. DYNAMIC ITEM HELPERS
+# ============================================================
+
+def get_item_value(item, *keys, default=""):
+
+    if isinstance(item, dict):
+        for key in keys:
+            value = item.get(key)
+            if value is not None:
+                return value
+
+    for key in keys:
+        value = getattr(item, key, None)
+        if value is not None:
+            return value
+
+    return default
+
+
+def prepare_game_items(items, item_type):
+
+    prepared = []
+
+    for index, item in enumerate(items or []):
+
+        item_data = make_json_safe(item)
+
+        if isinstance(item_data, dict):
+            entry = dict(item_data)
+        else:
+            entry = {"details": item_data}
+
+        if item_type == "evidence":
+
+            item_id = get_item_value(
+                item,
+                "evidence_id",
+                "id",
+                default=f"evidence_{index + 1}"
+            )
+
+            name = get_item_value(
+                item,
+                "name",
+                "title",
+                "description",
+                default=f"Evidence {index + 1}"
+            )
+
+        else:
+
+            item_id = get_item_value(
+                item,
+                "suspect_id",
+                "id",
+                default=f"suspect_{index + 1}"
+            )
+
+            name = get_item_value(
+                item,
+                "name",
+                "suspect_name",
+                default=f"Suspect {index + 1}"
+            )
+
+        entry["id"] = str(item_id)
+        entry["name"] = str(name)
+        entry["details"] = item_data
+
+        prepared.append(entry)
+
+    return prepared
+
+
+# ============================================================
+# 5. DYNAMIC CASE DATA
+# ============================================================
+
+game_suspects = prepare_game_items(
+    case.suspects,
+    "suspect"
+)
+
+game_evidence = prepare_game_items(
+    case.evidence,
+    "evidence"
+)
+
 case_data = {
-    "case_id": case.case_id,
-    "title": case.title,
-    "description": case.description,
-    "location": case.location,
-    "suspects": make_json_safe(case.suspects),
-    "evidence": make_json_safe(case.evidence),
-    "difficulty": case.difficulty
+    "case_id": str(case.case_id),
+    "title": str(case.title),
+    "description": str(case.description),
+    "location": str(case.location),
+    "difficulty": str(case.difficulty),
+    "suspects": game_suspects,
+    "evidence": game_evidence
 }
 
 
-# ==========================================
-# 3. GAME EVENT PROCESSING
-# ==========================================
+# ============================================================
+# 6. EVIDENCE LOOKUP
+# ============================================================
+
+def get_evidence_name(event):
+
+    evidence_id = event.get("evidence_id")
+    evidence_name = event.get("evidence")
+
+    if evidence_id is not None:
+
+        for item in game_evidence:
+            if str(item["id"]) == str(evidence_id):
+                return item["name"]
+
+        return None
+
+    if isinstance(evidence_name, str):
+        if any(
+            item["name"] == evidence_name
+            for item in game_evidence
+        ):
+            return evidence_name
+
+    return None
+
+
+# ============================================================
+# 7. EVENT PROCESSING
+# ============================================================
 
 def process_event(event):
 
@@ -114,24 +229,23 @@ def process_event(event):
     event_type = event.get("type")
 
 
-    # --------------------------------------
+    # --------------------------------------------------------
     # EVIDENCE COLLECTION
-    # --------------------------------------
+    # --------------------------------------------------------
 
     if event_type == "evidence_collected":
 
-        evidence = event.get("evidence")
+        evidence_name = get_evidence_name(event)
 
-        if not isinstance(evidence, str) or not evidence.strip():
-
+        if not evidence_name:
             return {
                 "success": False,
-                "message": "Invalid evidence."
+                "message": "Evidence not found in this case."
             }
 
         result = service.collect_evidence(
             case_id,
-            evidence
+            evidence_name
         )
 
         return {
@@ -144,16 +258,19 @@ def process_event(event):
         }
 
 
-    # --------------------------------------
+    # --------------------------------------------------------
     # SUSPECT INTERVIEW
-    # --------------------------------------
+    # --------------------------------------------------------
 
     if event_type == "suspect_interview":
 
-        suspect = event.get("suspect")
+        suspect_name = event.get("suspect")
 
-        if not isinstance(suspect, str) or not suspect.strip():
+        valid_names = [
+            item["name"] for item in game_suspects
+        ]
 
+        if suspect_name not in valid_names:
             return {
                 "success": False,
                 "message": "Invalid suspect."
@@ -161,45 +278,59 @@ def process_event(event):
 
         try:
 
-            result = service.investigation_engine.interview_suspect(
-                case_id,
-                suspect
+            result = (
+                service.investigation_engine
+                .interview_suspect(
+                    case_id,
+                    suspect_name
+                )
             )
 
             return {
                 "success": bool(result),
-                "message": "Interview recorded."
+                "message": (
+                    "Interview recorded."
+                    if result
+                    else "Interview could not be recorded."
+                )
             }
 
         except Exception:
-
             return {
                 "success": False,
                 "message": "Interview could not be recorded."
             }
 
 
-# ==========================================
-# 4. FINAL ACCUSATION
-# ==========================================
+    # --------------------------------------------------------
+    # FINAL ACCUSATION
+    # --------------------------------------------------------
 
     if event_type == "accusation":
 
         accused = event.get("suspect")
 
-        if not isinstance(accused, str) or not accused.strip():
+        valid_names = [
+            item["name"] for item in game_suspects
+        ]
 
+        if accused not in valid_names:
             return {
                 "success": False,
                 "message": "Invalid accusation."
             }
 
-        progress = service.get_investigation_progress(case_id)
+        progress = service.get_investigation_progress(
+            case_id
+        )
 
         collected = []
 
         if isinstance(progress, dict):
-            collected = progress.get("collected_evidence", [])
+            collected = progress.get(
+                "collected_evidence",
+                []
+            )
 
         result = service.verify_solution(
             case_id,
@@ -207,7 +338,20 @@ def process_event(event):
             accused_suspect=accused
         )
 
-        return make_json_safe(result)
+        safe_result = make_json_safe(result)
+
+        if (
+            isinstance(safe_result, dict)
+            and safe_result.get("success")
+        ):
+            try:
+                service.investigation_engine.close_investigation(
+                    case_id
+                )
+            except Exception:
+                pass
+
+        return safe_result
 
 
     return {
@@ -216,9 +360,9 @@ def process_event(event):
     }
 
 
-# ==========================================
-# 5. PAGE
-# ==========================================
+# ============================================================
+# 8. GAME HEADER
+# ============================================================
 
 st.title("🔍 MYSTERYVERSE")
 
@@ -226,18 +370,24 @@ st.caption(
     "Explore the mystery. Discover clues. Solve the case."
 )
 
+st.divider()
+
 st.subheader(case.title)
 
 st.write(case.description)
 
-st.caption(f"Location: {case.location}")
+col1, col2 = st.columns(2)
 
-st.caption(f"Difficulty: {case.difficulty}")
+with col1:
+    st.caption(f"📍 Location: {case.location}")
+
+with col2:
+    st.caption(f"🎯 Difficulty: {case.difficulty}")
 
 
-# ==========================================
-# 6. RUN 3D GAME
-# ==========================================
+# ============================================================
+# 9. 3D GAME COMPONENT
+# ============================================================
 
 event = mystery_game(
     case_data=case_data,
@@ -245,8 +395,11 @@ event = mystery_game(
     key="mysteryverse_game"
 )
 
-st.write("3D COMPONENT CHECK")
-st.write("Component response:", event)
+
+# ============================================================
+# 10. RECEIVE GAME EVENTS
+# ============================================================
+
 if event:
 
     result = process_event(event)
@@ -258,43 +411,88 @@ if event:
         st.rerun()
 
 
-# ==========================================
-# 7. BACKEND STATUS
-# ==========================================
+# ============================================================
+# 11. INVESTIGATION DASHBOARD
+# ============================================================
 
-progress = service.get_investigation_progress(case_id)
+progress = service.get_investigation_progress(
+    case_id
+)
 
 if isinstance(progress, dict):
 
     st.divider()
 
-    st.subheader("Investigation Progress")
+    st.subheader("📋 Investigation Progress")
 
     st.json(make_json_safe(progress))
 
 
-# ==========================================
-# 8. CASE RESULT
-# ==========================================
+# ============================================================
+# 12. BACKEND RESULT
+# ============================================================
 
 if st.session_state.backend_result:
 
     result = st.session_state.backend_result
 
+    st.divider()
+
     if result.get("success"):
 
         st.success(
-            result.get("message", "Case completed!")
+            result.get(
+                "message",
+                "Case completed successfully!"
+            )
         )
 
         if result.get("solution"):
 
-            st.write("### Case Solution")
+            st.subheader("🔐 Case Solution")
 
             st.write(result["solution"])
 
     else:
 
         st.warning(
-            result.get("message", "Keep investigating.")
+            result.get(
+                "message",
+                "Keep investigating."
+            )
         )
+
+
+# ============================================================
+# 13. DEBUG INFORMATION
+# ============================================================
+
+with st.expander("Developer Information"):
+
+    st.write("Case ID:", case_id)
+
+    st.write(
+        "Total Suspects:",
+        len(game_suspects)
+    )
+
+    st.write(
+        "Total Evidence:",
+        len(game_evidence)
+    )
+
+    st.write("Backend Status: Connected")
+
+    st.write(
+        "Frontend Folder:",
+        (Path(__file__).parent / "frontend").exists()
+    )
+
+    st.write(
+        "Index HTML:",
+        (
+            Path(__file__).parent
+            / "frontend"
+            / "index.html"
+        ).exists()
+    )
