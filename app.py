@@ -1,5 +1,16 @@
 import streamlit as st
 import json
+from pathlib import Path
+
+st.write(
+    "Frontend folder:",
+    (Path(__file__).parent / "frontend").exists()
+)
+
+st.write(
+    "Index HTML:",
+    (Path(__file__).parent / "frontend" / "index.html").exists()
+)
 
 from mystery_component import mystery_game
 from core.mystery_service import MysteryService
