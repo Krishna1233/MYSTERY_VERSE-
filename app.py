@@ -234,6 +234,8 @@ event = mystery_game(
     key="mysteryverse_game"
 )
 
+st.write("3D COMPONENT CHECK")
+st.write("Component response:", event)
 if event:
 
     result = process_event(event)
