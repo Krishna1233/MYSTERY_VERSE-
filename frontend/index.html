@@ -247,11 +247,13 @@ canvas {
         }
     });
 
-    window.parent.postMessage({
-        type: "streamlit:componentReady",
-        apiVersion: 1
-    }, "*");
-})();
+    
+window.parent.postMessage({
+    isStreamlitMessage: true,
+    type: "streamlit:componentReady",
+    apiVersion: 1
+}, "*");
+
 </script>
 
 <script type="module">
