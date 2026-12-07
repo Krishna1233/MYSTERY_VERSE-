@@ -271,6 +271,23 @@ function initializeGame(){
 }
 
 // ======================================
+// MYSTERYVERSE LEVEL INTEGRATION
+// ======================================
+
+const selectedLevel = window.MYSTERYVERSE_SELECTED_LEVEL;
+
+if (selectedLevel) {
+
+    console.log("Selected Level:", selectedLevel.title);
+
+    window.MYSTERY_LOCATION = selectedLevel.location;
+
+    window.MYSTERY_CLUES = selectedLevel.clues;
+
+    window.MYSTERY_ROOMS = selectedLevel.rooms;
+
+}
+ ======================================
 // MATERIAL HELPER
 // ======================================
 
