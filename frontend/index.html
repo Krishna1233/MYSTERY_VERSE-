@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -21,13 +21,15 @@ body {
     background: #080d18;
     color: white;
     font-family: Arial, sans-serif;
+    user-select: none;
 }
 #game {
     position: fixed;
     inset: 0;
     overflow: hidden;
 }
-canvas { display: block; }
+canvas { display: block; cursor: grab; }
+canvas:active { cursor: grabbing; }
 #topbar {
     position: absolute;
     top: 10px;
@@ -37,33 +39,42 @@ canvas { display: block; }
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(5,12,25,.85);
-    padding: 12px;
+    background: rgba(5,12,25,.88);
+    padding: 12px 16px;
     border: 1px solid #34445f;
     border-radius: 10px;
+    backdrop-filter: blur(6px);
 }
-#gameTitle { font-weight: bold; color: #f4c95d; }
+#gameTitle { font-weight: bold; color: #f4c95d; letter-spacing: 0.5px; }
+#stats { display: flex; gap: 14px; font-size: 13px; color: #cbd5e1; }
 #message {
     position: absolute;
     top: 72px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(0,0,0,.8);
-    padding: 10px 16px;
+    background: rgba(5, 10, 20, 0.88);
+    padding: 10px 18px;
     border-radius: 8px;
     z-index: 5;
     text-align: center;
     width: max-content;
     max-width: 90%;
+    border: 1px solid rgba(244, 201, 93, 0.3);
+    font-size: 14px;
 }
 #crosshair {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%,-50%);
-    color: white;
-    font-size: 24px;
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 22px;
     pointer-events: none;
+    transition: transform 0.15s ease, color 0.15s ease;
+}
+#crosshair.active {
+    color: #f4c95d;
+    transform: translate(-50%,-50%) scale(1.35);
 }
 #controls {
     position: absolute;
@@ -81,7 +92,9 @@ canvas { display: block; }
     color: white;
     border-radius: 9px;
     font-size: 18px;
+    cursor: pointer;
 }
+.control:active { background: rgba(40,65,110,.9); }
 #actions {
     position: absolute;
     bottom: 20px;
@@ -92,13 +105,16 @@ canvas { display: block; }
     gap: 7px;
 }
 .action {
-    padding: 11px;
+    padding: 11px 14px;
     border: 1px solid #d3ad51;
     background: rgba(10,20,40,.9);
     color: #f4d27b;
     border-radius: 8px;
     font-weight: bold;
+    cursor: pointer;
+    letter-spacing: 0.5px;
 }
+.action:hover { background: rgba(25,40,75,.95); }
 #panel {
     display: none;
     position: absolute;
@@ -106,30 +122,45 @@ canvas { display: block; }
     top: 50%;
     left: 50%;
     transform: translate(-50%,-50%);
-    width: min(92%, 420px);
-    max-height: 75vh;
+    width: min(92%, 450px);
+    max-height: 78vh;
     overflow-y: auto;
     background: #101a2b;
     border: 1px solid #c5a34b;
     border-radius: 12px;
     padding: 18px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.8);
 }
 #panelTitle { color: #f4c95d; margin-top: 0; }
 .panelItem {
     background: #1d2b40;
     padding: 12px;
-    margin: 8px 0;
+    margin: 10px 0;
     border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.06);
 }
-.panelItem button { margin-top: 8px; }
+.panelItem p { margin: 6px 0; font-size: 13px; color: #cbd5e1; }
+.btnRow { display: flex; gap: 8px; margin-top: 10px; }
 .panelButton {
     background: #b58b32;
     color: #111;
     border: none;
-    padding: 9px 12px;
+    padding: 8px 12px;
     border-radius: 6px;
     font-weight: bold;
+    cursor: pointer;
 }
+.panelButton:hover { background: #d4a642; }
+.interviewButton {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.interviewButton:hover { background: #3b82f6; }
 #closePanel {
     float: right;
     background: #8d2935;
@@ -137,6 +168,7 @@ canvas { display: block; }
     border: none;
     padding: 7px 11px;
     border-radius: 6px;
+    cursor: pointer;
 }
 #mobileHint {
     position: absolute;
@@ -145,8 +177,8 @@ canvas { display: block; }
     z-index: 4;
     color: #d3d9e5;
     font-size: 11px;
-    background: rgba(0,0,0,.5);
-    padding: 6px;
+    background: rgba(0,0,0,.55);
+    padding: 6px 8px;
     border-radius: 5px;
 }
 @media (max-width: 600px) {
@@ -168,20 +200,23 @@ canvas { display: block; }
 <div id="game">
     <div id="topbar">
         <span id="gameTitle">🔍 MYSTERYVERSE</span>
-        <span id="evidenceCounter">Evidence: 0</span>
+        <div id="stats">
+            <span id="evidenceCounter">Evidence: 0</span>
+            <span id="interviewCounter">Interviews: 0</span>
+        </div>
     </div>
 
     <div id="message">Explore the mystery and find evidence.</div>
     <div id="crosshair">+</div>
-    <div id="mobileHint">Use controls to explore • Click evidence to collect</div>
+    <div id="mobileHint">WASD / Arrows to move • Drag to look • Click glowing evidence</div>
 
     <div id="controls">
-        <button class="control" id="forward">▲</button>
-        <button class="control" id="turnLeft">↶</button>
-        <button class="control" id="backward">▼</button>
-        <button class="control" id="left">◀</button>
-        <button class="control" id="turnRight">↷</button>
-        <button class="control" id="right">▶</button>
+        <button class="control" id="forward" title="Move Forward">▲</button>
+        <button class="control" id="turnLeft" title="Turn Left">↶</button>
+        <button class="control" id="backward" title="Move Backward">▼</button>
+        <button class="control" id="left" title="Strafe Left">◀</button>
+        <button class="control" id="turnRight" title="Turn Right">↷</button>
+        <button class="control" id="right" title="Strafe Right">▶</button>
     </div>
 
     <div id="actions">
@@ -245,15 +280,20 @@ window.parent.postMessage({
 // GAME STATE
 // ======================================================
 let scene, camera, renderer;
+let roomGroup = new THREE.Group();
+let particles;
 let found = [];
+let interviewed = [];
 let keys = {};
 let yaw = 0;
 let pitch = 0;
 let solved = false;
 let clueObjects = [];
+let hoveredClue = null;
 let raycaster = new THREE.Raycaster();
 let mouse = new THREE.Vector2();
 let gameStarted = false;
+let currentTheme = "mansion";
 
 // ======================================================
 // HELPERS
@@ -262,167 +302,147 @@ function showMessage(message) {
     document.getElementById("message").textContent = message;
 }
 
-function mansionMaterial(color, roughness = 0.8) {
-    return new THREE.MeshStandardMaterial({ color, roughness });
-}
-
-function mansionBox(x, y, z, width, height, depth, color, roughness = 0.8) {
-    const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(width, height, depth),
-        mansionMaterial(color, roughness)
-    );
+function addRoomBox(w, h, d, x, y, z, material) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
     mesh.position.set(x, y, z);
-    scene.add(mesh);
+    roomGroup.add(mesh);
     return mesh;
 }
 
-function mansionCylinder(x, y, z, radiusTop, radiusBottom, height, color) {
-    const mesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(radiusTop, radiusBottom, height, 24),
-        mansionMaterial(color)
-    );
-    mesh.position.set(x, y, z);
-    scene.add(mesh);
-    return mesh;
-}
-
-function mansionLight(x, y, z, color, intensity, distance) {
-    const light = new THREE.PointLight(color, intensity, distance);
-    light.position.set(x, y, z);
-    scene.add(light);
-    return light;
+function clearRoom() {
+    while (roomGroup.children.length > 0) {
+        const child = roomGroup.children[0];
+        roomGroup.remove(child);
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) child.material.dispose();
+    }
 }
 
 // ======================================================
-// ROOM + DECOR
+// THEMED ENVIRONMENTS (Laboratory vs. Mansion)
 // ======================================================
-function createMansionDecor() {
-    const wood = new THREE.MeshStandardMaterial({ color: 0x422719, roughness: 0.65 });
-    const gold = new THREE.MeshStandardMaterial({ color: 0xb58a42, metalness: 0.65, roughness: 0.3 });
-    const leather = new THREE.MeshStandardMaterial({ color: 0x301b18, roughness: 0.8 });
-    const carpet = new THREE.MeshStandardMaterial({ color: 0x541d25, roughness: 1 });
+function buildLabEnvironment() {
+    scene.background = new THREE.Color(0x071019);
+    scene.fog = new THREE.Fog(0x071019, 8, 32);
 
-    function addBox(w, h, d, x, y, z, material) {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
-        mesh.position.set(x, y, z);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        scene.add(mesh);
-        return mesh;
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0x16222f, roughness: 0.4, metalness: 0.5 });
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e2d3d, roughness: 0.6, metalness: 0.3 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.3, metalness: 0.8 });
+    const darkMetal = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5, metalness: 0.7 });
+    const glowCyan = new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x06b6d4, emissiveIntensity: 0.8 });
+    const glowGreen = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 0.6 });
+
+    // Floor & Ceiling
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    roomGroup.add(floor);
+
+    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), darkMetal);
+    ceiling.rotation.x = Math.PI / 2;
+    ceiling.position.y = 5.2;
+    roomGroup.add(ceiling);
+
+    // Walls & Glowing Trim Strips
+    addRoomBox(24, 5.2, 0.3, 0, 2.6, -12, wallMat);
+    addRoomBox(0.3, 5.2, 24, -12, 2.6, 0, wallMat);
+    addRoomBox(0.3, 5.2, 24, 12, 2.6, 0, wallMat);
+    addRoomBox(24, 5.2, 0.3, 0, 2.6, 12, wallMat);
+
+    addRoomBox(23.6, 0.08, 0.08, 0, 0.2, -11.8, glowCyan);
+    addRoomBox(0.08, 0.08, 23.6, -11.8, 0.2, 0, glowCyan);
+    addRoomBox(0.08, 0.08, 23.6, 11.8, 0.2, 0, glowCyan);
+
+    // Central Containment Pedestal (Where the experiment vanished from!)
+    addRoomBox(2.4, 0.9, 2.4, 0, 0.45, -3, steelMat);
+    addRoomBox(2.0, 0.1, 2.0, 0, 0.95, -3, glowCyan);
+    // Shattered/Open Containment Frame
+    addRoomBox(0.12, 2.2, 0.12, -0.9, 2.0, -3.9, steelMat);
+    addRoomBox(0.12, 2.2, 0.12, 0.9, 2.0, -3.9, steelMat);
+    addRoomBox(0.12, 2.2, 0.12, -0.9, 2.0, -2.1, steelMat);
+    addRoomBox(0.12, 2.2, 0.12, 0.9, 2.0, -2.1, steelMat);
+    addRoomBox(2.0, 0.15, 2.0, 0, 3.1, -3, darkMetal);
+
+    // Lab Workbenches & Monitors
+    addRoomBox(5.5, 0.15, 1.8, 0, 1.2, 2.5, steelMat);
+    addRoomBox(0.2, 1.2, 1.6, -2.5, 0.6, 2.5, darkMetal);
+    addRoomBox(0.2, 1.2, 1.6, 2.5, 0.6, 2.5, darkMetal);
+    // Computer Monitors on Bench
+    addRoomBox(1.1, 0.65, 0.08, -1.0, 1.7, 2.5, darkMetal);
+    addRoomBox(1.0, 0.55, 0.09, -1.0, 1.7, 2.51, glowCyan);
+    addRoomBox(1.1, 0.65, 0.08, 1.0, 1.7, 2.5, darkMetal);
+    addRoomBox(1.0, 0.55, 0.09, 1.0, 1.7, 2.51, glowGreen);
+
+    // Server Racks along Left Wall
+    for (let z = -8; z <= 4; z += 3) {
+        addRoomBox(1.2, 3.8, 1.8, -10.8, 1.9, z, darkMetal);
+        addRoomBox(0.05, 3.2, 0.12, -10.18, 1.9, z - 0.5, glowCyan);
+        addRoomBox(0.05, 3.2, 0.12, -10.18, 1.9, z + 0.5, glowGreen);
     }
 
-    // Carpet
-    addBox(10, 0.08, 8, 0, 0.05, 0, carpet);
-    addBox(10.1, 0.025, 0.12, 0, 0.1, 4, gold);
-    addBox(10.1, 0.025, 0.12, 0, 0.1, -4, gold);
-    addBox(0.12, 0.025, 8, 5, 0.1, 0, gold);
-    addBox(0.12, 0.025, 8, -5, 0.1, 0, gold);
-
-    // Sofa
-    addBox(5, 0.6, 1.4, 0, 0.65, -5, leather);
-    addBox(5, 1.2, 0.35, 0, 1.25, -5.65, wood);
-    addBox(0.35, 1, 1.4, -2.35, 0.9, -5, wood);
-    addBox(0.35, 1, 1.4, 2.35, 0.9, -5, wood);
-    for (let i = -1; i <= 1; i++) {
-        addBox(1.35, 0.18, 0.9, i * 1.5, 1.05, -4.9, leather);
+    // Specimen Tanks along Back Wall
+    for (let x = -6; x <= 6; x += 6) {
+        if (x === 0) continue;
+        const tank = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.85, 0.85, 3.2, 20),
+            new THREE.MeshStandardMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.35, roughness: 0.1 })
+        );
+        tank.position.set(x, 1.8, -9.5);
+        roomGroup.add(tank);
+        addRoomBox(2.0, 0.3, 2.0, x, 0.15, -9.5, steelMat);
+        addRoomBox(2.0, 0.3, 2.0, x, 3.5, -9.5, steelMat);
     }
 
-    // Desk
-    addBox(4.5, 0.2, 2.2, 0, 1.5, 2, wood);
-    addBox(0.25, 1.5, 0.25, -1.9, 0.75, 1.2, gold);
-    addBox(0.25, 1.5, 0.25, 1.9, 0.75, 1.2, gold);
-    addBox(0.25, 1.5, 0.25, -1.9, 0.75, 2.8, gold);
-    addBox(0.25, 1.5, 0.25, 1.9, 0.75, 2.8, gold);
+    // Lab Lighting
+    const l1 = new THREE.PointLight(0x38bdf8, 2.5, 22);
+    l1.position.set(0, 4.5, -3);
+    roomGroup.add(l1);
 
-    // Files on desk
-    addBox(0.8, 0.08, 0.6, -1, 1.65, 2, leather);
-    addBox(0.8, 0.08, 0.6, 0.2, 1.65, 2.3, gold);
-    addBox(0.8, 0.08, 0.6, 1.1, 1.65, 1.8, leather);
+    const l2 = new THREE.PointLight(0xe0f2fe, 1.8, 20);
+    l2.position.set(0, 4.5, 3);
+    roomGroup.add(l2);
 
-    // Bookshelf
-    addBox(5, 4, 0.5, -8.5, 2, -7, wood);
-    for (let y = 0.8; y <= 3.2; y += 0.8) {
-        addBox(4.8, 0.12, 0.65, -8.5, y, -6.65, gold);
-    }
-
-    const bookColors = [0x7b2020, 0x203d54, 0x34513a, 0x8b682d, 0x392b50];
-    for (let shelf = 0; shelf < 4; shelf++) {
-        for (let i = 0; i < 7; i++) {
-            const book = new THREE.Mesh(
-                new THREE.BoxGeometry(0.35, 0.55 + (i % 3) * 0.08, 0.28),
-                new THREE.MeshStandardMaterial({ color: bookColors[(i + shelf) % bookColors.length] })
-            );
-            book.position.set(-10.4 + i * 0.62, 1.15 + shelf * 0.8, -6.6);
-            scene.add(book);
-        }
-    }
-
-    // Wall panels
-    for (let x = -6; x <= 6; x += 3) {
-        addBox(1.8, 2.8, 0.12, x, 2, -11.75, gold);
-        addBox(1.55, 2.55, 0.14, x, 2, -11.65, wood);
-    }
-
-    // Lights
-    const warmLight = new THREE.PointLight(0xffb45c, 2.2, 18);
-    warmLight.position.set(0, 4, -4);
-    scene.add(warmLight);
-
-    const deskLight = new THREE.PointLight(0xffd08a, 1.5, 10);
-    deskLight.position.set(0, 3, 2);
-    scene.add(deskLight);
-
-    const ceilingLight = new THREE.PointLight(0xffd9a0, 1.4, 22);
-    ceilingLight.position.set(0, 7, 0);
-    scene.add(ceilingLight);
+    const l3 = new THREE.PointLight(0x10b981, 1.5, 16);
+    l3.position.set(-7, 3.5, -6);
+    roomGroup.add(l3);
 }
 
-function createRoom() {
-    // Floor
+function buildMansionEnvironment() {
+    scene.background = new THREE.Color(0x101827);
+    scene.fog = new THREE.Fog(0x101827, 8, 35);
+
     const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(24, 24),
         new THREE.MeshStandardMaterial({ color: 0x303846, roughness: 0.9 })
     );
     floor.rotation.x = -Math.PI / 2;
-    floor.position.y = 0;
-    scene.add(floor);
+    roomGroup.add(floor);
 
-    // Walls
-    const wallMaterial = new THREE.MeshStandardMaterial({ color: 0x202d40 });
-    function wall(x, y, z, width, height, depth) {
-        const object = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), wallMaterial);
-        object.position.set(x, y, z);
-        scene.add(object);
-    }
-    wall(0, 2.5, -12, 24, 5, 0.3);
-    wall(-12, 2.5, 0, 0.3, 5, 24);
-    wall(12, 2.5, 0, 0.3, 5, 24);
-    wall(0, 2.5, 12, 24, 5, 0.3);
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x202d40 });
+    const wood = new THREE.MeshStandardMaterial({ color: 0x422719, roughness: 0.65 });
+    const gold = new THREE.MeshStandardMaterial({ color: 0xb58a42, metalness: 0.65, roughness: 0.3 });
+    const leather = new THREE.MeshStandardMaterial({ color: 0x301b18, roughness: 0.8 });
+    const carpet = new THREE.MeshStandardMaterial({ color: 0x541d25, roughness: 1 });
 
-    // Simple table + desk
-    const table = new THREE.Mesh(
-        new THREE.BoxGeometry(3, 0.25, 2),
-        new THREE.MeshStandardMaterial({ color: 0x65452e })
-    );
-    table.position.set(0, 1, -3);
-    scene.add(table);
+    addRoomBox(24, 5, 0.3, 0, 2.5, -12, wallMat);
+    addRoomBox(0.3, 5, 24, -12, 2.5, 0, wallMat);
+    addRoomBox(0.3, 5, 24, 12, 2.5, 0, wallMat);
+    addRoomBox(24, 5, 0.3, 0, 2.5, 12, wallMat);
 
-    const desk = new THREE.Mesh(
-        new THREE.BoxGeometry(2, 1.1, 1),
-        new THREE.MeshStandardMaterial({ color: 0x493629 })
-    );
-    desk.position.set(-5, 0.55, -5);
-    scene.add(desk);
+    // Carpet & Sofa
+    addRoomBox(10, 0.08, 8, 0, 0.05, 0, carpet);
+    addRoomBox(5, 0.6, 1.4, 0, 0.65, -5, leather);
+    addRoomBox(5, 1.2, 0.35, 0, 1.25, -5.65, wood);
 
-    // Window
-    const windowFrame = new THREE.Mesh(
-        new THREE.BoxGeometry(2.5, 2, 0.15),
-        new THREE.MeshStandardMaterial({ color: 0x526e88 })
-    );
-    windowFrame.position.set(5, 2.5, -11.7);
-    scene.add(windowFrame);
+    // Desk
+    addRoomBox(4.5, 0.2, 2.2, 0, 1.5, 2, wood);
+    addRoomBox(0.25, 1.5, 0.25, -1.9, 0.75, 1.2, gold);
+    addRoomBox(0.25, 1.5, 0.25, 1.9, 0.75, 1.2, gold);
+    addRoomBox(0.25, 1.5, 0.25, -1.9, 0.75, 2.8, gold);
+    addRoomBox(0.25, 1.5, 0.25, 1.9, 0.75, 2.8, gold);
 
-    createMansionDecor();
+    const warmLight = new THREE.PointLight(0xffb45c, 2.4, 22);
+    warmLight.position.set(0, 4.5, -2);
+    roomGroup.add(warmLight);
 }
 
 // ======================================================
@@ -433,8 +453,7 @@ function initializeGame() {
     gameStarted = true;
 
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x101827);
-    scene.fog = new THREE.Fog(0x101827, 8, 35);
+    scene.add(roomGroup);
 
     camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
     camera.position.set(0, 1.7, 7);
@@ -444,14 +463,24 @@ function initializeGame() {
     renderer.setSize(window.innerWidth, window.innerHeight);
     document.getElementById("game").prepend(renderer.domElement);
 
-    const ambient = new THREE.AmbientLight(0xffffff, 1.1);
+    const ambient = new THREE.AmbientLight(0xffffff, 1.0);
     scene.add(ambient);
 
-    const light = new THREE.PointLight(0xffd58a, 2, 30);
-    light.position.set(0, 5, 0);
-    scene.add(light);
+    // Subtle floating dust particles
+    const particleGeo = new THREE.BufferGeometry();
+    const count = 120;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count * 3; i += 3) {
+        positions[i] = (Math.random() - 0.5) * 20;
+        positions[i + 1] = Math.random() * 4.5 + 0.3;
+        positions[i + 2] = (Math.random() - 0.5) * 20;
+    }
+    particleGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const particleMat = new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.06, transparent: true, opacity: 0.5 });
+    particles = new THREE.Points(particleGeo, particleMat);
+    scene.add(particles);
 
-    createRoom();
+    buildLabEnvironment();
     animate();
 }
 
@@ -462,29 +491,35 @@ function clearClueObjects() {
     clueObjects.forEach(object => {
         scene.remove(object);
         if (object.geometry) object.geometry.dispose();
+        if (object.material) object.material.dispose();
     });
     clueObjects = [];
+    hoveredClue = null;
 }
 
 function createClueObject(evidence, index) {
-    const materials = [0xd6b45b, 0x9caec4, 0x9d6e4b, 0x77a9a0, 0xb18bd1];
-    const geometry = new THREE.BoxGeometry(0.65, 0.45, 0.65);
+    const colors = [0x38bdf8, 0xfbbf24, 0x34d399, 0xf472b6, 0xa78bfa];
+    const color = colors[index % colors.length];
+    const geometry = new THREE.OctahedronGeometry(0.35, 0);
     const material = new THREE.MeshStandardMaterial({
-        color: materials[index % materials.length],
-        emissive: materials[index % materials.length],
-        emissiveIntensity: 0.15
+        color: color,
+        emissive: color,
+        emissiveIntensity: 0.45,
+        roughness: 0.2,
+        metalness: 0.6
     });
 
     const object = new THREE.Mesh(geometry, material);
     const positions = [
-        [-3, 0.35, -2], [3, 0.35, -4], [-5, 0.35, 2],
-        [5, 0.35, 3], [0, 0.35, -8], [7, 0.35, -5]
+        [-3.2, 0.6, -2.5], [3.2, 0.6, -3.5], [-6.5, 0.6, 1.5],
+        [5.0, 0.6, 2.5], [0, 1.35, -3.0], [7.5, 0.6, -5.0]
     ];
     const position = positions[index % positions.length];
     object.position.set(position[0], position[1], position[2]);
-
+    object.userData.baseY = position[1];
     object.userData.evidenceId = String(evidence.id);
     object.userData.evidenceName = String(evidence.name);
+    object.userData.evidenceDesc = evidence.description || "";
     object.userData.isEvidence = true;
 
     scene.add(object);
@@ -497,41 +532,61 @@ function loadDynamicCase() {
     const data = window.MYSTERY_CASE;
     document.getElementById("gameTitle").textContent = "🔍 " + (data.title || "MYSTERYVERSE");
 
+    // Pick environment theme based on location/title
+    const contextText = `${data.title || ""} ${data.location || ""}`.toLowerCase();
+    const desiredTheme = (contextText.includes("lab") || contextText.includes("facility") || contextText.includes("research"))
+        ? "lab"
+        : "mansion";
+
+    if (desiredTheme !== currentTheme || roomGroup.children.length === 0) {
+        currentTheme = desiredTheme;
+        clearRoom();
+        if (currentTheme === "lab") buildLabEnvironment();
+        else buildMansionEnvironment();
+    }
+
     clearClueObjects();
     found = [];
+    interviewed = [];
+    solved = false;
 
     const evidence = Array.isArray(data.evidence) ? data.evidence : [];
     evidence.forEach((item, index) => createClueObject(item, index));
 
-    updateEvidenceCounter();
-    showMessage("Case loaded. Explore and click on glowing objects to collect evidence.");
+    updateCounters();
+    showMessage("Case loaded. Search the area and click glowing clues to collect evidence.");
 }
 
-function updateEvidenceCounter() {
+function updateCounters() {
     document.getElementById("evidenceCounter").textContent = "Evidence: " + found.length;
+    document.getElementById("interviewCounter").textContent = "Interviews: " + interviewed.length;
 }
 
 // ======================================================
-// DISCOVER EVIDENCE (Click)
+// DISCOVER EVIDENCE
 // ======================================================
 function discoverEvidence(object) {
     if (!object || !object.userData.isEvidence || solved) return;
 
     const evidenceId = object.userData.evidenceId;
     const evidenceName = object.userData.evidenceName;
+    const evidenceDesc = object.userData.evidenceDesc;
 
-    if (found.includes(evidenceId)) {
+    if (found.some(item => item.id === evidenceId)) {
         showMessage("You already discovered this evidence.");
         return;
     }
 
-    found.push(evidenceId);
-    updateEvidenceCounter();
-    showMessage("Evidence discovered: " + evidenceName);
+    found.push({ id: evidenceId, name: evidenceName, description: evidenceDesc });
+    updateCounters();
+    showMessage("Evidence collected: " + evidenceName);
 
-    // Remove from scene
     scene.remove(object);
+    if (object.geometry) object.geometry.dispose();
+    if (object.material) object.material.dispose();
     clueObjects = clueObjects.filter(o => o !== object);
+    hoveredClue = null;
+    document.getElementById("crosshair").classList.remove("active");
 
     window.sendToPython({
         type: "evidence_collected",
@@ -540,26 +595,10 @@ function discoverEvidence(object) {
     });
 }
 
-// Click to collect
-function onPointerDown(event) {
-    if (!camera || !renderer || solved) return;
-
-    const rect = renderer.domElement.getBoundingClientRect();
-    mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-
-    raycaster.setFromCamera(mouse, camera);
-    const intersects = raycaster.intersectObjects(clueObjects);
-
-    if (intersects.length > 0) {
-        discoverEvidence(intersects[0].object);
-    }
-}
-
 // ======================================================
 // PANEL SYSTEM
 // ======================================================
-function openPanel(type) {
+window.openPanel = function(type) {
     const panel = document.getElementById("panel");
     const title = document.getElementById("panelTitle");
     const content = document.getElementById("panelContent");
@@ -569,12 +608,24 @@ function openPanel(type) {
     if (type === "evidence") {
         title.textContent = "COLLECTED EVIDENCE";
         if (found.length === 0) {
-            content.innerHTML = "<p>No evidence collected yet.</p>";
+            content.innerHTML = "<p>No evidence collected yet. Click glowing crystals in the room.</p>";
         } else {
-            found.forEach(id => {
+            found.forEach(itemData => {
                 const item = document.createElement("div");
                 item.className = "panelItem";
-                item.textContent = "• Evidence ID: " + id;
+
+                const strong = document
+
+.createElement("strong");
+                strong.textContent = itemData.name;
+                item.appendChild(strong);
+
+                if (itemData.description) {
+                    const desc = document.createElement("p");
+                    desc.textContent = itemData.description;
+                    item.appendChild(desc);
+                }
+
                 content.appendChild(item);
             });
         }
@@ -585,39 +636,90 @@ function openPanel(type) {
             content.innerHTML = "<p>No suspects loaded.</p>";
         } else {
             suspects.forEach(s => {
+                const suspectName = typeof s === "string" ? s : (s.name || "Unknown");
+                const suspectRole = typeof s === "object" ? (s.role || s.alibi || "") : "";
+                const isInterviewed = interviewed.includes(suspectName);
+
                 const item = document.createElement("div");
                 item.className = "panelItem";
-                item.innerHTML = `<strong>${s.name || s}</strong><br>
-                    <button class="panelButton" onclick="accuseSuspect('${s.name || s}')">Accuse</button>`;
+
+                const strong = document.createElement("strong");
+                strong.textContent = suspectName + (isInterviewed ? " ✅" : "");
+                item.appendChild(strong);
+
+                if (suspectRole) {
+                    const roleP = document.createElement("p");
+                    roleP.textContent = suspectRole;
+                    item.appendChild(roleP);
+                }
+
+                const btnRow = document.createElement("div");
+                btnRow.className = "btnRow";
+
+                const interviewBtn = document.createElement("button");
+                interviewBtn.className = "interviewButton";
+                interviewBtn.textContent = isInterviewed ? "Interviewed" : "Interview";
+                interviewBtn.addEventListener("click", () => {
+                    window.interviewSuspect(suspectName, s);
+                    window.openPanel("suspects");
+                });
+                btnRow.appendChild(interviewBtn);
+
+                const accuseBtn = document.createElement("button");
+                accuseBtn.className = "panelButton";
+                accuseBtn.textContent = "Accuse";
+                accuseBtn.addEventListener("click", () => window.accuseSuspect(suspectName));
+                btnRow.appendChild(accuseBtn);
+
+                item.appendChild(btnRow);
                 content.appendChild(item);
             });
         }
     } else if (type === "board") {
         title.textContent = "CASE BOARD";
+        const totalEvidence = (window.MYSTERY_CASE.evidence || []).length;
+        const totalSuspects = (window.MYSTERY_CASE.suspects || []).length;
         content.innerHTML = `
             <p><strong>Status:</strong> ${solved ? "SOLVED" : "In Progress"}</p>
-            <p><strong>Evidence Collected:</strong> ${found.length}</p>
-            <p>Keep exploring and collecting clues.</p>
+            <p><strong>Evidence Collected:</strong> ${found.length}${totalEvidence ? " / " + totalEvidence : ""}</p>
+            <p><strong>Suspects Interviewed:</strong> ${interviewed.length}${totalSuspects ? " / " + totalSuspects : ""}</p>
+            <p>${solved ? "Case closed! Excellent detective work." : "Collect all clues and interview suspects before making your accusation."}</p>
         `;
     }
-}
+};
 
-function closePanel() {
+window.closePanel = function() {
     document.getElementById("panel").style.display = "none";
-}
+};
 
 // ======================================================
-// ACCUSATION
+// INTERVIEW & ACCUSATION
 // ======================================================
-function accuseSuspect(name) {
+window.interviewSuspect = function(name, suspectObj) {
+    if (!interviewed.includes(name)) {
+        interviewed.push(name);
+        updateCounters();
+    }
+    const statement = (suspectObj && (suspectObj.statement || suspectObj.alibi))
+        ? `"${suspectObj.statement || suspectObj.alibi}"`
+        : `Interviewed ${name}.`;
+    showMessage(`${name}: ${statement}`);
+
+    window.sendToPython({
+        type: "interview_suspect",
+        suspect: name
+    });
+};
+
+window.accuseSuspect = function(name) {
     if (solved) return;
     window.sendToPython({
         type: "accusation",
         suspect: name,
-        evidence: found
+        evidence: found.map(e => e.id)
     });
-    showMessage("Accusation submitted. Waiting for verification...");
-}
+    showMessage(`Accusation against ${name} submitted. Waiting for verification...`);
+};
 
 // ======================================================
 // BACKEND RESULT
@@ -631,21 +733,22 @@ window.addEventListener("mysteryverse-result", function() {
     if (result.success) {
         solved = true;
         showMessage("CASE SOLVED!");
+        window.openPanel("board");
         content.innerHTML = "";
         const heading = document.createElement("h3");
+        heading.style.color = "#4ade80";
         heading.textContent = "MYSTERY SOLVED!";
         const message = document.createElement("p");
         message.textContent = result.message || "Correct accusation.";
         content.appendChild(heading);
         content.appendChild(message);
-        openPanel("board");
     } else {
         showMessage(result.message || "Investigation continues.");
     }
 });
 
 // ======================================================
-// CONTROLS
+// CONTROLS & CAMERA LOOK
 // ======================================================
 window.addEventListener("keydown", e => keys[e.key.toLowerCase()] = true);
 window.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
@@ -662,7 +765,6 @@ function bindControl(id, key) {
     button.addEventListener("pointercancel", release);
     button.addEventListener("lostpointercapture", release);
 }
-
 bindControl("forward", "w");
 bindControl("backward", "s");
 bindControl("left", "a");
@@ -671,7 +773,7 @@ bindControl("turnLeft", "q");
 bindControl("turnRight", "e");
 
 function updateMovement() {
-    const speed = 0.075;
+    const speed = 0.08;
     if (keys["q"]) yaw += 0.035;
     if (keys["e"]) yaw -= 0.035;
 
@@ -692,33 +794,109 @@ function updateMovement() {
     camera.rotation.x = pitch;
 }
 
-// Touch look
-let touchX = null, touchY = null;
-function setupTouch() {
+function setupLookAndClick() {
     if (!renderer) return;
-    renderer.domElement.addEventListener("touchstart", function(e) {
+    const canvas = renderer.domElement;
+
+    let isDragging = false;
+    let dragMoved = false;
+    let lastX = 0, lastY = 0;
+
+    canvas.addEventListener("mousedown", (e) => {
+        isDragging = true;
+        dragMoved = false;
+        lastX = e.clientX;
+        lastY = e.clientY;
+    });
+
+    window.addEventListener("mousemove", (e) => {
+        if (!isDragging && !solved) {
+            updateHoverRaycast(e.clientX, e.clientY);
+        }
+
+        if (!isDragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragMoved = true;
+
+        yaw -= dx * 0.004;
+        pitch -= dy * 0.004;
+        pitch = THREE.MathUtils.clamp(pitch, -1.2, 1.2);
+        lastX = e.clientX;
+        lastY = e.clientY;
+    });
+
+    window.addEventListener("mouseup", (e) => {
+        if (isDragging && !dragMoved && !solved) {
+            checkRaycastClick(e.clientX, e.clientY);
+        }
+        isDragging = false;
+    });
+
+    let touchX = null, touchY = null, touchMoved = false;
+    canvas.addEventListener("touchstart", (e) => {
         if (e.touches.length !== 1) return;
         touchX = e.touches[0].clientX;
         touchY = e.touches[0].clientY;
+        touchMoved = false;
     }, { passive: true });
 
-    renderer.domElement.addEventListener("touchmove", function(e) {
+    canvas.addEventListener("touchmove", (e) => {
         if (e.touches.length !== 1) return;
         const x = e.touches[0].clientX;
         const y = e.touches[0].clientY;
         if (touchX !== null && touchY !== null) {
-            yaw -= (x - touchX) * 0.004;
-            pitch -= (y - touchY) * 0.004;
+            const dx = x - touchX;
+            const dy = y - touchY;
+            if (Math.abs(dx) > 4 || Math.abs(dy) > 4) touchMoved = true;
+            yaw -= dx * 0.004;
+            pitch -= dy * 0.004;
             pitch = THREE.MathUtils.clamp(pitch, -1.2, 1.2);
         }
         touchX = x;
         touchY = y;
     }, { passive: true });
 
-    renderer.domElement.addEventListener("touchend", () => {
+    canvas.addEventListener("touchend", () => {
+        if (!touchMoved && touchX !== null && !solved) {
+            checkRaycastClick(touchX, touchY);
+        }
         touchX = null;
         touchY = null;
     });
+}
+
+function updateHoverRaycast(clientX, clientY) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+    raycaster.setFromCamera(mouse, camera);
+    const intersects = raycaster.intersectObjects(clueObjects);
+    const crosshair = document.getElementById("crosshair");
+
+    if (intersects.length > 0) {
+        hoveredClue = intersects[0].object;
+        renderer.domElement.style.cursor = "pointer";
+        crosshair.classList.add("active");
+    } else {
+        hoveredClue = null;
+        renderer.domElement.style.cursor = "grab";
+        crosshair.classList.remove("active");
+    }
+}
+
+function checkRaycastClick(clientX, clientY) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+    raycaster.setFromCamera(mouse, camera);
+    const intersects = raycaster.intersectObjects(clueObjects);
+
+    if (intersects.length > 0) {
+        discoverEvidence(intersects[0].object);
+    }
 }
 
 // ======================================================
@@ -730,10 +908,19 @@ function animate() {
 
     updateMovement();
 
+    const now = Date.now();
     clueObjects.forEach((object, index) => {
-        object.rotation.y += 0.008;
-        object.position.y = 0.35 + Math.sin(Date.now() * 0.002 + index) * 0.08;
+        const isHovered = object === hoveredClue;
+        object.rotation.y += isHovered ? 0.03 : 0.012;
+        object.rotation.x += 0.005;
+        object.position.y = (object.userData.baseY || 0.6) + Math.sin(now * 0.0025 + index) * 0.09;
+        const targetScale = isHovered ? 1.25 : 1.0;
+        object.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.15);
     });
+
+    if (particles) {
+        particles.rotation.y += 0.0005;
+    }
 
     renderer.render(scene, camera);
 }
@@ -749,15 +936,32 @@ window.addEventListener("resize", function() {
 // START
 // ======================================================
 initializeGame();
-setupTouch();
-
-// Click listener (after renderer exists)
-document.addEventListener("pointerdown", onPointerDown);
+setupLookAndClick();
 
 window.addEventListener("mysteryverse-data", loadDynamicCase);
 
 if (window.MYSTERY_CASE && Object.keys(window.MYSTERY_CASE).length > 0) {
     loadDynamicCase();
+} else {
+    setTimeout(() => {
+        if (Object.keys(window.MYSTERY_CASE).length === 0) {
+            window.MYSTERY_CASE = {
+                title: "The Hidden Laboratory",
+                location: "Underground Research Facility",
+                evidence: [
+                    { id: "E1", name: "Encrypted Keycard", description: "Found near the breached containment chamber." },
+                    { id: "E2", name: "Thermal Override Log", description: "Shows power was cut 4 minutes before the alarm." },
+                    { id: "E3", name: "Vial Residue Sample", description: "Traces of a cryo-stabilizer left on the workbench." }
+                ],
+                suspects: [
+                    { name: "Dr. Aris Thorne", role: "Lead Researcher", alibi: "Claims he was recalibrating the upper airlocks." },
+                    { name: "Elena Vance", role: "Security Chief", alibi: "Says the camera loop was triggered remotely." },
+                    { name: "Marcus Kael", role: "Lab Technician", alibi: "States he left the sub-level before lockdown." }
+                ]
+            };
+            loadDynamicCase();
+        }
+    }, 500);
 }
 </script>
 </body>
