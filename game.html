@@ -276,6 +276,26 @@ function initializeGame(){
 
 const selectedLevel = window.MYSTERYVERSE_SELECTED_LEVEL;
 
+// ======================================
+// DYNAMIC MYSTERY ROOM LOADER
+// ======================================
+
+function loadSelectedMysteryRoom() {
+
+    const level = window.MYSTERYVERSE_SELECTED_LEVEL;
+
+    if (!level || !scene) return;
+
+    if (typeof createDynamicRoom === "function") {
+        createDynamicRoom(level.location);
+    }
+
+    console.log("Loaded Room:", level.location);
+    console.log("Room Areas:", level.rooms);
+    console.log("Available Clues:", level.clues);
+}
+
+
 if (selectedLevel) {
 
     console.log("Selected Level:", selectedLevel.title);
@@ -286,6 +306,7 @@ if (selectedLevel) {
 
     window.MYSTERY_ROOMS = selectedLevel.rooms;
 
+loadSelectedMysteryRoom();
 }
  ======================================
 // MATERIAL HELPER
