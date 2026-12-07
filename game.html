@@ -1023,12 +1023,18 @@ startButton.addEventListener("click",function(){
   })
  );
 
- // Call integration function if your game defines it
- if(typeof window.startMysteryLevel === "function"){
-  window.startMysteryLevel(window.MYSTERY_CASE_DATA);
- }
+// Load selected mystery level
+window.dispatchEvent(new CustomEvent(
+ "mysteryverse:levelSelected",
+ { detail: window.MYSTERY_CASE_DATA }
+));
 
- document.getElementById("mv-level-screen").style.display="none";
+if(typeof window.startMysteryLevel === "function") {
+ window.startMysteryLevel(window.MYSTERY_CASE_DATA);
+} else {
+ alert("Level selected: " + selectedLevel.title +
+       ". Game integration is still required.");
+}
 
 });
 
