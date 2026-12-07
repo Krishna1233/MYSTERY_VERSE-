@@ -804,6 +804,239 @@ function animate(){
 
 initializeGame();
 
+
+<!-- =========================================
+ MYSTERYVERSE - LEVEL SELECTION SYSTEM
+ Paste before closing </body> in game.html
+========================================= -->
+
+<style>
+#mv-level-screen {
+ position:fixed; inset:0; z-index:99999;
+ overflow-y:auto; padding:24px 14px;
+ background:linear-gradient(145deg,#080d18,#18263a,#080d18);
+ color:#fff; font-family:Arial,sans-serif;
+}
+.mv-heading{text-align:center;color:#e8c27b;
+ font-size:30px;letter-spacing:4px;margin:20px 0 5px}
+.mv-sub{text-align:center;color:#b8c4d3;font-size:13px;margin-bottom:25px}
+.mv-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;max-width:850px;margin:auto}
+.mv-level{background:linear-gradient(145deg,#26364b,#101827);
+ border:1px solid #65748a;border-radius:13px;padding:15px;
+ min-height:150px;color:white;text-align:left;cursor:pointer}
+.mv-level:active{transform:scale(.97)}
+.mv-level.selected{border:2px solid #e8c27b}
+.mv-number{color:#e8c27b;font-size:11px;letter-spacing:2px}
+.mv-name{font-size:17px;font-weight:bold;margin:10px 0}
+.mv-desc{font-size:12px;color:#c7d0dc;line-height:1.5}
+.mv-start{display:block;margin:22px auto;background:#e8c27b;
+ color:#151515;border:0;border-radius:9px;padding:14px 35px;
+ font-weight:bold;font-size:14px;cursor:pointer}
+.mv-start:disabled{opacity:.4}
+#mv-selected-info{text-align:center;color:#e8c27b;font-size:13px}
+@media(max-width:480px){
+ .mv-levels{grid-template-columns:1fr}
+ .mv-level{min-height:115px}
+}
+</style>
+
+<div id="mv-level-screen">
+ <div class="mv-heading">MYSTERYVERSE</div>
+ <div class="mv-sub">SELECT YOUR MYSTERY LEVEL</div>
+
+ <div class="mv-levels" id="mv-level-list"></div>
+
+ <div id="mv-selected-info">Select a mystery to continue</div>
+ <button class="mv-start" id="mv-start-button" disabled>
+ START INVESTIGATION
+ </button>
+</div>
+
+<script>
+(function(){
+
+const LEVELS = [
+
+{
+ id:"corporate",
+ number:"LEVEL 01",
+ title:"The Corporate Secret",
+ description:"A confidential business proposal disappeared before an important meeting.",
+ location:"Glass Tower Office",
+ rooms:["Executive Office","Boardroom","Security Room","Print Area"],
+ clues:[
+ "Confidential Proposal",
+ "Access Card",
+ "CCTV Recording",
+ "Printer Records",
+ "Torn Document",
+ "Meeting Schedule"
+ ]
+},
+
+{
+ id:"train",
+ number:"LEVEL 02",
+ title:"The Midnight Train",
+ description:"A passenger's confidential briefcase disappeared during a midnight journey.",
+ location:"Night Express Train",
+ rooms:["Passenger Carriage","Dining Car","Luggage Coach","Conductor Cabin"],
+ clues:[
+ "Seat 12 Ticket",
+ "Tea Cup Residue",
+ "Luggage Tag",
+ "Conductor Log",
+ "Window Latch",
+ "Platform Photograph"
+ ]
+},
+
+{
+ id:"painting",
+ number:"LEVEL 03",
+ title:"The Vanishing Painting",
+ description:"A rare painting disappeared during a private exhibition.",
+ location:"Private Art Gallery",
+ rooms:["Exhibition Hall","VIP Gallery","Security Room","Restoration Studio","Storage Vault"],
+ clues:[
+ "Empty Painting Frame",
+ "Broken Security Seal",
+ "Visitor Invitation",
+ "Paint Sample",
+ "CCTV Recording",
+ "Restoration Note"
+ ]
+},
+
+{
+ id:"laboratory",
+ number:"LEVEL 04",
+ title:"The Hidden Laboratory",
+ description:"A mysterious incident occurred inside an underground research facility.",
+ location:"Underground Research Facility",
+ rooms:["Main Laboratory","Experiment Room","Control Room","Storage Area"],
+ clues:[
+ "Chemical Sample",
+ "Research Notebook",
+ "Access Record",
+ "Broken Equipment",
+ "Security Footage",
+ "Experiment Report"
+ ]
+},
+
+{
+ id:"museum",
+ number:"LEVEL 05",
+ title:"The Forgotten Museum",
+ description:"A hidden secret lies inside an old historical museum.",
+ location:"Forgotten Museum",
+ rooms:["Ancient Gallery","Artifact Room","Archive","Security Office"],
+ clues:[
+ "Ancient Key",
+ "Dust Footprints",
+ "Missing Artifact Record",
+ "Old Photograph",
+ "Broken Display Lock",
+ "Museum Diary"
+ ]
+},
+
+{
+ id:"locked-room",
+ number:"LEVEL 06",
+ title:"The Locked Room",
+ description:"A mysterious incident occurred inside a room that appeared impossible to enter.",
+ location:"Luxury Mansion",
+ rooms:["Locked Bedroom","Main Hall","Study Room","Secret Passage"],
+ clues:[
+ "Locked Door",
+ "Window Mark",
+ "Hidden Key",
+ "Footprint",
+ "Torn Letter",
+ "Clock Record"
+ ]
+}
+
+];
+
+let selectedLevel = null;
+
+const list = document.getElementById("mv-level-list");
+const startButton = document.getElementById("mv-start-button");
+const info = document.getElementById("mv-selected-info");
+
+LEVELS.forEach(function(level){
+
+ const card = document.createElement("button");
+ card.className = "mv-level";
+ card.type = "button";
+
+ card.innerHTML =
+ '<div class="mv-number">'+level.number+'</div>'+
+ '<div class="mv-name">'+level.title+'</div>'+
+ '<div class="mv-desc">'+level.description+'</div>';
+
+ card.addEventListener("click",function(){
+
+  selectedLevel = level;
+
+  document.querySelectorAll(".mv-level").forEach(function(item){
+   item.classList.remove("selected");
+  });
+
+  card.classList.add("selected");
+
+  info.textContent =
+   "Selected: "+level.title+" | "+level.location;
+
+  startButton.disabled = false;
+
+ });
+
+ list.appendChild(card);
+
+});
+
+startButton.addEventListener("click",function(){
+
+ if(!selectedLevel) return;
+
+ // Selected level data available to the game
+ window.MYSTERYVERSE_SELECTED_LEVEL = selectedLevel;
+
+ window.MYSTERY_CASE_DATA = {
+  id:selectedLevel.id,
+  title:selectedLevel.title,
+  description:selectedLevel.description,
+  location:selectedLevel.location,
+  rooms:selectedLevel.rooms,
+  evidence:selectedLevel.clues
+ };
+
+ // Notify existing game code
+ window.dispatchEvent(
+  new CustomEvent("mysteryverse:levelSelected",{
+   detail:window.MYSTERY_CASE_DATA
+  })
+ );
+
+ // Call integration function if your game defines it
+ if(typeof window.startMysteryLevel === "function"){
+  window.startMysteryLevel(window.MYSTERY_CASE_DATA);
+ }
+
+ document.getElementById("mv-level-screen").style.display="none";
+
+});
+
+})();
+
+
+
+
 </script>
 </body>
 </html>
