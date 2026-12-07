@@ -18,7 +18,7 @@
 body {
     margin: 0;
     overflow: hidden;
-    background: #080d18;
+    background: #050911;
     color: white;
     font-family: Arial, sans-serif;
     user-select: none;
@@ -39,9 +39,9 @@ canvas:active { cursor: grabbing; }
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(5,12,25,.88);
+    background: rgba(6,13,26,.88);
     padding: 12px 16px;
-    border: 1px solid #34445f;
+    border: 1px solid #2b3e5c;
     border-radius: 10px;
     backdrop-filter: blur(6px);
 }
@@ -52,29 +52,30 @@ canvas:active { cursor: grabbing; }
     top: 72px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(5, 10, 20, 0.9);
+    background: rgba(5, 11, 22, 0.92);
     padding: 10px 18px;
     border-radius: 8px;
     z-index: 5;
     text-align: center;
     width: max-content;
     max-width: 90%;
-    border: 1px solid rgba(244, 201, 93, 0.35);
+    border: 1px solid rgba(56, 189, 248, 0.35);
     font-size: 14px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5);
 }
 #crosshair {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%,-50%);
-    color: rgba(255, 255, 255, 0.7);
+    color: rgba(255, 255, 255, 0.65);
     font-size: 22px;
     pointer-events: none;
     transition: transform 0.15s ease, color 0.15s ease;
 }
 #crosshair.active {
-    color: #f4c95d;
-    transform: translate(-50%,-50%) scale(1.4);
+    color: #38bdf8;
+    transform: translate(-50%,-50%) scale(1.45);
 }
 #controls {
     position: absolute;
@@ -87,14 +88,14 @@ canvas:active { cursor: grabbing; }
 }
 .control {
     height: 45px;
-    border: 1px solid #53647e;
-    background: rgba(10,20,40,.88);
+    border: 1px solid #475b78;
+    background: rgba(9,19,38,.88);
     color: white;
     border-radius: 9px;
     font-size: 18px;
     cursor: pointer;
 }
-.control:active { background: rgba(40,65,110,.95); }
+.control:active { background: rgba(30,60,105,.95); }
 #actions {
     position: absolute;
     bottom: 64px;
@@ -107,14 +108,14 @@ canvas:active { cursor: grabbing; }
 .action {
     padding: 11px 14px;
     border: 1px solid #d3ad51;
-    background: rgba(10,20,40,.92);
+    background: rgba(9,19,38,.92);
     color: #f4d27b;
     border-radius: 8px;
     font-weight: bold;
     cursor: pointer;
     letter-spacing: 0.5px;
 }
-.action:hover { background: rgba(25,40,75,.98); }
+.action:hover { background: rgba(22,40,72,.98); }
 #panel {
     display: none;
     position: absolute;
@@ -125,7 +126,7 @@ canvas:active { cursor: grabbing; }
     width: min(92%, 450px);
     max-height: 78vh;
     overflow-y: auto;
-    background: #101a2b;
+    background: #0f1929;
     border: 1px solid #c5a34b;
     border-radius: 12px;
     padding: 18px;
@@ -133,7 +134,7 @@ canvas:active { cursor: grabbing; }
 }
 #panelTitle { color: #f4c95d; margin-top: 0; }
 .panelItem {
-    background: #1d2b40;
+    background: #1a283d;
     padding: 12px;
     margin: 10px 0;
     border-radius: 8px;
@@ -268,7 +269,7 @@ window.parent.postMessage({ isStreamlitMessage: true, type: "streamlit:setFrameH
 let scene, camera, renderer;
 let roomGroup = new THREE.Group();
 let clueGroup = new THREE.Group();
-let particles, energyOrb;
+let particles, energyOrb, containmentRing;
 let found = [];
 let interviewed = [];
 let keys = {};
@@ -306,6 +307,7 @@ function disposeObjectTree(obj) {
 
 function clearRoom() {
     energyOrb = null;
+    containmentRing = null;
     while (roomGroup.children.length > 0) {
         const child = roomGroup.children[0];
         roomGroup.remove(child);
@@ -321,8 +323,8 @@ function createTileTexture(bgHex, lineHex, accentHex) {
     ctx.fillStyle = bgHex;
     ctx.fillRect(0, 0, 512, 512);
 
-    for (let i = 0; i < 1600; i++) {
-        ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.025)" : "rgba(0,0,0,0.04)";
+    for (let i = 0; i < 2000; i++) {
+        ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.05)";
         ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
     }
 
@@ -350,18 +352,18 @@ function createTileTexture(bgHex, lineHex, accentHex) {
 }
 
 function buildLabEnvironment() {
-    scene.background = new THREE.Color(0x060d16);
-    scene.fog = new THREE.FogExp2(0x060d16, 0.032);
+    scene.background = new THREE.Color(0x050b13);
+    scene.fog = new THREE.FogExp2(0x050b13, 0.036);
 
-    const floorMat = new THREE.MeshStandardMaterial({ map: createTileTexture("#13202e", "#24374b", "#0ea5e9"), roughness: 0.45, metalness: 0.45 });
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0x1b2938, roughness: 0.65, metalness: 0.25 });
-    const panelMat = new THREE.MeshStandardMaterial({ color: 0x243447, roughness: 0.5, metalness: 0.4 });
+    const floorMat = new THREE.MeshStandardMaterial({ map: createTileTexture("#101c29", "#1f3245", "#0ea5e9"), roughness: 0.42, metalness: 0.5 });
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x162230, roughness: 0.68, metalness: 0.25 });
+    const panelMat = new THREE.MeshStandardMaterial({ color: 0x1f3044, roughness: 0.5, metalness: 0.4 });
     const steelMat = new THREE.MeshStandardMaterial({ color: 0x7c8ea3, roughness: 0.28, metalness: 0.85 });
-    const darkMetal = new THREE.MeshStandardMaterial({ color: 0x0d1520, roughness: 0.5, metalness: 0.75 });
-    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.35, metalness: 0.8 });
-    const hazardMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.5, metalness: 0.2 });
-    const glowCyan = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 1.1 });
-    const glowGreen = new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 0.85 });
+    const darkMetal = new THREE.MeshStandardMaterial({ color: 0x0b121c, roughness: 0.5, metalness: 0.78 });
+    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.35, metalness: 0.82 });
+    const hazardMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.48, metalness: 0.2 });
+    const glowCyan = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 1.25 });
+    const glowGreen = new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 0.95 });
 
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), floorMat);
     floor.rotation.x = -Math.PI / 2;
@@ -375,7 +377,7 @@ function buildLabEnvironment() {
 
     for (let z = -8; z <= 8; z += 4) {
         addRoomBox(24, 0.28, 0.45, 0, 5.2, z, darkMetal, false, true);
-        addRoomBox(3.2, 0.08, 0.55, 0, 5.02, z, glowCyan, false, false);
+        addRoomBox(3.4, 0.08, 0.55, 0, 5.02, z, glowCyan, false, false);
     }
 
     addRoomBox(24, 5.4, 0.35, 0, 2.7, -12, wallMat);
@@ -383,14 +385,20 @@ function buildLabEnvironment() {
     addRoomBox(0.35, 5.4, 24, 12, 2.7, 0, wallMat);
     addRoomBox(24, 5.4, 0.35, 0, 2.7, 12, wallMat);
 
+    // Hazard Floor Border around Central Chamber & Walls
     addRoomBox(23.2, 0.14, 0.1, 0, 0.07, -11.78, hazardMat);
     addRoomBox(0.1, 0.14, 23.2, -11.78, 0.07, 0, hazardMat);
     addRoomBox(0.1, 0.14, 23.2, 11.78, 0.07, 0, hazardMat);
+    addRoomBox(4.4, 0.02, 0.12, 0, 0.02, -0.9, hazardMat, false, true);
+    addRoomBox(4.4, 0.02, 0.12, 0, 0.02, -5.1, hazardMat, false, true);
+    addRoomBox(0.12, 0.02, 4.3, -2.14, 0.02, -3, hazardMat, false, true);
+    addRoomBox(0.12, 0.02, 4.3, 2.14, 0.02, -3, hazardMat, false, true);
 
     for (let x = -9; x <= 9; x += 4.5) {
         addRoomBox(0.35, 4.8, 0.25, x, 2.4, -11.72, panelMat);
     }
 
+    // Overhead Pipes
     [-11.2, 11.2].forEach(wx => {
         [-1, 1].forEach(side => {
             const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 23.2, 16), pipeMat);
@@ -401,14 +409,22 @@ function buildLabEnvironment() {
         });
     });
 
-    // Central Containment Chamber
+    // Central Containment Chamber (Empty/Breached Core + Glowing Ring)
     addRoomBox(2.8, 0.85, 2.8, 0, 0.425, -3, steelMat);
     addRoomBox(2.4, 0.12, 2.4, 0, 0.91, -3, darkMetal);
     addRoomBox(1.8, 0.05, 1.8, 0, 0.98, -3, glowCyan);
 
+    containmentRing = new THREE.Mesh(
+        new THREE.TorusGeometry(1.18, 0.05, 14, 40),
+        glowCyan
+    );
+    containmentRing.rotation.x = Math.PI / 2;
+    containmentRing.position.set(0, 1.55, -3);
+    roomGroup.add(containmentRing);
+
     energyOrb = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(0.42, 1),
-        new THREE.MeshStandardMaterial({ color: 0x67e8f9, emissive: 0x06b6d4, emissiveIntensity: 1.2, wireframe: false })
+        new THREE.IcosahedronGeometry(0.38, 1),
+        new THREE.MeshStandardMaterial({ color: 0x67e8f9, emissive: 0x06b6d4, emissiveIntensity: 1.35 })
     );
     energyOrb.position.set(0, 2.05, -3);
     roomGroup.add(energyOrb);
@@ -432,7 +448,7 @@ function buildLabEnvironment() {
         roomGroup.add(strut);
     }
 
-    // Lab Bench + Monitors + Stool
+    // Lab Bench + Monitors + Stool + Cables
     addRoomBox(5.6, 0.14, 1.9, 0, 1.15, 2.5, steelMat);
     addRoomBox(5.2, 0.08, 1.5, 0, 1.06, 2.5, darkMetal);
     addRoomBox(0.22, 1.1, 1.6, -2.55, 0.55, 2.5, darkMetal);
@@ -475,24 +491,25 @@ function buildLabEnvironment() {
         addRoomBox(2.1, 0.3, 2.1, x, 3.5, -9.5, steelMat);
     }
 
-    const spot = new THREE.SpotLight(0x7dd3fc, 28, 28, Math.PI / 4, 0.55, 1.2);
+    // Moody Contrast Lighting
+    const spot = new THREE.SpotLight(0x7dd3fc, 34, 28, Math.PI / 4, 0.5, 1.2);
     spot.position.set(0, 5.0, -3);
     spot.target.position.set(0, 0.9, -3);
     spot.castShadow = true;
     roomGroup.add(spot, spot.target);
 
-    const benchLight = new THREE.PointLight(0xe0f2fe, 2.2, 16);
-    benchLight.position.set(0, 3.8, 2.5);
+    const benchLight = new THREE.PointLight(0xe0f2fe, 2.0, 14);
+    benchLight.position.set(0, 3.6, 2.5);
     roomGroup.add(benchLight);
 
-    const sideLight = new THREE.PointLight(0x22d3ee, 1.8, 18);
-    sideLight.position.set(-7, 3.6, -4);
+    const sideLight = new THREE.PointLight(0x22d3ee, 1.5, 16);
+    sideLight.position.set(-7, 3.4, -4);
     roomGroup.add(sideLight);
 }
 
 function buildMansionEnvironment() {
-    scene.background = new THREE.Color(0x0f1724);
-    scene.fog = new THREE.FogExp2(0x0f1724, 0.028);
+    scene.background = new THREE.Color(0x0c121d);
+    scene.fog = new THREE.FogExp2(0x0c121d, 0.032);
 
     const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(24, 24),
@@ -526,7 +543,7 @@ function buildMansionEnvironment() {
         addRoomBox(0.24, 1.45, 0.24, lx, 0.725, lz, wood);
     });
 
-    const warmLight = new THREE.PointLight(0xffb866, 3.5, 24);
+    const warmLight = new THREE.PointLight(0xffb866, 3.6, 24);
     warmLight.position.set(0, 4.4, -1);
     warmLight.castShadow = true;
     roomGroup.add(warmLight);
@@ -552,7 +569,6 @@ function buildSpecificClueMesh(index, accentColor) {
     const variant = index % 5;
 
     if (variant === 0) {
-        // Keycard / Access Pass
         const card = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.04, 0.44), metalMat);
         card.rotation.set(0.22, 0.4, -0.12);
         const chip = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 0.12), glowMat);
@@ -563,7 +579,6 @@ function buildSpecificClueMesh(index, accentColor) {
         stripe.rotation.copy(card.rotation);
         group.add(card, chip, stripe);
     } else if (variant === 1) {
-        // Dossier / Tablet / Case File
         const tablet = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.06, 0.72), darkMat);
         tablet.rotation.set(0.18, -0.35, 0.08);
         const screen = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.02, 0.58), glowMat);
@@ -571,7 +586,6 @@ function buildSpecificClueMesh(index, accentColor) {
         screen.rotation.copy(tablet.rotation);
         group.add(tablet, screen);
     } else if (variant === 2) {
-        // Specimen Vial / Bottle
         const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.62, 20), glassMat);
         tube.rotation.z = Math.PI / 2.4;
         const liquid = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.42, 16), glowMat);
@@ -584,12 +598,10 @@ function buildSpecificClueMesh(index, accentColor) {
         capB.rotation.copy(tube.rotation);
         group.add(tube, liquid, capA, capB);
     } else if (variant === 3) {
-        // Encrypted Core / Cipher Ring
         const core = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.32), glowMat);
         const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.035, 12, 28), metalMat);
         group.add(core, ring);
     } else {
-        // Optical Lens / Scanner
         const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.16, 24), darkMat);
         housing.rotation.x = Math.PI / 2;
         const lens = new THREE.Mesh(new THREE.SphereGeometry(0.18, 20, 16), glowMat);
@@ -681,19 +693,22 @@ function loadDynamicCase() {
     if (!scene || !window.MYSTERY_CASE) return;
 
     const data = window.MYSTERY_CASE;
-    document.getElementById("gameTitle").textContent = "🔍 " + (data.title || "MYSTERYVERSE");
+    const titleText = data.title || data.case_title || "MYSTERYVERSE";
+    document.getElementById("gameTitle").textContent = "🔍 " + titleText;
 
-    // Auto-switch theme based on case location or title
-    const contextText = `${data.title || ""} ${data.location || ""} ${data.description || ""}`.toLowerCase();
-    const isMansion = contextText.includes("mansion") || contextText.includes("study") || contextText.includes("manor") || contextText.includes("villa");
+    const contextText = [
+        data.title, data.case_title, data.location,
+        data.setting, data.environment, data.scene, data.description
+    ].filter(Boolean).join(" ").toLowerCase();
+
+    const isMansion = ["mansion", "study", "manor", "villa", "estate", "library", "parlor", "detective", "classic"]
+        .some(word => contextText.includes(word));
     const desiredTheme = isMansion ? "mansion" : "lab";
 
-    if (desiredTheme !== currentTheme || roomGroup.children.length === 0) {
-        currentTheme = desiredTheme;
-        clearRoom();
-        if (currentTheme === "lab") buildLabEnvironment();
-        else buildMansionEnvironment();
-    }
+    clearRoom();
+    currentTheme = desiredTheme;
+    if (currentTheme === "lab") buildLabEnvironment();
+    else buildMansionEnvironment();
 
     clearClueObjects();
     found = [];
@@ -704,7 +719,7 @@ function loadDynamicCase() {
     evidence.forEach((item, index) => createClueObject(item, index));
 
     updateCounters();
-    showMessage(`Loaded ${currentTheme === "lab" ? "Laboratory" : "Mansion"} scene. Click specific clue objects to collect evidence.`);
+    showMessage(`${titleText} (${currentTheme.toUpperCase()}) — Click specific clue objects to collect evidence.`);
 }
 
 function updateCounters() {
@@ -944,6 +959,7 @@ function setupLookAndClick() {
                 hoveredEntry = entry;
                 renderer.domElement.style.cursor = "pointer";
                 crosshair.classList.add("active");
+                showMessage(`Clue: ${entry.hitMesh.userData.evidenceName} — Click to collect`);
             } else {
                 hoveredEntry = null;
                 renderer.domElement.style.cursor = "grab";
@@ -1018,6 +1034,10 @@ function animate() {
         energyOrb.position.y = 2.05 + Math.sin(now * 1.2) * 0.08;
     }
 
+    if (containmentRing) {
+        containmentRing.position.y = 1.55 + Math.sin(now * 1.6) * 0.25;
+    }
+
     if (particles) {
         particles.rotation.y += 0.0005;
     }
@@ -1042,7 +1062,8 @@ if (window.MYSTERY_CASE && Object.keys(window.MYSTERY_CASE).length > 0) {
 } else {
     setTimeout(() => {
         if (Object.keys(window.MYSTERY_CASE).length === 0) {
-            window.MYSTERY_CASE = {title: "The Hidden Laboratory",
+            window.MYSTERY_CASE = {
+                title: "The Hidden Laboratory",
                 location: "Underground Research Facility",
                 evidence: [
                     { id: "E1", name: "Encrypted Keycard", description: "Found near the breached containment chamber." },
@@ -1061,4 +1082,4 @@ if (window.MYSTERY_CASE && Object.keys(window.MYSTERY_CASE).length > 0) {
 }
 </script>
 </body>
-</html>      
+</html>
