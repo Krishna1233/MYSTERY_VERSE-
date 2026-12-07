@@ -1,4 +1,3 @@
-
 import streamlit as st
 import json
 from pathlib import Path
@@ -85,17 +84,29 @@ def make_json_safe(value):
 # ============================================================
 
 def get_item_value(item, *keys, default=""):
-
+    """
+    Safely get a value from dict or object.
+    Skips methods/callables so we don't store things like
+    <built-in method title of str object ...>
+    """
+    # 1. Agar dict hai
     if isinstance(item, dict):
         for key in keys:
             value = item.get(key)
-            if value is not None:
+            if value is not None and not callable(value):
                 return value
 
+    # 2. Agar object hai
     for key in keys:
-        value = getattr(item, key, None)
-        if value is not None:
-            return value
+        if hasattr(item, key):
+            value = getattr(item, key)
+
+            # Method ya function ko skip karo
+            if callable(value):
+                continue
+
+            if value is not None:
+                return value
 
     return default
 
@@ -125,6 +136,7 @@ def prepare_game_items(items, item_type):
             name = get_item_value(
                 item,
                 "name",
+                "evidence_name",
                 "title",
                 "description",
                 default=f"Evidence {index + 1}"
@@ -146,8 +158,9 @@ def prepare_game_items(items, item_type):
                 default=f"Suspect {index + 1}"
             )
 
-        entry["id"] = str(item_id)
-        entry["name"] = str(name)
+        # Force string conversion (extra safety)
+        entry["id"] = str(item_id) if item_id is not None else f"{item_type}_{index + 1}"
+        entry["name"] = str(name) if name is not None else f"{item_type.capitalize()} {index + 1}"
         entry["details"] = item_data
 
         prepared.append(entry)
