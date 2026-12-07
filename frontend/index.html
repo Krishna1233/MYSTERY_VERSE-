@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -52,14 +52,14 @@ canvas:active { cursor: grabbing; }
     top: 72px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(5, 10, 20, 0.88);
+    background: rgba(5, 10, 20, 0.9);
     padding: 10px 18px;
     border-radius: 8px;
     z-index: 5;
     text-align: center;
     width: max-content;
     max-width: 90%;
-    border: 1px solid rgba(244, 201, 93, 0.3);
+    border: 1px solid rgba(244, 201, 93, 0.35);
     font-size: 14px;
 }
 #crosshair {
@@ -67,18 +67,18 @@ canvas:active { cursor: grabbing; }
     top: 50%;
     left: 50%;
     transform: translate(-50%,-50%);
-    color: rgba(255, 255, 255, 0.65);
+    color: rgba(255, 255, 255, 0.7);
     font-size: 22px;
     pointer-events: none;
     transition: transform 0.15s ease, color 0.15s ease;
 }
 #crosshair.active {
     color: #f4c95d;
-    transform: translate(-50%,-50%) scale(1.35);
+    transform: translate(-50%,-50%) scale(1.4);
 }
 #controls {
     position: absolute;
-    bottom: 20px;
+    bottom: 24px;
     left: 15px;
     z-index: 5;
     display: grid;
@@ -88,16 +88,16 @@ canvas:active { cursor: grabbing; }
 .control {
     height: 45px;
     border: 1px solid #53647e;
-    background: rgba(10,20,40,.85);
+    background: rgba(10,20,40,.88);
     color: white;
     border-radius: 9px;
     font-size: 18px;
     cursor: pointer;
 }
-.control:active { background: rgba(40,65,110,.9); }
+.control:active { background: rgba(40,65,110,.95); }
 #actions {
     position: absolute;
-    bottom: 20px;
+    bottom: 64px;
     right: 12px;
     z-index: 5;
     display: flex;
@@ -107,14 +107,14 @@ canvas:active { cursor: grabbing; }
 .action {
     padding: 11px 14px;
     border: 1px solid #d3ad51;
-    background: rgba(10,20,40,.9);
+    background: rgba(10,20,40,.92);
     color: #f4d27b;
     border-radius: 8px;
     font-weight: bold;
     cursor: pointer;
     letter-spacing: 0.5px;
 }
-.action:hover { background: rgba(25,40,75,.95); }
+.action:hover { background: rgba(25,40,75,.98); }
 #panel {
     display: none;
     position: absolute;
@@ -129,7 +129,7 @@ canvas:active { cursor: grabbing; }
     border: 1px solid #c5a34b;
     border-radius: 12px;
     padding: 18px;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.8);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.85);
 }
 #panelTitle { color: #f4c95d; margin-top: 0; }
 .panelItem {
@@ -172,12 +172,12 @@ canvas:active { cursor: grabbing; }
 }
 #mobileHint {
     position: absolute;
-    bottom: 135px;
+    bottom: 140px;
     left: 12px;
     z-index: 4;
     color: #d3d9e5;
     font-size: 11px;
-    background: rgba(0,0,0,.55);
+    background: rgba(0,0,0,.6);
     padding: 6px 8px;
     border-radius: 5px;
 }
@@ -185,13 +185,14 @@ canvas:active { cursor: grabbing; }
     #gameTitle { font-size: 13px; }
     #message { font-size: 12px; }
     #controls {
-        bottom: 15px;
+        bottom: 58px;
         left: 8px;
         grid-template-columns: 42px 42px 42px;
     }
     .control { height: 42px; }
-    #actions { right: 8px; bottom: 15px; }
+    #actions { right: 8px; bottom: 58px; }
     .action { font-size: 11px; padding: 9px; }
+    #mobileHint { bottom: 185px; }
 }
 </style>
 </head>
@@ -208,7 +209,7 @@ canvas:active { cursor: grabbing; }
 
     <div id="message">Explore the mystery and find evidence.</div>
     <div id="crosshair">+</div>
-    <div id="mobileHint">WASD / Arrows to move • Drag to look • Click glowing evidence</div>
+    <div id="mobileHint">WASD / Arrows to move • Drag to look • Click specific clues</div>
 
     <div id="controls">
         <button class="control" id="forward" title="Move Forward">▲</button>
@@ -235,9 +236,6 @@ canvas:active { cursor: grabbing; }
 <script type="module">
 import * as THREE from "three";
 
-// ======================================================
-// STREAMLIT CONNECTION
-// ======================================================
 window.MYSTERY_CASE = {};
 window.BACKEND_RESULT = null;
 
@@ -264,196 +262,389 @@ window.addEventListener("message", function(event) {
     }
 });
 
-window.parent.postMessage({
-    isStreamlitMessage: true,
-    type: "streamlit:componentReady",
-    apiVersion: 1
-}, "*");
+window.parent.postMessage({ isStreamlitMessage: true, type: "streamlit:componentReady", apiVersion: 1 }, "*");
+window.parent.postMessage({ isStreamlitMessage: true, type: "streamlit:setFrameHeight", height: 760 }, "*");
 
-window.parent.postMessage({
-    isStreamlitMessage: true,
-    type: "streamlit:setFrameHeight",
-    height: 760
-}, "*");
-
-// ======================================================
-// GAME STATE
-// ======================================================
 let scene, camera, renderer;
 let roomGroup = new THREE.Group();
-let particles;
+let clueGroup = new THREE.Group();
+let particles, energyOrb;
 let found = [];
 let interviewed = [];
 let keys = {};
-let yaw = 0;
-let pitch = 0;
+let yaw = 0, pitch = 0;
 let solved = false;
-let clueObjects = [];
-let hoveredClue = null;
+let clueEntries = [];
+let hoveredEntry = null;
 let raycaster = new THREE.Raycaster();
 let mouse = new THREE.Vector2();
 let gameStarted = false;
-let currentTheme = "mansion";
+let currentTheme = "lab";
 
-// ======================================================
-// HELPERS
-// ======================================================
 function showMessage(message) {
     document.getElementById("message").textContent = message;
 }
 
-function addRoomBox(w, h, d, x, y, z, material) {
+function addRoomBox(w, h, d, x, y, z, material, castShadow = true, receiveShadow = true) {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
     mesh.position.set(x, y, z);
+    mesh.castShadow = castShadow;
+    mesh.receiveShadow = receiveShadow;
     roomGroup.add(mesh);
     return mesh;
 }
 
+function disposeObjectTree(obj) {
+    obj.traverse(child => {
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) {
+            if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+            else child.material.dispose();
+        }
+    });
+}
+
 function clearRoom() {
+    energyOrb = null;
     while (roomGroup.children.length > 0) {
         const child = roomGroup.children[0];
         roomGroup.remove(child);
-        if (child.geometry) child.geometry.dispose();
-        if (child.material) child.material.dispose();
+        disposeObjectTree(child);
     }
 }
 
-// ======================================================
-// THEMED ENVIRONMENTS (Laboratory vs. Mansion)
-// ======================================================
+function createTileTexture(bgHex, lineHex, accentHex) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = bgHex;
+    ctx.fillRect(0, 0, 512, 512);
+
+    for (let i = 0; i < 1600; i++) {
+        ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.025)" : "rgba(0,0,0,0.04)";
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+    }
+
+    ctx.strokeStyle = lineHex;
+    ctx.lineWidth = 3;
+    const step = 128;
+    for (let p = 0; p <= 512; p += step) {
+        ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, 512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(512, p); ctx.stroke();
+    }
+
+    ctx.fillStyle = accentHex;
+    for (let x = 0; x < 512; x += step) {
+        for (let y = 0; y < 512; y += step) {
+            ctx.fillRect(x + 8, y + 8, 4, 4);
+            ctx.fillRect(x + step - 12, y + 8, 4, 4);
+        }
+    }
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(6, 6);
+    return tex;
+}
+
 function buildLabEnvironment() {
-    scene.background = new THREE.Color(0x071019);
-    scene.fog = new THREE.Fog(0x071019, 8, 32);
+    scene.background = new THREE.Color(0x060d16);
+    scene.fog = new THREE.FogExp2(0x060d16, 0.032);
 
-    const floorMat = new THREE.MeshStandardMaterial({ color: 0x16222f, roughness: 0.4, metalness: 0.5 });
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e2d3d, roughness: 0.6, metalness: 0.3 });
-    const steelMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.3, metalness: 0.8 });
-    const darkMetal = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5, metalness: 0.7 });
-    const glowCyan = new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x06b6d4, emissiveIntensity: 0.8 });
-    const glowGreen = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 0.6 });
+    const floorMat = new THREE.MeshStandardMaterial({ map: createTileTexture("#13202e", "#24374b", "#0ea5e9"), roughness: 0.45, metalness: 0.45 });
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x1b2938, roughness: 0.65, metalness: 0.25 });
+    const panelMat = new THREE.MeshStandardMaterial({ color: 0x243447, roughness: 0.5, metalness: 0.4 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x7c8ea3, roughness: 0.28, metalness: 0.85 });
+    const darkMetal = new THREE.MeshStandardMaterial({ color: 0x0d1520, roughness: 0.5, metalness: 0.75 });
+    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.35, metalness: 0.8 });
+    const hazardMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.5, metalness: 0.2 });
+    const glowCyan = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 1.1 });
+    const glowGreen = new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 0.85 });
 
-    // Floor & Ceiling
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), floorMat);
     floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
     roomGroup.add(floor);
 
     const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), darkMetal);
     ceiling.rotation.x = Math.PI / 2;
-    ceiling.position.y = 5.2;
+    ceiling.position.y = 5.4;
     roomGroup.add(ceiling);
 
-    // Walls & Glowing Trim Strips
-    addRoomBox(24, 5.2, 0.3, 0, 2.6, -12, wallMat);
-    addRoomBox(0.3, 5.2, 24, -12, 2.6, 0, wallMat);
-    addRoomBox(0.3, 5.2, 24, 12, 2.6, 0, wallMat);
-    addRoomBox(24, 5.2, 0.3, 0, 2.6, 12, wallMat);
-
-    addRoomBox(23.6, 0.08, 0.08, 0, 0.2, -11.8, glowCyan);
-    addRoomBox(0.08, 0.08, 23.6, -11.8, 0.2, 0, glowCyan);
-    addRoomBox(0.08, 0.08, 23.6, 11.8, 0.2, 0, glowCyan);
-
-    // Central Containment Pedestal (Where the experiment vanished from!)
-    addRoomBox(2.4, 0.9, 2.4, 0, 0.45, -3, steelMat);
-    addRoomBox(2.0, 0.1, 2.0, 0, 0.95, -3, glowCyan);
-    // Shattered/Open Containment Frame
-    addRoomBox(0.12, 2.2, 0.12, -0.9, 2.0, -3.9, steelMat);
-    addRoomBox(0.12, 2.2, 0.12, 0.9, 2.0, -3.9, steelMat);
-    addRoomBox(0.12, 2.2, 0.12, -0.9, 2.0, -2.1, steelMat);
-    addRoomBox(0.12, 2.2, 0.12, 0.9, 2.0, -2.1, steelMat);
-    addRoomBox(2.0, 0.15, 2.0, 0, 3.1, -3, darkMetal);
-
-    // Lab Workbenches & Monitors
-    addRoomBox(5.5, 0.15, 1.8, 0, 1.2, 2.5, steelMat);
-    addRoomBox(0.2, 1.2, 1.6, -2.5, 0.6, 2.5, darkMetal);
-    addRoomBox(0.2, 1.2, 1.6, 2.5, 0.6, 2.5, darkMetal);
-    // Computer Monitors on Bench
-    addRoomBox(1.1, 0.65, 0.08, -1.0, 1.7, 2.5, darkMetal);
-    addRoomBox(1.0, 0.55, 0.09, -1.0, 1.7, 2.51, glowCyan);
-    addRoomBox(1.1, 0.65, 0.08, 1.0, 1.7, 2.5, darkMetal);
-    addRoomBox(1.0, 0.55, 0.09, 1.0, 1.7, 2.51, glowGreen);
-
-    // Server Racks along Left Wall
-    for (let z = -8; z <= 4; z += 3) {
-        addRoomBox(1.2, 3.8, 1.8, -10.8, 1.9, z, darkMetal);
-        addRoomBox(0.05, 3.2, 0.12, -10.18, 1.9, z - 0.5, glowCyan);
-        addRoomBox(0.05, 3.2, 0.12, -10.18, 1.9, z + 0.5, glowGreen);
+    for (let z = -8; z <= 8; z += 4) {
+        addRoomBox(24, 0.28, 0.45, 0, 5.2, z, darkMetal, false, true);
+        addRoomBox(3.2, 0.08, 0.55, 0, 5.02, z, glowCyan, false, false);
     }
 
-    // Specimen Tanks along Back Wall
+    addRoomBox(24, 5.4, 0.35, 0, 2.7, -12, wallMat);
+    addRoomBox(0.35, 5.4, 24, -12, 2.7, 0, wallMat);
+    addRoomBox(0.35, 5.4, 24, 12, 2.7, 0, wallMat);
+    addRoomBox(24, 5.4, 0.35, 0, 2.7, 12, wallMat);
+
+    addRoomBox(23.2, 0.14, 0.1, 0, 0.07, -11.78, hazardMat);
+    addRoomBox(0.1, 0.14, 23.2, -11.78, 0.07, 0, hazardMat);
+    addRoomBox(0.1, 0.14, 23.2, 11.78, 0.07, 0, hazardMat);
+
+    for (let x = -9; x <= 9; x += 4.5) {
+        addRoomBox(0.35, 4.8, 0.25, x, 2.4, -11.72, panelMat);
+    }
+
+    [-11.2, 11.2].forEach(wx => {
+        [-1, 1].forEach(side => {
+            const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 23.2, 16), pipeMat);
+            pipe.rotation.x = Math.PI / 2;
+            pipe.position.set(wx + side * 0.25, 4.35, 0);
+            pipe.castShadow = true;
+            roomGroup.add(pipe);
+        });
+    });
+
+    // Central Containment Chamber
+    addRoomBox(2.8, 0.85, 2.8, 0, 0.425, -3, steelMat);
+    addRoomBox(2.4, 0.12, 2.4, 0, 0.91, -3, darkMetal);
+    addRoomBox(1.8, 0.05, 1.8, 0, 0.98, -3, glowCyan);
+
+    energyOrb = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(0.42, 1),
+        new THREE.MeshStandardMaterial({ color: 0x67e8f9, emissive: 0x06b6d4, emissiveIntensity: 1.2, wireframe: false })
+    );
+    energyOrb.position.set(0, 2.05, -3);
+    roomGroup.add(energyOrb);
+
+    const glassCylinder = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.05, 1.05, 2.3, 28, 1, true),
+        new THREE.MeshStandardMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.2, roughness: 0.08 })
+    );
+    glassCylinder.position.set(0, 2.1, -3);
+    roomGroup.add(glassCylinder);
+
+    const topRing = new THREE.Mesh(new THREE.TorusGeometry(1.08, 0.07, 12, 32), steelMat);
+    topRing.rotation.x = Math.PI / 2;
+    topRing.position.set(0, 3.25, -3);
+    roomGroup.add(topRing);
+
+    for (let i = 0; i < 4; i++) {
+        const angle = (i * Math.PI) / 2 + Math.PI / 4;
+        const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.35, 12), steelMat);
+        strut.position.set(Math.cos(angle) * 1.08, 2.1, -3 + Math.sin(angle) * 1.08);
+        roomGroup.add(strut);
+    }
+
+    // Lab Bench + Monitors + Stool
+    addRoomBox(5.6, 0.14, 1.9, 0, 1.15, 2.5, steelMat);
+    addRoomBox(5.2, 0.08, 1.5, 0, 1.06, 2.5, darkMetal);
+    addRoomBox(0.22, 1.1, 1.6, -2.55, 0.55, 2.5, darkMetal);
+    addRoomBox(0.22, 1.1, 1.6, 2.55, 0.55, 2.5, darkMetal);
+
+    [-1.25, 1.25].forEach((mx, idx) => {
+        addRoomBox(0.14, 0.25, 0.14, mx, 1.32, 2.75, steelMat);
+        addRoomBox(1.25, 0.72, 0.08, mx, 1.8, 2.75, darkMetal);
+        addRoomBox(1.14, 0.62, 0.09, mx, 1.8, 2.76, idx === 0 ? glowCyan : glowGreen);
+    });
+    addRoomBox(0.65, 0.03, 0.22, 0, 1.23, 2.15, darkMetal);
+
+    const stoolTop = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.08, 20), darkMetal);
+    stoolTop.position.set(-1.3, 0.78, 1.15);
+    roomGroup.add(stoolTop);
+    const stoolLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.28, 0.75, 14), steelMat);
+    stoolLeg.position.set(-1.3, 0.38, 1.15);
+    roomGroup.add(stoolLeg);
+
+    // Server Racks
+    for (let z = -8; z <= 4; z += 3) {
+        addRoomBox(1.25, 3.8, 1.85, -10.8, 1.9, z, darkMetal);
+        addRoomBox(0.05, 3.2, 0.12, -10.15, 1.9, z - 0.55, glowCyan);
+        addRoomBox(0.05, 3.2, 0.12, -10.15, 1.9, z + 0.55, glowGreen);
+    }
+
+    // Cryo Specimen Tanks
     for (let x = -6; x <= 6; x += 6) {
         if (x === 0) continue;
+        addRoomBox(2.1, 0.3, 2.1, x, 0.15, -9.5, steelMat);
         const tank = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.85, 0.85, 3.2, 20),
-            new THREE.MeshStandardMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.35, roughness: 0.1 })
+            new THREE.CylinderGeometry(0.82, 0.82, 3.1, 24),
+            new THREE.MeshStandardMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.32, roughness: 0.1 })
         );
-        tank.position.set(x, 1.8, -9.5);
+        tank.position.set(x, 1.85, -9.5);
         roomGroup.add(tank);
-        addRoomBox(2.0, 0.3, 2.0, x, 0.15, -9.5, steelMat);
-        addRoomBox(2.0, 0.3, 2.0, x, 3.5, -9.5, steelMat);
+        const core = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 2.4, 16), x < 0 ? glowCyan : glowGreen);
+        core.position.set(x, 1.85, -9.5);
+        roomGroup.add(core);
+        addRoomBox(2.1, 0.3, 2.1, x, 3.5, -9.5, steelMat);
     }
 
-    // Lab Lighting
-    const l1 = new THREE.PointLight(0x38bdf8, 2.5, 22);
-    l1.position.set(0, 4.5, -3);
-    roomGroup.add(l1);
+    const spot = new THREE.SpotLight(0x7dd3fc, 28, 28, Math.PI / 4, 0.55, 1.2);
+    spot.position.set(0, 5.0, -3);
+    spot.target.position.set(0, 0.9, -3);
+    spot.castShadow = true;
+    roomGroup.add(spot, spot.target);
 
-    const l2 = new THREE.PointLight(0xe0f2fe, 1.8, 20);
-    l2.position.set(0, 4.5, 3);
-    roomGroup.add(l2);
+    const benchLight = new THREE.PointLight(0xe0f2fe, 2.2, 16);
+    benchLight.position.set(0, 3.8, 2.5);
+    roomGroup.add(benchLight);
 
-    const l3 = new THREE.PointLight(0x10b981, 1.5, 16);
-    l3.position.set(-7, 3.5, -6);
-    roomGroup.add(l3);
+    const sideLight = new THREE.PointLight(0x22d3ee, 1.8, 18);
+    sideLight.position.set(-7, 3.6, -4);
+    roomGroup.add(sideLight);
 }
 
 function buildMansionEnvironment() {
-    scene.background = new THREE.Color(0x101827);
-    scene.fog = new THREE.Fog(0x101827, 8, 35);
+    scene.background = new THREE.Color(0x0f1724);
+    scene.fog = new THREE.FogExp2(0x0f1724, 0.028);
 
     const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(24, 24),
-        new THREE.MeshStandardMaterial({ color: 0x303846, roughness: 0.9 })
+        new THREE.MeshStandardMaterial({ map: createTileTexture("#2c231d", "#1a1410", "#b58a42"), roughness: 0.75, metalness: 0.15 })
     );
     floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
     roomGroup.add(floor);
 
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0x202d40 });
-    const wood = new THREE.MeshStandardMaterial({ color: 0x422719, roughness: 0.65 });
-    const gold = new THREE.MeshStandardMaterial({ color: 0xb58a42, metalness: 0.65, roughness: 0.3 });
-    const leather = new THREE.MeshStandardMaterial({ color: 0x301b18, roughness: 0.8 });
-    const carpet = new THREE.MeshStandardMaterial({ color: 0x541d25, roughness: 1 });
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+    const wood = new THREE.MeshStandardMaterial({ color: 0x4a2c18, roughness: 0.6 });
+    const gold = new THREE.MeshStandardMaterial({ color: 0xc59b48, metalness: 0.7, roughness: 0.28 });
+    const leather = new THREE.MeshStandardMaterial({ color: 0x361c18, roughness: 0.78 });
+    const carpet = new THREE.MeshStandardMaterial({ color: 0x5c1d28, roughness: 0.95 });
 
-    addRoomBox(24, 5, 0.3, 0, 2.5, -12, wallMat);
-    addRoomBox(0.3, 5, 24, -12, 2.5, 0, wallMat);
-    addRoomBox(0.3, 5, 24, 12, 2.5, 0, wallMat);
-    addRoomBox(24, 5, 0.3, 0, 2.5, 12, wallMat);
+    addRoomBox(24, 5.2, 0.35, 0, 2.6, -12, wallMat);
+    addRoomBox(0.35, 5.2, 24, -12, 2.6, 0, wallMat);
+    addRoomBox(0.35, 5.2, 24, 12, 2.6, 0, wallMat);
+    addRoomBox(24, 5.2, 0.35, 0, 2.6, 12, wallMat);
 
-    // Carpet & Sofa
-    addRoomBox(10, 0.08, 8, 0, 0.05, 0, carpet);
-    addRoomBox(5, 0.6, 1.4, 0, 0.65, -5, leather);
-    addRoomBox(5, 1.2, 0.35, 0, 1.25, -5.65, wood);
+    addRoomBox(10, 0.05, 8, 0, 0.03, 0, carpet);
+    addRoomBox(10.15, 0.02, 0.1, 0, 0.06, 4.05, gold);
+    addRoomBox(10.15, 0.02, 0.1, 0, 0.06, -4.05, gold);
 
-    // Desk
-    addRoomBox(4.5, 0.2, 2.2, 0, 1.5, 2, wood);
-    addRoomBox(0.25, 1.5, 0.25, -1.9, 0.75, 1.2, gold);
-    addRoomBox(0.25, 1.5, 0.25, 1.9, 0.75, 1.2, gold);
-    addRoomBox(0.25, 1.5, 0.25, -1.9, 0.75, 2.8, gold);
-    addRoomBox(0.25, 1.5, 0.25, 1.9, 0.75, 2.8, gold);
+    addRoomBox(5.2, 0.55, 1.4, 0, 0.58, -5.2, leather);
+    addRoomBox(5.2, 1.15, 0.35, 0, 1.15, -5.8, wood);
+    addRoomBox(3.0, 0.18, 1.8, 0, 0.75, -2.5, wood);
 
-    const warmLight = new THREE.PointLight(0xffb45c, 2.4, 22);
-    warmLight.position.set(0, 4.5, -2);
+    addRoomBox(4.6, 0.18, 2.2, 0, 1.45, 2.5, wood);
+    [[-2.0, 1.6], [2.0, 1.6], [-2.0, 3.4], [2.0, 3.4]].forEach(([lx, lz]) => {
+        addRoomBox(0.24, 1.45, 0.24, lx, 0.725, lz, wood);
+    });
+
+    const warmLight = new THREE.PointLight(0xffb866, 3.5, 24);
+    warmLight.position.set(0, 4.4, -1);
+    warmLight.castShadow = true;
     roomGroup.add(warmLight);
 }
 
-// ======================================================
-// INITIALIZE GAME
-// ======================================================
+function clearClueObjects() {
+    while (clueGroup.children.length > 0) {
+        const child = clueGroup.children[0];
+        clueGroup.remove(child);
+        disposeObjectTree(child);
+    }
+    clueEntries = [];
+    hoveredEntry = null;
+}
+
+function buildSpecificClueMesh(index, accentColor) {
+    const group = new THREE.Group();
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.22 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.4 });
+    const glowMat = new THREE.MeshStandardMaterial({ color: accentColor, emissive: accentColor, emissiveIntensity: 1.0, roughness: 0.2 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.45, roughness: 0.08 });
+
+    const variant = index % 5;
+
+    if (variant === 0) {
+        // Keycard / Access Pass
+        const card = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.04, 0.44), metalMat);
+        card.rotation.set(0.22, 0.4, -0.12);
+        const chip = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 0.12), glowMat);
+        chip.position.set(-0.14, 0.01, 0.04);
+        chip.rotation.copy(card.rotation);
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.045, 0.07), darkMat);
+        stripe.position.set(0, 0.01, -0.1);
+        stripe.rotation.copy(card.rotation);
+        group.add(card, chip, stripe);
+    } else if (variant === 1) {
+        // Dossier / Tablet / Case File
+        const tablet = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.06, 0.72), darkMat);
+        tablet.rotation.set(0.18, -0.35, 0.08);
+        const screen = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.02, 0.58), glowMat);
+        screen.position.y = 0.035;
+        screen.rotation.copy(tablet.rotation);
+        group.add(tablet, screen);
+    } else if (variant === 2) {
+        // Specimen Vial / Bottle
+        const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.62, 20), glassMat);
+        tube.rotation.z = Math.PI / 2.4;
+        const liquid = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.42, 16), glowMat);
+        liquid.rotation.copy(tube.rotation);
+        const capA = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.1, 20), metalMat);
+        capA.position.set(-0.28, 0.08, 0);
+        capA.rotation.copy(tube.rotation);
+        const capB = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.1, 20), metalMat);
+        capB.position.set(0.28, -0.08, 0);
+        capB.rotation.copy(tube.rotation);
+        group.add(tube, liquid, capA, capB);
+    } else if (variant === 3) {
+        // Encrypted Core / Cipher Ring
+        const core = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.32), glowMat);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.035, 12, 28), metalMat);
+        group.add(core, ring);
+    } else {
+        // Optical Lens / Scanner
+        const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.16, 24), darkMat);
+        housing.rotation.x = Math.PI / 2;
+        const lens = new THREE.Mesh(new THREE.SphereGeometry(0.18, 20, 16), glowMat);
+        lens.position.z = 0.06;
+        group.add(housing, lens);
+    }
+
+    const halo = new THREE.Mesh(
+        new THREE.RingGeometry(0.42, 0.48, 32),
+        new THREE.MeshBasicMaterial({ color: accentColor, side: THREE.DoubleSide, transparent: true, opacity: 0.55 })
+    );
+    halo.rotation.x = -Math.PI / 2;
+    halo.position.y = -0.26;
+    group.add(halo);
+
+    const hitMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.62, 12, 12),
+        new THREE.MeshBasicMaterial({ visible: false })
+    );
+    group.add(hitMesh);
+
+    return { group, hitMesh };
+}
+
+function createClueObject(evidence, index) {
+    const colors = [0x38bdf8, 0xfbbf24, 0x34d399, 0xf472b6, 0xa78bfa];
+    const color = colors[index % colors.length];
+    const positions = [
+        [-3.4, 0.55, -2.2],
+        [0.0, 1.32, 2.05],
+        [3.6, 0.55, -3.5],
+        [-6.8, 0.55, 1.2],
+        [6.2, 0.55, 2.2],
+        [2.2, 1.18, -2.6]
+    ];
+    const pos = positions[index % positions.length];
+
+    const { group, hitMesh } = buildSpecificClueMesh(index, color);
+    group.position.set(pos[0], pos[1], pos[2]);
+
+    hitMesh.userData.evidenceId = String(evidence.id);
+    hitMesh.userData.evidenceName = String(evidence.name);
+    hitMesh.userData.evidenceDesc = evidence.description || "";
+    hitMesh.userData.isEvidence = true;
+
+    clueGroup.add(group);
+    clueEntries.push({ group, hitMesh, baseY: pos[1], phase: index * 1.1 });
+}
+
 function initializeGame() {
     if (gameStarted) return;
     gameStarted = true;
 
     scene = new THREE.Scene();
-    scene.add(roomGroup);
+    scene.add(roomGroup, clueGroup);
 
     camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
     camera.position.set(0, 1.7, 7);
@@ -461,12 +652,12 @@ function initializeGame() {
     renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     document.getElementById("game").prepend(renderer.domElement);
 
-    const ambient = new THREE.AmbientLight(0xffffff, 1.0);
-    scene.add(ambient);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.95));
 
-    // Subtle floating dust particles
     const particleGeo = new THREE.BufferGeometry();
     const count = 120;
     const positions = new Float32Array(count * 3);
@@ -476,54 +667,14 @@ function initializeGame() {
         positions[i + 2] = (Math.random() - 0.5) * 20;
     }
     particleGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    const particleMat = new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.06, transparent: true, opacity: 0.5 });
-    particles = new THREE.Points(particleGeo, particleMat);
+    particles = new THREE.Points(
+        particleGeo,
+        new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.05, transparent: true, opacity: 0.45 })
+    );
     scene.add(particles);
 
     buildLabEnvironment();
     animate();
-}
-
-// ======================================================
-// EVIDENCE OBJECTS
-// ======================================================
-function clearClueObjects() {
-    clueObjects.forEach(object => {
-        scene.remove(object);
-        if (object.geometry) object.geometry.dispose();
-        if (object.material) object.material.dispose();
-    });
-    clueObjects = [];
-    hoveredClue = null;
-}
-
-function createClueObject(evidence, index) {
-    const colors = [0x38bdf8, 0xfbbf24, 0x34d399, 0xf472b6, 0xa78bfa];
-    const color = colors[index % colors.length];
-    const geometry = new THREE.OctahedronGeometry(0.35, 0);
-    const material = new THREE.MeshStandardMaterial({
-        color: color,
-        emissive: color,
-        emissiveIntensity: 0.45,
-        roughness: 0.2,
-        metalness: 0.6
-    });
-
-    const object = new THREE.Mesh(geometry, material);
-    const positions = [
-        [-3.2, 0.6, -2.5], [3.2, 0.6, -3.5], [-6.5, 0.6, 1.5],
-        [5.0, 0.6, 2.5], [0, 1.35, -3.0], [7.5, 0.6, -5.0]
-    ];
-    const position = positions[index % positions.length];
-    object.position.set(position[0], position[1], position[2]);
-    object.userData.baseY = position[1];
-    object.userData.evidenceId = String(evidence.id);
-    object.userData.evidenceName = String(evidence.name);
-    object.userData.evidenceDesc = evidence.description || "";
-    object.userData.isEvidence = true;
-
-    scene.add(object);
-    clueObjects.push(object);
 }
 
 function loadDynamicCase() {
@@ -532,11 +683,10 @@ function loadDynamicCase() {
     const data = window.MYSTERY_CASE;
     document.getElementById("gameTitle").textContent = "🔍 " + (data.title || "MYSTERYVERSE");
 
-    // Pick environment theme based on location/title
-    const contextText = `${data.title || ""} ${data.location || ""}`.toLowerCase();
-    const desiredTheme = (contextText.includes("lab") || contextText.includes("facility") || contextText.includes("research"))
-        ? "lab"
-        : "mansion";
+    // Auto-switch theme based on case location or title
+    const contextText = `${data.title || ""} ${data.location || ""} ${data.description || ""}`.toLowerCase();
+    const isMansion = contextText.includes("mansion") || contextText.includes("study") || contextText.includes("manor") || contextText.includes("villa");
+    const desiredTheme = isMansion ? "mansion" : "lab";
 
     if (desiredTheme !== currentTheme || roomGroup.children.length === 0) {
         currentTheme = desiredTheme;
@@ -554,7 +704,7 @@ function loadDynamicCase() {
     evidence.forEach((item, index) => createClueObject(item, index));
 
     updateCounters();
-    showMessage("Case loaded. Search the area and click glowing clues to collect evidence.");
+    showMessage(`Loaded ${currentTheme === "lab" ? "Laboratory" : "Mansion"} scene. Click specific clue objects to collect evidence.`);
 }
 
 function updateCounters() {
@@ -562,15 +712,12 @@ function updateCounters() {
     document.getElementById("interviewCounter").textContent = "Interviews: " + interviewed.length;
 }
 
-// ======================================================
-// DISCOVER EVIDENCE
-// ======================================================
-function discoverEvidence(object) {
-    if (!object || !object.userData.isEvidence || solved) return;
+function discoverEvidence(entry) {
+    if (!entry || !entry.hitMesh.userData.isEvidence || solved) return;
 
-    const evidenceId = object.userData.evidenceId;
-    const evidenceName = object.userData.evidenceName;
-    const evidenceDesc = object.userData.evidenceDesc;
+    const evidenceId = entry.hitMesh.userData.evidenceId;
+    const evidenceName = entry.hitMesh.userData.evidenceName;
+    const evidenceDesc = entry.hitMesh.userData.evidenceDesc;
 
     if (found.some(item => item.id === evidenceId)) {
         showMessage("You already discovered this evidence.");
@@ -581,11 +728,10 @@ function discoverEvidence(object) {
     updateCounters();
     showMessage("Evidence collected: " + evidenceName);
 
-    scene.remove(object);
-    if (object.geometry) object.geometry.dispose();
-    if (object.material) object.material.dispose();
-    clueObjects = clueObjects.filter(o => o !== object);
-    hoveredClue = null;
+    clueGroup.remove(entry.group);
+    disposeObjectTree(entry.group);
+    clueEntries = clueEntries.filter(e => e !== entry);
+    hoveredEntry = null;
     document.getElementById("crosshair").classList.remove("active");
 
     window.sendToPython({
@@ -595,9 +741,6 @@ function discoverEvidence(object) {
     });
 }
 
-// ======================================================
-// PANEL SYSTEM
-// ======================================================
 window.openPanel = function(type) {
     const panel = document.getElementById("panel");
     const title = document.getElementById("panelTitle");
@@ -608,24 +751,19 @@ window.openPanel = function(type) {
     if (type === "evidence") {
         title.textContent = "COLLECTED EVIDENCE";
         if (found.length === 0) {
-            content.innerHTML = "<p>No evidence collected yet. Click glowing crystals in the room.</p>";
+            content.innerHTML = "<p>No evidence collected yet. Click specific clues in the room.</p>";
         } else {
             found.forEach(itemData => {
                 const item = document.createElement("div");
                 item.className = "panelItem";
-
-                const strong = document
-
-.createElement("strong");
+                const strong = document.createElement("strong");
                 strong.textContent = itemData.name;
                 item.appendChild(strong);
-
                 if (itemData.description) {
                     const desc = document.createElement("p");
                     desc.textContent = itemData.description;
                     item.appendChild(desc);
                 }
-
                 content.appendChild(item);
             });
         }
@@ -663,14 +801,13 @@ window.openPanel = function(type) {
                     window.interviewSuspect(suspectName, s);
                     window.openPanel("suspects");
                 });
-                btnRow.appendChild(interviewBtn);
 
                 const accuseBtn = document.createElement("button");
                 accuseBtn.className = "panelButton";
                 accuseBtn.textContent = "Accuse";
                 accuseBtn.addEventListener("click", () => window.accuseSuspect(suspectName));
-                btnRow.appendChild(accuseBtn);
 
+                btnRow.appendChild(interviewBtn, accuseBtn);
                 item.appendChild(btnRow);
                 content.appendChild(item);
             });
@@ -681,9 +818,9 @@ window.openPanel = function(type) {
         const totalSuspects = (window.MYSTERY_CASE.suspects || []).length;
         content.innerHTML = `
             <p><strong>Status:</strong> ${solved ? "SOLVED" : "In Progress"}</p>
+            <p><strong>Scene Theme:</strong> ${currentTheme === "lab" ? "Underground Research Lab" : "Classic Mansion Study"}</p>
             <p><strong>Evidence Collected:</strong> ${found.length}${totalEvidence ? " / " + totalEvidence : ""}</p>
             <p><strong>Suspects Interviewed:</strong> ${interviewed.length}${totalSuspects ? " / " + totalSuspects : ""}</p>
-            <p>${solved ? "Case closed! Excellent detective work." : "Collect all clues and interview suspects before making your accusation."}</p>
         `;
     }
 };
@@ -692,9 +829,6 @@ window.closePanel = function() {
     document.getElementById("panel").style.display = "none";
 };
 
-// ======================================================
-// INTERVIEW & ACCUSATION
-// ======================================================
 window.interviewSuspect = function(name, suspectObj) {
     if (!interviewed.includes(name)) {
         interviewed.push(name);
@@ -704,30 +838,18 @@ window.interviewSuspect = function(name, suspectObj) {
         ? `"${suspectObj.statement || suspectObj.alibi}"`
         : `Interviewed ${name}.`;
     showMessage(`${name}: ${statement}`);
-
-    window.sendToPython({
-        type: "interview_suspect",
-        suspect: name
-    });
+    window.sendToPython({ type: "interview_suspect", suspect: name });
 };
 
 window.accuseSuspect = function(name) {
     if (solved) return;
-    window.sendToPython({
-        type: "accusation",
-        suspect: name,
-        evidence: found.map(e => e.id)
-    });
+    window.sendToPython({ type: "accusation", suspect: name, evidence: found.map(e => e.id) });
     showMessage(`Accusation against ${name} submitted. Waiting for verification...`);
 };
 
-// ======================================================
-// BACKEND RESULT
-// ======================================================
 window.addEventListener("mysteryverse-result", function() {
     const result = window.BACKEND_RESULT;
     if (!result) return;
-
     const content = document.getElementById("panelContent");
 
     if (result.success) {
@@ -740,16 +862,12 @@ window.addEventListener("mysteryverse-result", function() {
         heading.textContent = "MYSTERY SOLVED!";
         const message = document.createElement("p");
         message.textContent = result.message || "Correct accusation.";
-        content.appendChild(heading);
-        content.appendChild(message);
+        content.appendChild(heading, message);
     } else {
         showMessage(result.message || "Investigation continues.");
     }
 });
 
-// ======================================================
-// CONTROLS & CAMERA LOOK
-// ======================================================
 window.addEventListener("keydown", e => keys[e.key.toLowerCase()] = true);
 window.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
 
@@ -794,26 +912,44 @@ function updateMovement() {
     camera.rotation.x = pitch;
 }
 
+function getIntersectedClueEntry(clientX, clientY) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+    raycaster.setFromCamera(mouse, camera);
+    const hitMeshes = clueEntries.map(e => e.hitMesh);
+    const intersects = raycaster.intersectObjects(hitMeshes);
+    if (intersects.length > 0) {
+        return clueEntries.find(e => e.hitMesh === intersects[0].object) || null;
+    }
+    return null;
+}
+
 function setupLookAndClick() {
     if (!renderer) return;
     const canvas = renderer.domElement;
 
-    let isDragging = false;
-    let dragMoved = false;
-    let lastX = 0, lastY = 0;
+    let isDragging = false, dragMoved = false, lastX = 0, lastY = 0;
 
     canvas.addEventListener("mousedown", (e) => {
-        isDragging = true;
-        dragMoved = false;
-        lastX = e.clientX;
-        lastY = e.clientY;
+        isDragging = true; dragMoved = false; lastX = e.clientX; lastY = e.clientY;
     });
 
     window.addEventListener("mousemove", (e) => {
         if (!isDragging && !solved) {
-            updateHoverRaycast(e.clientX, e.clientY);
+            const entry = getIntersectedClueEntry(e.clientX, e.clientY);
+            const crosshair = document.getElementById("crosshair");
+            if (entry) {
+                hoveredEntry = entry;
+                renderer.domElement.style.cursor = "pointer";
+                crosshair.classList.add("active");
+            } else {
+                hoveredEntry = null;
+                renderer.domElement.style.cursor = "grab";
+                crosshair.classList.remove("active");
+            }
         }
-
         if (!isDragging) return;
         const dx = e.clientX - lastX;
         const dy = e.clientY - lastY;
@@ -822,13 +958,13 @@ function setupLookAndClick() {
         yaw -= dx * 0.004;
         pitch -= dy * 0.004;
         pitch = THREE.MathUtils.clamp(pitch, -1.2, 1.2);
-        lastX = e.clientX;
-        lastY = e.clientY;
+        lastX = e.clientX; lastY = e.clientY;
     });
 
     window.addEventListener("mouseup", (e) => {
         if (isDragging && !dragMoved && !solved) {
-            checkRaycastClick(e.clientX, e.clientY);
+            const entry = getIntersectedClueEntry(e.clientX, e.clientY);
+            if (entry) discoverEvidence(entry);
         }
         isDragging = false;
     });
@@ -836,87 +972,51 @@ function setupLookAndClick() {
     let touchX = null, touchY = null, touchMoved = false;
     canvas.addEventListener("touchstart", (e) => {
         if (e.touches.length !== 1) return;
-        touchX = e.touches[0].clientX;
-        touchY = e.touches[0].clientY;
-        touchMoved = false;
+        touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; touchMoved = false;
     }, { passive: true });
 
     canvas.addEventListener("touchmove", (e) => {
         if (e.touches.length !== 1) return;
-        const x = e.touches[0].clientX;
-        const y = e.touches[0].clientY;
+        const x = e.touches[0].clientX; const y = e.touches[0].clientY;
         if (touchX !== null && touchY !== null) {
-            const dx = x - touchX;
-            const dy = y - touchY;
+            const dx = x - touchX; const dy = y - touchY;
             if (Math.abs(dx) > 4 || Math.abs(dy) > 4) touchMoved = true;
             yaw -= dx * 0.004;
             pitch -= dy * 0.004;
             pitch = THREE.MathUtils.clamp(pitch, -1.2, 1.2);
         }
-        touchX = x;
-        touchY = y;
+        touchX = x; touchY = y;
     }, { passive: true });
 
     canvas.addEventListener("touchend", () => {
         if (!touchMoved && touchX !== null && !solved) {
-            checkRaycastClick(touchX, touchY);
+            const entry = getIntersectedClueEntry(touchX, touchY);
+            if (entry) discoverEvidence(entry);
         }
-        touchX = null;
-        touchY = null;
+        touchX = null; touchY = null;
     });
 }
 
-function updateHoverRaycast(clientX, clientY) {
-    const rect = renderer.domElement.getBoundingClientRect();
-    mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-    mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-
-    raycaster.setFromCamera(mouse, camera);
-    const intersects = raycaster.intersectObjects(clueObjects);
-    const crosshair = document.getElementById("crosshair");
-
-    if (intersects.length > 0) {
-        hoveredClue = intersects[0].object;
-        renderer.domElement.style.cursor = "pointer";
-        crosshair.classList.add("active");
-    } else {
-        hoveredClue = null;
-        renderer.domElement.style.cursor = "grab";
-        crosshair.classList.remove("active");
-    }
-}
-
-function checkRaycastClick(clientX, clientY) {
-    const rect = renderer.domElement.getBoundingClientRect();
-    mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-    mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-
-    raycaster.setFromCamera(mouse, camera);
-    const intersects = raycaster.intersectObjects(clueObjects);
-
-    if (intersects.length > 0) {
-        discoverEvidence(intersects[0].object);
-    }
-}
-
-// ======================================================
-// ANIMATION + RESIZE
-// ======================================================
 function animate() {
     requestAnimationFrame(animate);
     if (!camera || !renderer) return;
 
     updateMovement();
 
-    const now = Date.now();
-    clueObjects.forEach((object, index) => {
-        const isHovered = object === hoveredClue;
-        object.rotation.y += isHovered ? 0.03 : 0.012;
-        object.rotation.x += 0.005;
-        object.position.y = (object.userData.baseY || 0.6) + Math.sin(now * 0.0025 + index) * 0.09;
-        const targetScale = isHovered ? 1.25 : 1.0;
-        object.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.15);
+    const now = Date.now() * 0.0025;
+    clueEntries.forEach(entry => {
+        const isHovered = entry === hoveredEntry;
+        entry.group.rotation.y += isHovered ? 0.03 : 0.012;
+        entry.group.position.y = entry.baseY + Math.sin(now + entry.phase) * 0.06;
+        const targetScale = isHovered ? 1.22 : 1.0;
+        entry.group.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.15);
     });
+
+    if (energyOrb) {
+        energyOrb.rotation.y += 0.015;
+        energyOrb.rotation.x += 0.008;
+        energyOrb.position.y = 2.05 + Math.sin(now * 1.2) * 0.08;
+    }
 
     if (particles) {
         particles.rotation.y += 0.0005;
@@ -932,9 +1032,6 @@ window.addEventListener("resize", function() {
     renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// ======================================================
-// START
-// ======================================================
 initializeGame();
 setupLookAndClick();
 
@@ -945,8 +1042,7 @@ if (window.MYSTERY_CASE && Object.keys(window.MYSTERY_CASE).length > 0) {
 } else {
     setTimeout(() => {
         if (Object.keys(window.MYSTERY_CASE).length === 0) {
-            window.MYSTERY_CASE = {
-                title: "The Hidden Laboratory",
+            window.MYSTERY_CASE = {title: "The Hidden Laboratory",
                 location: "Underground Research Facility",
                 evidence: [
                     { id: "E1", name: "Encrypted Keycard", description: "Found near the breached containment chamber." },
@@ -965,4 +1061,4 @@ if (window.MYSTERY_CASE && Object.keys(window.MYSTERY_CASE).length > 0) {
 }
 </script>
 </body>
-</html>
+</html>      
