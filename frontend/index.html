@@ -1,1072 +1,1182 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>MYSTERYVERSE</title>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://unpkg.com/streamlit-component-lib@1.4.0/dist/index.js"></script>
+<script src="https://unpkg.com/streamlit-component-lib@1.4.0/dist/streamlit.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.170.0/three.min.js"></script>
 
 <style>
-*{box-sizing:border-box}
-html,body{
- margin:0;width:100%;height:100%;
- overflow:hidden;background:#070b13;
- color:#f4f1e9;font-family:Arial,sans-serif
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
 }
-button{cursor:pointer;font:inherit}
-#app{position:relative;width:100%;height:100vh;min-height:500px;background:#080e18;overflow:hidden}
-#world{position:absolute;inset:0}
-#world canvas{width:100%;height:100%;display:block}
-#vignette{
- position:absolute;inset:0;pointer-events:none;
- background:radial-gradient(ellipse,transparent 40%,#0009 100%)
+
+body {
+    margin: 0;
+    background: #080d18;
+    color: #f1f4fa;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
 }
-:root{
- --gold:#d9b36d;
- --panel:rgba(10,17,29,.93);
- --border:rgba(217,179,109,.38);
- --muted:#aab5c5;
+
+#game {
+    width: 100%;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+    background: #080d18;
 }
-.panel{
- background:var(--panel);
- border:1px solid var(--border);
- border-radius:12px;
- backdrop-filter:blur(12px);
+
+#gameCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
 }
-#header{
- position:absolute;top:10px;left:10px;right:10px;
- display:flex;justify-content:space-between;
- align-items:center;gap:8px;z-index:5;
+
+#topHud {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none;
 }
-.brand{font-size:13px;font-weight:bold;letter-spacing:2px;color:var(--gold)}
-.brand small{display:block;color:#aeb8c6;font-size:8px;margin-top:4px;letter-spacing:1px}
-#status{padding:9px 11px;font-size:10px;text-align:right;line-height:1.7}
-#status span{color:var(--gold)}
-#gameInfo{
- position:absolute;top:75px;left:10px;z-index:4;
- padding:10px 12px;max-width:65%;
+
+.hudPanel {
+    background: rgba(8,14,27,.88);
+    border: 1px solid #8b713c;
+    border-radius: 10px;
+    padding: 9px 11px;
+    max-width: 75%;
+    box-shadow: 0 4px 18px #0008;
 }
-#gameTitle{font-size:14px;font-weight:bold;color:var(--gold)}
-#gameMission{font-size:10px;color:#c6ced9;line-height:1.5;margin-top:5px}
-#inventory{
- position:absolute;top:75px;right:10px;width:145px;
- max-height:30%;overflow:auto;padding:9px;z-index:4;
+
+#caseTitle {
+    color: #f0cc79;
+    font-weight: bold;
+    font-size: 14px;
 }
-.sectionTitle{font-size:9px;letter-spacing:1.5px;color:var(--gold);margin-bottom:8px}
-.evidenceItem{
- font-size:10px;padding:7px;margin:5px 0;
- background:#ffffff0b;border:1px solid #ffffff20;border-radius:6px;
+
+#locationText {
+    color: #c2cbd9;
+    font-size: 11px;
+    margin-top: 4px;
 }
-#hint{
- position:absolute;bottom:100px;left:50%;
- transform:translateX(-50%);
- max-width:90%;white-space:nowrap;overflow:hidden;
- text-overflow:ellipsis;padding:9px 13px;
- font-size:10px;border-radius:30px;z-index:4;
+
+#evidenceCounter {
+    color: #f0cc79;
+    font-size: 12px;
+    white-space: nowrap;
 }
-#controls{
- position:absolute;bottom:10px;left:10px;right:10px;
- display:flex;justify-content:space-between;align-items:end;
- z-index:5;pointer-events:none;
+
+#missionText {
+    position: absolute;
+    top: 76px;
+    left: 10px;
+    z-index: 5;
+    max-width: 75%;
+    font-size: 11px;
+    line-height: 1.4;
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: #d9e2ef;
+    background: #101b2bdc;
+    border: 1px solid #34445d;
 }
-.pad{display:grid;grid-template-columns:42px 42px 42px;grid-template-rows:40px 40px;gap:4px;pointer-events:auto}
-.control{
- background:#142137eF;color:white;border:1px solid var(--border);
- border-radius:9px;touch-action:none;
+
+#interaction {
+    position: absolute;
+    left: 50%;
+    bottom: 145px;
+    transform: translateX(-50%);
+    z-index: 7;
+    display: none;
+    background: #d4ad5f;
+    color: #111827;
+    border: none;
+    border-radius: 22px;
+    padding: 12px 22px;
+    font-weight: bold;
+    font-size: 13px;
+    min-width: 150px;
 }
-#up{grid-column:2}
-#left{grid-column:1;grid-row:2}
-#down{grid-column:2;grid-row:2}
-#right{grid-column:3;grid-row:2}
-.actions{display:flex;flex-direction:column;gap:6px;pointer-events:auto}
-.action{
- background:#142137ed;color:var(--gold);
- border:1px solid var(--border);border-radius:8px;
- padding:9px 11px;font-size:9px;font-weight:bold;
+
+#message {
+    position: absolute;
+    left: 50%;
+    bottom: 105px;
+    transform: translateX(-50%);
+    z-index: 7;
+    width: 88%;
+    text-align: center;
+    font-size: 12px;
+    color: #f4d58c;
+    text-shadow: 0 2px 5px #000;
+    pointer-events: none;
 }
-#levelScreen{
- position:absolute;inset:0;z-index:20;overflow-y:auto;
- padding:18px 12px 30px;
- background:linear-gradient(145deg,#070b13,#17263a,#080d16);
+
+#controls {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    z-index: 6;
+    display: grid;
+    grid-template-columns: 44px 44px 44px;
+    grid-template-rows: 44px 44px;
+    gap: 4px;
 }
-.levelWrap{max-width:850px;margin:auto}
-.logo{text-align:center;font-size:clamp(27px,7vw,43px);
- font-weight:bold;letter-spacing:4px;color:var(--gold);margin-top:20px}
-.tagline{text-align:center;font-size:10px;letter-spacing:3px;color:#b4c0d0;margin:8px 0 18px}
-.intro{text-align:center;font-size:12px;color:#c5ced9;line-height:1.6;margin:0 auto 20px;max-width:500px}
-#levelGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.levelCard{
- min-height:132px;padding:13px;text-align:left;color:white;
- border:1px solid #66758a;border-radius:12px;
- background:linear-gradient(145deg,#263750,#0c1524);
+
+.control {
+    border: 1px solid #8b713c;
+    border-radius: 10px;
+    background: #101b2bdc;
+    color: #f0cc79;
+    font-size: 20px;
+    font-weight: bold;
+    touch-action: none;
 }
-.levelCard.active{border:2px solid var(--gold);background:linear-gradient(145deg,#403b2d,#142239)}
-.levelNum{font-size:9px;letter-spacing:2px;color:var(--gold)}
-.levelName{font-size:15px;font-weight:bold;margin:9px 0}
-.levelDesc{font-size:10px;color:#c3ccd8;line-height:1.5}
-.levelLocation{font-size:9px;color:var(--gold);margin-top:8px}
-#selectionInfo{text-align:center;color:var(--gold);font-size:11px;margin:16px 0}
-#startButton{
- display:block;margin:0 auto 15px;padding:14px 28px;
- border:0;border-radius:8px;background:var(--gold);
- color:#15110a;font-size:12px;font-weight:bold;
+
+#forward { grid-column: 2; grid-row: 1; }
+#left { grid-column: 1; grid-row: 2; }
+#back { grid-column: 2; grid-row: 2; }
+#right { grid-column: 3; grid-row: 2; }
+
+#actions {
+    position: absolute;
+    right: 12px;
+    bottom: 18px;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
-#startButton:disabled{opacity:.35}
-#caseModal{
- display:none;position:absolute;inset:0;z-index:30;
- background:#000b;align-items:center;justify-content:center;padding:15px;
+
+.actionButton {
+    background: #17243aeb;
+    color: #f0cc79;
+    border: 1px solid #8b713c;
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-size: 11px;
+    font-weight: bold;
 }
-.modalContent{
- width:min(480px,100%);max-height:80%;overflow:auto;
- background:#111e30;border:1px solid var(--border);
- border-radius:13px;padding:18px;
+
+#levelBadge {
+    position: absolute;
+    right: 10px;
+    top: 75px;
+    z-index: 5;
+    background: #111b2be8;
+    border: 1px solid #8b713c;
+    border-radius: 8px;
+    padding: 7px 10px;
+    color: #eac777;
+    font-size: 10px;
 }
-.modalContent h2{color:var(--gold);font-size:18px}
-.modalContent p{font-size:12px;line-height:1.7;color:#e1e5ec;white-space:pre-wrap}
-.modalContent button{padding:9px 14px;margin:5px;border:1px solid var(--border);border-radius:7px;background:#263750;color:white}
-#toast{
- display:none;position:absolute;top:50%;left:50%;
- transform:translate(-50%,-50%);z-index:40;
- background:#142238;border:1px solid var(--gold);
- border-radius:9px;padding:12px;font-size:12px;
+
+#modal {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: #030711eF;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
 }
-@media(max-width:480px){
- #levelGrid{grid-template-columns:1fr}
- .levelCard{min-height:105px}
- #inventory{width:125px}
- #gameInfo{max-width:57%}
+
+#modalBox {
+    width: 100%;
+    max-width: 420px;
+    max-height: 82vh;
+    overflow-y: auto;
+    background: #111c2e;
+    border: 1px solid #a18449;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 10px 40px #000a;
+}
+
+#modalTitle {
+    color: #f0cc79;
+    font-size: 19px;
+    margin-bottom: 12px;
+}
+
+.modalText {
+    color: #d3dceb;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 12px;
+}
+
+.modalButton {
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px;
+    border-radius: 9px;
+    border: 1px solid #8b713c;
+    background: #1b2b43;
+    color: #f0cc79;
+    font-weight: bold;
+}
+
+.modalButton.primary {
+    background: #d4ad5f;
+    color: #111827;
+}
+
+#crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 4;
+    transform: translate(-50%,-50%);
+    color: #f0cc79;
+    opacity: .75;
+    font-size: 18px;
+    pointer-events: none;
+}
+
+@media (min-width: 700px) {
+    #controls {
+        left: 24px;
+        bottom: 22px;
+    }
+
+    #actions {
+        right: 24px;
+        bottom: 22px;
+    }
 }
 </style>
 </head>
 
 <body>
-<div id="app">
- <div id="world"></div>
- <div id="vignette"></div>
+<div id="game">
 
- <div id="header">
-  <div class="brand">MYSTERYVERSE<small>ADVANCED MYSTERY ADVENTURE</small></div>
-  <div id="status" class="panel">
-   EVIDENCE: <span id="evidenceCount">0/6</span><br>
-   LOCATION: <span id="locationStatus">LEVEL SELECT</span>
-  </div>
- </div>
+    <canvas id="gameCanvas"></canvas>
 
- <div id="gameInfo" class="panel">
-  <div id="gameTitle">MYSTERY INVESTIGATION</div>
-  <div id="gameMission">Choose your mystery level to begin.</div>
- </div>
+    <div id="topHud">
+        <div class="hudPanel">
+            <div id="caseTitle">MYSTERYVERSE</div>
+            <div id="locationText">Investigation Environment</div>
+        </div>
+        <div class="hudPanel" id="evidenceCounter">
+            EVIDENCE 0/0
+        </div>
+    </div>
 
- <div id="inventory" class="panel">
-  <div class="sectionTitle">EVIDENCE COLLECTED</div>
-  <div id="evidenceList">No evidence collected.</div>
- </div>
+    <div id="missionText">Explore the location and investigate the clues.</div>
+    <div id="levelBadge">LEVEL 01</div>
+    <div id="crosshair">+</div>
 
- <div id="hint" class="panel">Select a mystery level to begin.</div>
+    <button id="interaction">INSPECT CLUE</button>
+    <div id="message">Use the movement controls to explore.</div>
 
- <div id="controls">
-  <div class="pad">
-   <button class="control" id="up">▲</button>
-   <button class="control" id="left">◀</button>
-   <button class="control" id="down">▼</button>
-   <button class="control" id="right">▶</button>
-  </div>
-  <div class="actions">
-   <button class="action" id="inspectButton">INSPECT</button>
-   <button class="action" id="boardButton">CASE BOARD</button>
-   <button class="action" id="levelsButton">LEVELS</button>
-  </div>
- </div>
+    <div id="controls">
+        <button class="control" id="forward">▲</button>
+        <button class="control" id="left">◀</button>
+        <button class="control" id="back">▼</button>
+        <button class="control" id="right">▶</button>
+    </div>
 
- <div id="levelScreen">
-  <div class="levelWrap">
-   <div class="logo">MYSTERYVERSE</div>
-   <div class="tagline">ENTER THE WORLD OF MYSTERY</div>
-   <p class="intro">
-    Six mysteries. Six unique worlds.
-    Explore locations, investigate evidence
-    and uncover the truth.
-   </p>
-   <div id="levelGrid"></div>
-   <div id="selectionInfo">SELECT YOUR MYSTERY LEVEL</div>
-   <button id="startButton" disabled>START INVESTIGATION</button>
-  </div>
- </div>
+    <div id="actions">
+        <button class="actionButton" id="lookButton">LOOK AROUND</button>
+        <button class="actionButton" id="evidenceButton">EVIDENCE</button>
+        <button class="actionButton" id="suspectButton">SUSPECTS</button>
+        <button class="actionButton" id="accuseButton">ACCUSE</button>
+    </div>
 
- <div id="caseModal">
-  <div class="modalContent">
-   <h2 id="modalTitle"></h2>
-   <p id="modalText"></p>
-   <div id="modalButtons"></div>
-  </div>
- </div>
- <div id="toast"></div>
+    <div id="modal">
+        <div id="modalBox">
+            <div id="modalTitle"></div>
+            <div id="modalContent"></div>
+            <button class="modalButton" id="closeModal">CLOSE</button>
+        </div>
+    </div>
+
 </div>
 
 <script>
-(function(){
 "use strict";
 
-const LEVELS=[
-{
- id:"corporate",
- name:"The Corporate Secret",
- description:"A confidential business proposal disappeared before an important meeting.",
- location:"Glass Tower Office",
- rooms:["Executive Office","Boardroom","Security Room"],
- clues:[
- ["Confidential Proposal","A missing final page contains a handwritten revision."],
- ["Access Card","A temporary access card has a suspicious timestamp."],
- ["CCTV Recording","A security camera went offline before the meeting."],
- ["Printer Records","An unexpected document was printed late at night."],
- ["Torn Document","A torn page contains a confidential project code."],
- ["Meeting Schedule","The revised schedule contains a suspicious overlap."]
- ]
-},
-{
- id:"train",
- name:"The Midnight Train",
- description:"A passenger's confidential briefcase disappeared during a midnight journey.",
- location:"Night Express Train",
- rooms:["Passenger Carriage","Dining Car","Luggage Coach","Conductor Cabin"],
- clues:[
- ["Seat 12 Ticket","A ticket stub indicates a passenger changed seats."],
- ["Tea Cup Residue","An abandoned cup contains an unusual residue."],
- ["Luggage Tag","A detached luggage tag belongs to another carriage."],
- ["Conductor Log","An unscheduled stop is missing from the timetable."],
- ["Window Latch","Fresh scratches appear around the window latch."],
- ["Platform Photograph","A photograph shows someone carrying a similar case."]
- ]
-},
-{
- id:"painting",
- name:"The Vanishing Painting",
- description:"A rare painting disappeared during a private exhibition.",
- location:"Private Art Gallery",
- rooms:["Exhibition Hall","VIP Gallery","Security Room","Restoration Studio","Storage Vault"],
- clues:[
- ["Empty Painting Frame","Fresh marks appear beneath the frame."],
- ["Broken Security Seal","The security seal appears to have been cut."],
- ["Visitor Invitation","A VIP invitation has a handwritten time change."],
- ["Paint Sample","A pigment sample does not match the displayed artwork."],
- ["CCTV Recording","The gallery footage contains an unexplained interruption."],
- ["Restoration Note","A restorer mentions a hidden mark behind the canvas."]
- ]
-},
-{
- id:"laboratory",
- name:"The Hidden Laboratory",
- description:"A mysterious incident occurred inside an underground research facility.",
- location:"Underground Research Facility",
- rooms:["Main Laboratory","Experiment Room","Control Room","Storage Area"],
- clues:[
- ["Chemical Sample","A sample vial has a questionable label."],
- ["Research Notebook","A page has been removed from the experiment log."],
- ["Access Record","A terminal records an unexpected entry."],
- ["Broken Equipment","An instrument appears to have been deliberately disabled."],
- ["Security Footage","A shadow crosses a restricted corridor."],
- ["Experiment Report","The report contains a suspicious revision."]
- ]
-},
-{
- id:"museum",
- name:"The Forgotten Museum",
- description:"A hidden secret lies inside an old historical museum.",
- location:"Forgotten Museum",
- rooms:["Ancient Gallery","Artifact Room","Archive","Security Office"],
- clues:[
- ["Ancient Key","The key appears newer than the lock."],
- ["Dust Footprints","A second set of footprints crosses the dusty floor."],
- ["Artifact Record","The inventory number has been changed."],
- ["Old Photograph","An artifact appears in a different display case."],
- ["Broken Display Lock","The lock has unusual scratch marks."],
- ["Museum Diary","A diary mentions a late private visit."]
- ]
-},
-{
- id:"locked",
- name:"The Locked Room",
- description:"A mysterious incident occurred inside a room that appeared impossible to enter.",
- location:"Luxury Mansion",
- rooms:["Locked Bedroom","Main Hall","Study Room","Secret Passage"],
- clues:[
- ["Locked Door","The bolt has a faint external movement mark."],
- ["Window Mark","A partial handprint is visible on the ledge."],
- ["Hidden Key","A spare key is concealed nearby."],
- ["Footprint","A muddy print points towards the bookcase."],
- ["Torn Letter","A letter reveals a disagreement."],
- ["Clock Record","The stopped clock contradicts the reported time."]
- ]
-}
-];
-
-let selectedLevel=null;
-let found=[];
-let scene=null,camera=null,renderer=null,clock=null;
-let roomGroup=null,player=null;
-let objects=[],keys={};
-let yaw=0,started=false;
-
-
-// ==========================================
-// MYSTERYVERSE - 3D WORLD ENGINE
-// ==========================================
-
-function material(color,metalness=0.05,roughness=0.8){
- return new THREE.MeshStandardMaterial({
-  color,metalness,roughness
- });
-}
-
-function addBox(parent,name,x,y,z,w,h,d,color,clue=-1){
- const obj=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),
-  material(color)
- );
- obj.position.set(x,y,z);
- obj.castShadow=true;
- obj.receiveShadow=true;
- obj.userData={name,clue};
- parent.add(obj);
- if(clue>=0)objects.push(obj);
- return obj;
-}
-
-function addCylinder(parent,name,x,y,z,r,h,color,clue=-1){
- const obj=new THREE.Mesh(
-  new THREE.CylinderGeometry(r,r,h,20),
-  material(color)
- );
- obj.position.set(x,y,z);
- obj.castShadow=true;
- obj.userData={name,clue};
- parent.add(obj);
- if(clue>=0)objects.push(obj);
- return obj;
-}
-
-function addLight(color,intensity,x,y,z,distance=12){
- const light=new THREE.PointLight(color,intensity,distance);
- light.position.set(x,y,z);
- scene.add(light);
- return light;
-}
-
-function initWorld(){
-
- if(!window.THREE){
-  showToast("3D engine could not load. Check internet.");
-  return;
- }
-
- scene=new THREE.Scene();
- scene.background=new THREE.Color(0x101b2b);
- scene.fog=new THREE.Fog(0x101b2b,13,35);
-
- camera=new THREE.PerspectiveCamera(
-  70,window.innerWidth/window.innerHeight,0.1,100
- );
-
- camera.position.set(0,1.65,6);
-
- renderer=new THREE.WebGLRenderer({
-  antialias:true,alpha:false
- });
-
- renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
- renderer.setSize(window.innerWidth,window.innerHeight);
- renderer.shadowMap.enabled=true;
- renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-
- document.getElementById("world").appendChild(renderer.domElement);
-
- scene.add(new THREE.HemisphereLight(0xc2d7ed,0x24202a,1.4));
-
- const sun=new THREE.DirectionalLight(0xffe3bb,1.4);
- sun.position.set(-4,8,5);
- sun.castShadow=true;
- scene.add(sun);
-
- player=new THREE.Group();
- scene.add(player);
-
- clock=new THREE.Clock();
-
- window.addEventListener("resize",()=>{
-  if(!camera||!renderer)return;
-  camera.aspect=window.innerWidth/window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth,window.innerHeight);
- });
-
- renderer.domElement.addEventListener("pointerdown",()=>{
-  if(started)inspectClue();
- });
-
- animateWorld();
-}
-
-function clearWorld(){
- if(roomGroup){
-  scene.remove(roomGroup);
-  roomGroup.traverse(o=>{
-   if(o.geometry)o.geometry.dispose();
-   if(o.material){
-    if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());
-    else o.material.dispose();
-   }
-  });
- }
- roomGroup=new THREE.Group();
- scene.add(roomGroup);
- objects=[];
-}
-
-function buildBase(level){
- clearWorld();
-
- scene.background=new THREE.Color(level.color);
- scene.fog.color=new THREE.Color(level.color);
-
- addBox(roomGroup,"Floor",0,-0.2,0,12,.3,18,level.floor);
-
- addBox(roomGroup,"Left Wall",-6,2,0,.25,4,18,level.color);
- addBox(roomGroup,"Right Wall",6,2,0,.25,4,18,level.color);
- addBox(roomGroup,"Back Wall",0,2,-9,12,4,.25,level.color);
- addBox(roomGroup,"Front Wall",0,2,9,12,4,.25,level.color);
-
- for(let z=-6;z<=6;z+=4){
-  const light=new THREE.PointLight(
-   level.id==="laboratory"?0x55d9ff:0xffd49a,
-   1.2,10
-  );
-  light.position.set(0,3.3,z);
-  roomGroup.add(light);
-
-  addBox(roomGroup,"Ceiling Light",0,3.8,z,1,.08,.35,0xe7d6b2);
- }
-}
-
-function buildCorporate(level){
- buildBase(level);
-
- // Executive office
- addBox(roomGroup,"Executive Desk",0,.7,-2,3,.2,1.4,0x65452f);
- addBox(roomGroup,"Office Chair",0,.65,0,1,.9,.8,0x252a32);
- addBox(roomGroup,"Laptop",-0.6,1.1,-2,.7,.05,.5,0x83929e);
- addBox(roomGroup,"Document File",.8,1.1,-2,.5,.08,.35,0xe2d4af);
- addBox(roomGroup,"Boardroom Table",0,.6,-6,4,.2,1.4,0x493b31);
- addBox(roomGroup,"Office Window",0,2.5,-8.8,5,2,.08,0x22516d);
- addBox(roomGroup,"Display Screen",0,2,-8.5,2,1,.1,0x173a4f);
-}
-
-function buildTrain(level){
- buildBase(level);
-
- // Train seats and windows
- for(let z=-6;z<=5;z+=3){
-  addBox(roomGroup,"Left Train Window",-5.8,2.3,z,.08,1.3,1.8,0x24506b);
-  addBox(roomGroup,"Right Train Window",5.8,2.3,z,.08,1.3,1.8,0x24506b);
-
-  addBox(roomGroup,"Left Passenger Seat",-3.8,.65,z,1.2,.8,1.5,0x754337);
-  addBox(roomGroup,"Right Passenger Seat",3.8,.65,z,1.2,.8,1.5,0x754337);
-
-  addBox(roomGroup,"Left Luggage Rack",-4,3,z,1.5,.15,.5,0x625044);
-  addBox(roomGroup,"Right Luggage Rack",4,3,z,1.5,.15,.5,0x625044);
- }
-
- addBox(roomGroup,"Carriage Door",0,1.5,-8.7,1.8,2.8,.15,0x3b5064);
- addBox(roomGroup,"Luggage Area",0,.8,6,3,1.4,1,0x4a382d);
-}
-
-function buildPainting(level){
- buildBase(level);
-
- // Private exhibition
- for(let x of [-4,-1.4,1.4,4]){
-  addBox(roomGroup,"Artwork Frame",x,2.3,-8.7,1.3,1.8,.15,0xb58a50);
-  addBox(roomGroup,"Artwork",x,2.3,-8.58,1.05,1.55,.04,0x74513c);
- }
-
- addBox(roomGroup,"Missing Painting Frame",0,2.2,-8.3,1.6,2,.2,0xd6b16e,0);
-
- addBox(roomGroup,"Gallery Pedestal",-3,.5,-2,1,.8,1,0x9b8970);
- addBox(roomGroup,"Display Case",3,.7,-2,1.5,1.2,1.1,0x718b9a);
- addBox(roomGroup,"VIP Sofa",0,.45,3,3,.6,1,0x503b42);
- addBox(roomGroup,"Velvet Rope",-2,.5,0,3,.08,.08,0x9d2436);
-}
-
-function buildLaboratory(level){
- buildBase(level);
-
- for(let x of [-3,0,3]){
-  addBox(roomGroup,"Lab Bench",x,.7,-2,2,.18,1.2,0x687c82);
-  addBox(roomGroup,"Monitor",x,1.7,-2.5,.8,.6,.1,0x126078);
-  for(let j=0;j<3;j++){
-   addCylinder(roomGroup,"Chemical Bottle",x-.5+j*.5,1.1,-2,.14,.55,0x43aabb);
-  }
- }
-
- addBox(roomGroup,"Control Screen",0,2.4,-8.7,3,1.3,.1,0x12465b);
- addBox(roomGroup,"Storage Cabinet",4,1.2,3,1,2,.8,0x52636a);
-}
-
-function buildMuseum(level){
- buildBase(level);
-
- for(let x of [-4,-1.4,1.4,4]){
-  addBox(roomGroup,"Artifact Frame",x,2.2,-8.7,1.3,1.7,.16,0xb28b54);
-  addBox(roomGroup,"Museum Display",x,2.2,-8.58,1.05,1.4,.04,0x9a7546);
- }
-
- addBox(roomGroup,"Artifact Pedestal",-3,.5,-2,1,.9,1,0x88745d);
- addBox(roomGroup,"Glass Display Case",3,.8,-2,1.5,1.4,1.2,0x637f88);
- addBox(roomGroup,"Ancient Statue",0,1.2,3,.8,2,.8,0x82715b);
-}
-
-function buildLockedRoom(level){
- buildBase(level);
-
- addBox(roomGroup,"Bed",0,.5,-2,3,.5,2,0x59465a);
- addBox(roomGroup,"Wardrobe",-4,1.3,-4,1.4,2.6,.8,0x493a36);
- addBox(roomGroup,"Bookcase",4,1.4,-6,1.2,2.8,.6,0x493b32);
- addBox(roomGroup,"Window",0,2.4,-8.8,2,1.3,.08,0x29445b);
- addBox(roomGroup,"Study Table",-3,.6,3,2,.15,1,0x694e38);
- addBox(roomGroup,"Locked Door",0,1.5,8.8,1.5,2.8,.15,0x624a37);
-}
-
-function addClueObjects(level){
-
- const positions=[
-  [-3,.65,2],
-  [3,.65,1],
-  [-3,.65,-2],
-  [3,.65,-4],
-  [0,.65,-6],
-  [0,.65,5]
- ];
-
- level.clues.forEach((clue,i)=>{
-  const p=positions[i];
-
-  const obj=new THREE.Mesh(
-   new THREE.BoxGeometry(.65,.55,.5),
-   new THREE.MeshStandardMaterial({
-    color:level.accent,
-    emissive:level.accent,
-    emissiveIntensity:.18,
-    roughness:.45
-   })
-  );
-
-  obj.position.set(p[0],p[1],p[2]);
-  obj.castShadow=true;
-  obj.userData={clue:i,name:clue[0]};
-  roomGroup.add(obj);
-  objects.push(obj);
-
-  const glow=new THREE.PointLight(level.accent,.5,2.5);
-  glow.position.set(p[0],1.4,p[2]);
-  roomGroup.add(glow);
- });
-}
-
-function loadMysteryWorld(level){
-
- if(!scene)return;
-
- const builders={
-  corporate:buildCorporate,
-  train:buildTrain,
-  painting:buildPainting,
-  laboratory:buildLaboratory,
-  museum:buildMuseum,
-  locked:buildLockedRoom
- };
-
- const builder=builders[level.id];
-
- if(!builder)return;
-
- builder(level);
- addClueObjects(level);
-
- player.position.set(0,0,5);
- yaw=0;
-
- camera.position.set(0,1.65,5);
- camera.rotation.set(0,0,0);
-
- document.getElementById("locationStatus").textContent=
-  level.location.toUpperCase();
-}
-
-
-// ==========================================
-// MYSTERYVERSE - GAMEPLAY & INTEGRATION
-// ==========================================
-
-function publishGameEvent(type,data={}){
-
- const payload={
-  type:type,
-  level:selectedLevel?selectedLevel.id:null,
-  title:selectedLevel?selectedLevel.name:null,
-  evidence:found.map(i=>({
-   name:selectedLevel.clues[i][0],
-   detail:selectedLevel.clues[i][1]
-  })),
-  timestamp:new Date().toISOString(),
-  ...data
- };
-
- window.MYSTERYVERSE_GAME_STATE=payload;
-
- if(window.Streamlit &&
-    typeof window.Streamlit.setComponentValue==="function"){
-  window.Streamlit.setComponentValue(payload);
- }
-
- window.dispatchEvent(
-  new CustomEvent("mysteryverse:gameEvent",{detail:payload})
- );
-}
-
-function showToast(message){
- const t=document.getElementById("toast");
- t.textContent=message;
- t.style.display="block";
- clearTimeout(showToast.timer);
- showToast.timer=setTimeout(()=>{
-  t.style.display="none";
- },2000);
-}
-
-function showModal(title,text,buttons){
-
- const modal=document.getElementById("caseModal");
- document.getElementById("modalTitle").textContent=title;
- document.getElementById("modalText").textContent=text;
-
- const container=document.getElementById("modalButtons");
- container.innerHTML="";
-
- buttons.forEach(b=>{
-  const btn=document.createElement("button");
-  btn.textContent=b.label;
-  btn.onclick=b.action;
-  container.appendChild(btn);
- });
-
- modal.style.display="flex";
-}
-
-function closeModal(){
- document.getElementById("caseModal").style.display="none";
-}
-
-// ==========================================
-// LEVEL SELECTION
-// ==========================================
-
-function renderLevelSelection(){
-
- const grid=document.getElementById("levelGrid");
- grid.innerHTML="";
-
- LEVELS.forEach((level,index)=>{
-
-  const card=document.createElement("button");
-  card.className="levelCard";
-
-  card.innerHTML=`
-   <div class="levelNum">LEVEL ${String(index+1).padStart(2,"0")}</div>
-   <div class="levelName">${level.name}</div>
-   <div class="levelDesc">${level.description}</div>
-   <div class="levelLocation">LOCATION: ${level.location}</div>
-  `;
-
-  card.onclick=()=>{
-
-   selectedLevel=level;
-
-   document.querySelectorAll(".levelCard").forEach(c=>{
-    c.classList.remove("active");
-   });
-
-   card.classList.add("active");
-
-   document.getElementById("selectionInfo").textContent=
-    "SELECTED: "+level.name;
-
-   document.getElementById("startButton").disabled=false;
-  };
-
-  grid.appendChild(card);
- });
-}
-
-// ==========================================
-// START INVESTIGATION
-// ==========================================
-
-function startInvestigation(){
-
- if(!selectedLevel)return;
-
- found=[];
- started=true;
-
- document.getElementById("levelScreen").style.display="none";
-
- document.getElementById("gameTitle").textContent=
-  selectedLevel.name;
-
- document.getElementById("gameMission").textContent=
-  selectedLevel.description;
-
- document.getElementById("evidenceCount").textContent="0/6";
-
- document.getElementById("evidenceList").textContent=
-  "No evidence collected.";
-
- document.getElementById("hint").textContent=
-  "Explore the room and approach glowing objects to inspect clues.";
-
- window.MYSTERYVERSE_SELECTED_LEVEL=selectedLevel;
-
- window.MYSTERY_CASE_DATA={
-  id:selectedLevel.id,
-  title:selectedLevel.name,
-  description:selectedLevel.description,
-  location:selectedLevel.location,
-  rooms:selectedLevel.rooms,
-  clues:selectedLevel.clues.map((c,i)=>({
-   id:i,
-   name:c[0],
-   detail:c[1]
-  }))
- };
-
- loadMysteryWorld(selectedLevel);
-
- publishGameEvent("investigation_started",{
-  case_data:window.MYSTERY_CASE_DATA
- });
-
- showToast("Investigation started!");
-}
-
-// ==========================================
-// CLUE INSPECTION
-// ==========================================
-
-function inspectClue(){
-
- if(!started||!selectedLevel)return;
-
- let nearest=null;
- let minDistance=999;
-
- objects.forEach(obj=>{
-
-  const distance=obj.position.distanceTo(player.position);
-
-  if(distance<minDistance){
-   minDistance=distance;
-   nearest=obj;
-  }
- });
-
- if(!nearest||minDistance>4.5){
-  showToast("Move closer to a glowing clue.");
-  return;
- }
-
- const index=nearest.userData.clue;
-
- if(index===undefined||index<0)return;
-
- const clue=selectedLevel.clues[index];
-
- if(found.includes(index)){
-  showModal(
-   clue[0],
-   clue[1]+"\n\nThis evidence has already been collected.",
-   [{label:"CLOSE",action:closeModal}]
-  );
-  return;
- }
-
- showModal(
-  clue[0],
-  clue[1]+"\n\nWould you like to add this evidence to your case?",
-  [
-   {
-    label:"COLLECT EVIDENCE",
-    action:()=>{
-
-     found.push(index);
-
-     updateEvidence();
-
-     closeModal();
-
-     publishGameEvent("evidence_collected",{
-      evidence_id:index,
-      evidence_name:clue[0],
-      evidence_detail:clue[1],
-      evidence_count:found.length
-     });
-
-     showToast("Evidence collected!");
-
-     if(found.length===6){
-      document.getElementById("hint").textContent=
-       "All six clues collected! Review your case board.";
-     }
-    }
-   },
-   {label:"CANCEL",action:closeModal}
-  ]
- );
-}
-
-// ==========================================
-// EVIDENCE INVENTORY
-// ==========================================
-
-function updateEvidence(){
-
- document.getElementById("evidenceCount").textContent=
-  found.length+"/6";
-
- const list=document.getElementById("evidenceList");
- list.innerHTML="";
-
- if(found.length===0){
-  list.textContent="No evidence collected.";
-  return;
- }
-
- found.forEach(index=>{
-
-  const item=document.createElement("div");
-  item.className="evidenceItem";
-
-  item.textContent="✓ "+selectedLevel.clues[index][0];
-
-  list.appendChild(item);
- });
-}
-
-// ==========================================
-// INVESTIGATION CASE BOARD
-// ==========================================
-
-function openCaseBoard(){
-
- if(!selectedLevel)return;
-
- let text=
-  "CASE: "+selectedLevel.name+
-  "\nLOCATION: "+selectedLevel.location+
-  "\n\nOBJECTIVE:\n"+selectedLevel.description+
-  "\n\nCOLLECTED EVIDENCE:\n";
-
- if(found.length===0){
-  text+="No evidence collected yet.";
- }else{
-  found.forEach(index=>{
-   const c=selectedLevel.clues[index];
-   text+="\n• "+c[0]+"\n"+c[1]+"\n";
-  });
- }
-
- text+="\n\nINVESTIGATION PROGRESS: "+found.length+"/6";
-
- showModal(
-  "INVESTIGATION CASE BOARD",
-  text,
-  [{label:"CLOSE",action:closeModal}]
- );
-}
-
-// ==========================================
-// MOVEMENT CONTROLS
-// ==========================================
-
-function bindControl(id,key){
-
- const button=document.getElementById(id);
-
- button.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  keys[key]=true;
-  button.setPointerCapture(e.pointerId);
- });
-
- ["pointerup","pointercancel","lostpointercapture"].forEach(event=>{
-  button.addEventListener(event,()=>{
-   keys[key]=false;
-  });
- });
-}
-
-bindControl("up","up");
-bindControl("down","down");
-bindControl("left","left");
-bindControl("right","right");
-
-window.addEventListener("keydown",e=>{
-
- const key=e.key.toLowerCase();
-
- if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(key)){
-  e.preventDefault();
- }
-
- if(key==="w"||key==="arrowup")keys.up=true;
- if(key==="s"||key==="arrowdown")keys.down=true;
- if(key==="a"||key==="arrowleft")keys.left=true;
- if(key==="d"||key==="arrowright")keys.right=true;
- if(key==="e")inspectClue();
- if(key==="escape")closeModal();
-
-});
-
-window.addEventListener("keyup",e=>{
-
- const key=e.key.toLowerCase();
-
- if(key==="w"||key==="arrowup")keys.up=false;
- if(key==="s"||key==="arrowdown")keys.down=false;
- if(key==="a"||key==="arrowleft")keys.left=false;
- if(key==="d"||key==="arrowright")keys.right=false;
-
-});
-
-// ==========================================
-// CAMERA & ANIMATION
-// ==========================================
-
-function animateWorld(){
-
- requestAnimationFrame(animateWorld);
-
- if(!renderer||!scene||!camera)return;
-
- const dt=Math.min(clock.getDelta(),.04);
-
- if(started&&player){
-
-  const speed=3*dt;
-
-  const forward=new THREE.Vector3(
-   -Math.sin(yaw),0,-Math.cos(yaw)
-  );
-
-  const right=new THREE.Vector3(
-   Math.cos(yaw),0,-Math.sin(yaw)
-  );
-
-  if(keys.up)player.position.addScaledVector(forward,speed);
-  if(keys.down)player.position.addScaledVector(forward,-speed);
-  if(keys.left)player.position.addScaledVector(right,-speed);
-  if(keys.right)player.position.addScaledVector(right,speed);
-
-  player.position.x=THREE.MathUtils.clamp(
-   player.position.x,-4.8,4.8
-  );
-
-  player.position.z=THREE.MathUtils.clamp(
-   player.position.z,-7.8,7.8
-  );
-
-  camera.position.set(
-   player.position.x,1.65,player.position.z
-  );
-
-  camera.rotation.order="YXZ";
-  camera.rotation.y=yaw;
- }
-
- renderer.render(scene,camera);
-}
-
-// ==========================================
-// BUTTON EVENTS
-// ==========================================
-
-document.getElementById("startButton").onclick=
- startInvestigation;
-
-document.getElementById("inspectButton").onclick=
- inspectClue;
-
-document.getElementById("boardButton").onclick=
- openCaseBoard;
-
-document.getElementById("levelsButton").onclick=()=>{
-
- started=false;
-
- document.getElementById("levelScreen").style.display="block";
-
- document.getElementById("hint").textContent=
-  "Select another mystery level.";
-
+// ============================================================
+// MYSTERYVERSE FRONTEND - PART 1
+// CORE DATA AND THREE.JS WORLD
+// ============================================================
+
+const gameRoot = document.getElementById("game");
+const canvas = document.getElementById("gameCanvas");
+
+let caseData = {};
+let suspects = [];
+let evidence = [];
+let collectedEvidence = [];
+let interviewedSuspects = [];
+
+let scene, camera, renderer;
+let player = { x: 0, z: 4, rotation: 0 };
+let clueObjects = [];
+let activeClue = null;
+let gameReady = false;
+let lastEventTime = 0;
+
+const keys = {
+    forward: false,
+    back: false,
+    left: false,
+    right: false
 };
 
-document.getElementById("caseModal").addEventListener("click",e=>{
- if(e.target.id==="caseModal")closeModal();
-});
+const colors = {
+    gold: 0xd4ad5f,
+    dark: 0x17243a,
+    floor: 0x303847,
+    wall: 0x465164
+};
 
-// ==========================================
-// STREAMLIT COMPONENT COMMUNICATION
-// ==========================================
-
-function setupStreamlit(){
-
- if(!window.Streamlit)return;
-
- try{
-
-  Streamlit.setComponentReady();
-
-  Streamlit.setFrameHeight(760);
-
-  Streamlit.events.addEventListener(
-   Streamlit.RENDER_EVENT,
-   function(event){
-
-    const args=event.detail.args||{};
-
-    if(args.height){
-     Streamlit.setFrameHeight(args.height);
-    }
-
-   }
-  );
-
- }catch(error){
-  console.error("Streamlit integration:",error);
- }
+function showMessage(message) {
+    const element = document.getElementById("message");
+    element.textContent = message;
 }
 
-// ==========================================
-// INITIALIZATION
-// ==========================================
+function openModal(title, html) {
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalContent").innerHTML = html;
+    document.getElementById("modal").style.display = "flex";
+}
 
-renderLevelSelection();
-initWorld();
-setupStreamlit();
+function closeModal() {
+    document.getElementById("modal").style.display = "none";
+}
 
-})();
+document.getElementById("closeModal").addEventListener(
+    "click",
+    closeModal
+);
+
+// ------------------------------------------------------------
+// STREAMLIT COMPONENT DATA
+// ------------------------------------------------------------
+
+function readComponentArgs() {
+
+    if (
+        window.Streamlit &&
+        window.Streamlit.RENDER_EVENT
+    ) {
+        // Streamlit sends render data through RENDER_EVENT.
+    }
+
+    return window.__MYSTERYVERSE_ARGS__ || {};
+}
+
+function receiveStreamlitData(event) {
+
+    const args = event.detail.args || {};
+
+    if (args.case_data) {
+
+        caseData = args.case_data;
+
+        suspects = Array.isArray(caseData.suspects)
+            ? caseData.suspects
+            : [];
+
+        evidence = Array.isArray(caseData.evidence)
+            ? caseData.evidence
+            : [];
+
+        document.getElementById("caseTitle").textContent =
+            caseData.title || "MYSTERYVERSE";
+
+        document.getElementById("locationText").textContent =
+            caseData.location || "Unknown Location";
+
+        document.getElementById("missionText").textContent =
+            caseData.description || "Investigate the mystery.";
+
+        updateEvidenceCounter();
+
+        if (!gameReady) {
+            initializeGame();
+        } else {
+            buildRoom();
+        }
+    }
+
+    if (args.backend_result) {
+        showBackendResult(args.backend_result);
+    }
+}
+
+if (window.Streamlit) {
+
+    window.Streamlit.events.addEventListener(
+        window.Streamlit.RENDER_EVENT,
+        receiveStreamlitData
+    );
+
+    window.Streamlit.setComponentReady();
+    window.Streamlit.setFrameHeight(650);
+}
+
+// ------------------------------------------------------------
+// SEND EVENTS TO PYTHON
+// ------------------------------------------------------------
+
+function publishGameEvent(type, payload = {}) {
+
+    const event = {
+        event_id: "mv_" + Date.now() + "_" +
+            Math.random().toString(36).slice(2, 9),
+        type: type,
+        ...payload
+    };
+
+    if (window.Streamlit) {
+        window.Streamlit.setComponentValue(event);
+    }
+}
+
+// ------------------------------------------------------------
+// THREE.JS INITIALIZATION
+// ------------------------------------------------------------
+
+function initializeGame() {
+
+    if (gameReady) return;
+
+    scene = new THREE.Scene();
+
+    scene.background = new THREE.Color(0x111827);
+    scene.fog = new THREE.Fog(0x111827, 12, 35);
+
+    camera = new THREE.PerspectiveCamera(
+        70,
+        gameRoot.clientWidth / gameRoot.clientHeight,
+        0.1,
+        100
+    );
+
+    camera.position.set(player.x, 1.7, player.z);
+
+    renderer = new THREE.WebGLRenderer({
+        canvas: canvas,
+        antialias: true
+    });
+
+    renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio || 1, 1.5)
+    );
+
+    renderer.setSize(
+        gameRoot.clientWidth,
+        gameRoot.clientHeight
+    );
+
+    const ambient = new THREE.HemisphereLight(
+        0xbac9e4,
+        0x25202a,
+        1.7
+    );
+
+    scene.add(ambient);
+
+    const light = new THREE.DirectionalLight(
+        0xffdca0,
+        1.5
+    );
+
+    light.position.set(4, 9, 5);
+    scene.add(light);
+
+    buildRoom();
+
+    gameReady = true;
+
+    window.addEventListener("resize", resizeGame);
+
+    animate();
+}
+
+// ------------------------------------------------------------
+// ROOM MATERIALS
+// ------------------------------------------------------------
+
+function material(color, roughness = 0.8) {
+
+    return new THREE.MeshStandardMaterial({
+        color: color,
+        roughness: roughness
+    });
+}
+
+function addBox(x, y, z, width, height, depth, color) {
+
+    const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(width, height, depth),
+        material(color)
+    );
+
+    mesh.position.set(x, y, z);
+    scene.add(mesh);
+
+    return mesh;
+}
+
+function clearRoom() {
+
+    while (scene.children.length > 0) {
+
+        const object = scene.children[0];
+
+        scene.remove(object);
+
+        if (object.geometry) {
+            object.geometry.dispose();
+        }
+    }
+
+    clueObjects = [];
+}
+
+// ------------------------------------------------------------
+// DYNAMIC ENVIRONMENT
+// ------------------------------------------------------------
+
+function buildRoom() {
+
+    if (!scene) return;
+
+    clearRoom();
+
+    const location = (
+        caseData.location || ""
+    ).toLowerCase();
+
+    let floorColor = 0x303847;
+    let wallColor = 0x465164;
+    let accentColor = 0x8b713c;
+
+    if (location.includes("mansion")) {
+        floorColor = 0x392d2a;
+        wallColor = 0x493d3b;
+        accentColor = 0x9a7748;
+    }
+
+    if (location.includes("train") || location.includes("railway")) {
+        floorColor = 0x252e3d;
+        wallColor = 0x34475a;
+        accentColor = 0x8c9fb2;
+    }
+
+    if (location.includes("laboratory") || location.includes("research")) {
+        floorColor = 0x27383c;
+        wallColor = 0x3d565c;
+        accentColor = 0x4ed7c3;
+    }
+
+    if (location.includes("gallery") || location.includes("museum")) {
+        floorColor = 0x403a34;
+        wallColor = 0x51473e;
+        accentColor = 0xd6b46e;
+    }
+
+    if (location.includes("office") || location.includes("corporate")) {
+        floorColor = 0x252d3d;
+        wallColor = 0x3a485d;
+        accentColor = 0x8aa9cf;
+    }
+
+    if (location.includes("mountain")) {
+        floorColor = 0x343a3b;
+        wallColor = 0x46514d;
+        accentColor = 0x94a7a0;
+    }
+
+    if (location.includes("library")) {
+        floorColor = 0x3b3027;
+        wallColor = 0x514237;
+        accentColor = 0xb18a52;
+    }
+
+    if (location.includes("lighthouse") || location.includes("coastal")) {
+        floorColor = 0x29343d;
+        wallColor = 0x46535d;
+        accentColor = 0x9fb5c1;
+    }
+
+    if (location.includes("photography")) {
+        floorColor = 0x302d35;
+        wallColor = 0x443d49;
+        accentColor = 0xb7a2c8;
+    }
+
+    addBox(0, -0.2, 0, 16, 0.4, 16, floorColor);
+
+    addBox(0, 2.5, -8, 16, 5, 0.3, wallColor);
+    addBox(0, 2.5, 8, 16, 5, 0.3, wallColor);
+    addBox(-8, 2.5, 0, 0.3, 5, 16, wallColor);
+    addBox(8, 2.5, 0, 0.3, 5, 16, wallColor);
+
+    // Room lighting decoration
+    const lamp = new THREE.PointLight(
+        accentColor,
+        22,
+        18
+    );
+
+    lamp.position.set(0, 4, 0);
+    scene.add(lamp);
+
+    // Environment furniture
+    addBox(-4, 0.65, -3, 2.8, 1.3, 1.2, 0x594535);
+    addBox(4, 0.6, -4, 2.2, 1.2, 1.2, 0x333c4c);
+    addBox(-4, 1.3, 3, 1.8, 2.6, 0.5, accentColor);
+    addBox(4, 1.0, 3, 1.5, 2.0, 0.6, wallColor);
+
+    player.x = 0;
+    player.z = 4;
+    player.rotation = 0;
+
+    camera.position.set(player.x, 1.7, player.z);
+    camera.rotation.set(0, 0, 0);
+
+    createEvidenceObjects();
+}
+
+// ------------------------------------------------------------
+// CREATE REAL BACKEND EVIDENCE OBJECTS
+// ------------------------------------------------------------
+
+function createEvidenceObjects() {
+
+    clueObjects = [];
+
+    evidence.forEach((item, index) => {
+
+        const group = new THREE.Group();
+
+        const positions = [
+            [-4, 0.8, -3],
+            [4, 0.8, -4],
+            [-4, 1.5, 3],
+            [4, 1.0, 3],
+            [0, 0.7, -5],
+            [-2, 0.7, 5]
+        ];
+
+        const position = positions[index % positions.length];
+
+        group.position.set(
+            position[0],
+            position[1],
+            position[2]
+        );
+
+        const orb = new THREE.Mesh(
+            new THREE.SphereGeometry(0.23, 16, 16),
+            new THREE.MeshStandardMaterial({
+                color: 0xf0c66d,
+                emissive: 0x9b641c,
+                emissiveIntensity: 1.2
+            })
+        );
+
+        group.add(orb);
+
+        const ring = new THREE.Mesh(
+            new THREE.TorusGeometry(0.38, 0.035, 8, 24),
+            material(0xf0c66d)
+        );
+
+        ring.rotation.x = Math.PI / 2;
+        group.add(ring);
+
+        scene.add(group);
+
+        clueObjects.push({
+            group: group,
+            name: item,
+            index: index,
+            collected: collectedEvidence.includes(item)
+        });
+
+        if (collectedEvidence.includes(item)) {
+            group.visible = false;
+        }
+    });
+}
+
+// ============================================================
+
+// ============================================================
+// MYSTERYVERSE FRONTEND - PART 2
+// MOVEMENT, INTERACTION AND INVESTIGATION
+// ============================================================
+
+// ------------------------------------------------------------
+// PLAYER MOVEMENT
+// ------------------------------------------------------------
+
+function updateMovement() {
+
+    const speed = 0.075;
+
+    let forward = 0;
+    let sideways = 0;
+
+    if (keys.forward) forward += speed;
+    if (keys.back) forward -= speed;
+    if (keys.left) sideways -= speed;
+    if (keys.right) sideways += speed;
+
+    const sin = Math.sin(player.rotation);
+    const cos = Math.cos(player.rotation);
+
+    player.x += sideways * cos + forward * sin;
+    player.z += sideways * sin - forward * cos;
+
+    player.x = Math.max(-7, Math.min(7, player.x));
+    player.z = Math.max(-7, Math.min(7, player.z));
+
+    camera.position.x = player.x;
+    camera.position.z = player.z;
+    camera.position.y = 1.7;
+
+    camera.rotation.y = player.rotation;
+}
+
+// ------------------------------------------------------------
+// BUTTON CONTROLS - MOBILE
+// ------------------------------------------------------------
+
+function bindControl(id, key) {
+
+    const button = document.getElementById(id);
+
+    button.addEventListener("pointerdown", function(event) {
+        event.preventDefault();
+        keys[key] = true;
+    });
+
+    ["pointerup", "pointerleave", "pointercancel"].forEach(
+        eventName => {
+            button.addEventListener(eventName, function() {
+                keys[key] = false;
+            });
+        }
+    );
+}
+
+bindControl("forward", "forward");
+bindControl("back", "back");
+bindControl("left", "left");
+bindControl("right", "right");
+
+// ------------------------------------------------------------
+// KEYBOARD CONTROLS
+// ------------------------------------------------------------
+
+window.addEventListener("keydown", event => {
+
+    if (event.key === "w" || event.key === "ArrowUp") {
+        keys.forward = true;
+    }
+
+    if (event.key === "s" || event.key === "ArrowDown") {
+        keys.back = true;
+    }
+
+    if (event.key === "a" || event.key === "ArrowLeft") {
+        keys.left = true;
+    }
+
+    if (event.key === "d" || event.key === "ArrowRight") {
+        keys.right = true;
+    }
+});
+
+window.addEventListener("keyup", event => {
+
+    if (event.key === "w" || event.key === "ArrowUp") {
+        keys.forward = false;
+    }
+
+    if (event.key === "s" || event.key === "ArrowDown") {
+        keys.back = false;
+    }
+
+    if (event.key === "a" || event.key === "ArrowLeft") {
+        keys.left = false;
+    }
+
+    if (event.key === "d" || event.key === "ArrowRight") {
+        keys.right = false;
+    }
+});
+
+// ------------------------------------------------------------
+// FIND NEAREST CLUE
+// ------------------------------------------------------------
+
+function findNearestClue() {
+
+    let nearest = null;
+    let nearestDistance = Infinity;
+
+    clueObjects.forEach(item => {
+
+        if (item.collected || !item.group.visible) {
+            return;
+        }
+
+        const dx = item.group.position.x - player.x;
+        const dz = item.group.position.z - player.z;
+
+        const distance = Math.sqrt(dx * dx + dz * dz);
+
+        if (distance < nearestDistance) {
+            nearestDistance = distance;
+            nearest = item;
+        }
+    });
+
+    if (nearest && nearestDistance < 2.3) {
+        activeClue = nearest;
+        document.getElementById("interaction").style.display = "block";
+    } else {
+        activeClue = null;
+        document.getElementById("interaction").style.display = "none";
+    }
+}
+
+// ------------------------------------------------------------
+// COLLECT EVIDENCE
+// ------------------------------------------------------------
+
+function collectEvidence() {
+
+    if (!activeClue) {
+        showMessage("Move closer to a clue first.");
+        return;
+    }
+
+    const item = activeClue;
+
+    if (item.collected) {
+        showMessage("This evidence is already collected.");
+        return;
+    }
+
+    item.collected = true;
+    item.group.visible = false;
+
+    collectedEvidence.push(item.name);
+
+    updateEvidenceCounter();
+
+    publishGameEvent("evidence_collected", {
+        evidence: item.name,
+        evidence_id: "evidence_" + (item.index + 1)
+    });
+
+    showMessage("Evidence collected: " + item.name);
+
+    activeClue = null;
+
+    document.getElementById("interaction").style.display = "none";
+}
+
+document.getElementById("interaction").addEventListener(
+    "click",
+    collectEvidence
+);
+
+// ------------------------------------------------------------
+// EVIDENCE COUNTER
+// ------------------------------------------------------------
+
+function updateEvidenceCounter() {
+
+    document.getElementById("evidenceCounter").textContent =
+        "EVIDENCE " + collectedEvidence.length +
+        "/" + evidence.length;
+}
+
+// ------------------------------------------------------------
+// EVIDENCE BOARD
+// ------------------------------------------------------------
+
+document.getElementById("evidenceButton").addEventListener(
+    "click",
+    function() {
+
+        let html = "";
+
+        evidence.forEach((item, index) => {
+
+            const found = collectedEvidence.includes(item);
+
+            html += `
+                <div class="modalText">
+                    ${found ? "✅" : "🔒"}
+                    Evidence ${index + 1}: ${escapeHtml(item)}
+                    <br>
+                    <small>${found ? "Collected" : "Not discovered"}</small>
+                </div>
+            `;
+        });
+
+        openModal("EVIDENCE BOARD", html);
+    }
+);
+
+// ------------------------------------------------------------
+// SUSPECT INTERVIEWS
+// ------------------------------------------------------------
+
+document.getElementById("suspectButton").addEventListener(
+    "click",
+    function() {
+
+        let html = "";
+
+        suspects.forEach((suspect, index) => {
+
+            const suspectName =
+                typeof suspect === "string"
+                    ? suspect
+                    : suspect.name;
+
+            const alreadyInterviewed =
+                interviewedSuspects.includes(suspectName);
+
+            html += `
+                <div class="modalText">
+                    <b>${index + 1}. ${escapeHtml(suspectName)}</b>
+                    <br>
+                    ${alreadyInterviewed ? "Interview completed" : "Not interviewed"}
+                    <button class="modalButton"
+                        data-suspect="${escapeHtml(suspectName)}"
+                        ${alreadyInterviewed ? "disabled" : ""}>
+                        ${alreadyInterviewed ? "COMPLETED" : "INTERVIEW"}
+                    </button>
+                </div>
+            `;
+        });
+
+        openModal("SUSPECT INVESTIGATION", html);
+
+        document.querySelectorAll("[data-suspect]").forEach(button => {
+
+            button.addEventListener("click", function() {
+
+                const suspectName = this.getAttribute("data-suspect");
+
+                if (!interviewedSuspects.includes(suspectName)) {
+
+                    interviewedSuspects.push(suspectName);
+
+                    publishGameEvent("suspect_interview", {
+                        suspect: suspectName
+                    });
+
+                    showMessage("Interview recorded: " + suspectName);
+
+                    closeModal();
+                }
+            });
+        });
+    }
+);
+
+// ------------------------------------------------------------
+// ACCUSATION SYSTEM
+// ------------------------------------------------------------
+
+document.getElementById("accuseButton").addEventListener(
+    "click",
+    function() {
+
+        let html = `
+            <div class="modalText">
+                Review the evidence and choose the person
+                you believe is responsible.
+            </div>
+        `;
+
+        suspects.forEach((suspect, index) => {
+
+            const suspectName =
+                typeof suspect === "string"
+                    ? suspect
+                    : suspect.name;
+
+            html += `
+                <button class="modalButton"
+                    data-accuse="${escapeHtml(suspectName)}">
+                    ACCUSE: ${escapeHtml(suspectName)}
+                </button>
+            `;
+        });
+
+        openModal("FINAL ACCUSATION", html);
+
+        document.querySelectorAll("[data-accuse]").forEach(button => {
+
+            button.addEventListener("click", function() {
+
+                const suspectName =
+                    this.getAttribute("data-accuse");
+
+                publishGameEvent("accusation", {
+                    suspect: suspectName
+                });
+
+                showMessage("Your accusation has been submitted.");
+
+                closeModal();
+            });
+        });
+    }
+);
+
+// ------------------------------------------------------------
+// SAFE TEXT
+// ------------------------------------------------------------
+
+function escapeHtml(value) {
+
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+// ------------------------------------------------------------
+// LOOK AROUND
+// ------------------------------------------------------------
+
+document.getElementById("lookButton").addEventListener(
+    "click",
+    function() {
+
+        player.rotation += 0.65;
+
+        camera.rotation.y = player.rotation;
+
+        showMessage("Searching the surrounding area...");
+    }
+);
+
+// ------------------------------------------------------------
+// BACKEND RESPONSE
+// ------------------------------------------------------------
+
+function showBackendResult(result) {
+
+    if (!result || typeof result !== "object") {
+        return;
+    }
+
+    if (result.success) {
+
+        if (result.solution) {
+
+            openModal(
+                "🏆 MYSTERY SOLVED",
+                `
+                <div class="modalText">
+                    <b>Investigation completed successfully.</b>
+                    <br><br>
+                    ${escapeHtml(result.solution)}
+                    <br><br>
+                    Correct suspect:
+                    ${escapeHtml(result.culprit || "Confirmed")}
+                </div>
+                `
+            );
+        } else {
+            showMessage(
+                result.message || "Investigation updated."
+            );
+        }
+
+    } else {
+
+        showMessage(
+            result.message || "Investigation update received."
+        );
+    }
+}
+
+// ------------------------------------------------------------
+// ANIMATION LOOP
+// ------------------------------------------------------------
+
+function animate() {
+
+    requestAnimationFrame(animate);
+
+    if (!renderer || !scene || !camera) {
+        return;
+    }
+
+    updateMovement();
+
+    findNearestClue();
+
+    clueObjects.forEach(item => {
+
+        if (!item.collected) {
+
+            item.group.rotation.y += 0.012;
+
+            item.group.position.y =
+                0.8 + Math.sin(Date.now() * 0.002 + item.index) * 0.08;
+        }
+    });
+
+    renderer.render(scene, camera);
+}
+
+// ------------------------------------------------------------
+// RESIZE
+// ------------------------------------------------------------
+
+function resizeGame() {
+
+    if (!renderer || !camera) return;
+
+    const width = gameRoot.clientWidth;
+    const height = gameRoot.clientHeight;
+
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(width, height);
+}
+
+// ------------------------------------------------------------
+// END FRONTEND
+// ------------------------------------------------------------
+
 </script>
-</div>
 </body>
 </html>
+
