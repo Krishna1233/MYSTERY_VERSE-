@@ -252,5 +252,80 @@ class MysteryService:
 
 
 # ============================================================
+# MYSTERYVERSE - 10 LEVEL BACKEND INTEGRATION
+# Add inside existing MysteryService class
+# ============================================================
+
+    def initialize_level_manager(self):
+
+        from core.level_manager import MysteryLevelManager
+
+        self.level_manager = MysteryLevelManager()
+
+        return self.level_manager.get_all_levels()
+
+
+    def get_available_levels(self):
+
+        if not hasattr(self, "level_manager"):
+            self.initialize_level_manager()
+
+        return self.level_manager.get_all_levels()
+
+
+    def select_mystery_level(self, case_type):
+
+        if not hasattr(self, "level_manager"):
+            self.initialize_level_manager()
+
+        return self.level_manager.select_level(case_type)
+
+
+    def create_selected_level_case(self, case_type):
+
+        if not hasattr(self, "level_manager"):
+            self.initialize_level_manager()
+
+        case = self.case_generator.generate_case_by_type(
+            case_type
+        )
+
+        case_id = case.case_id
+
+        self.case_registry[case_id] = case
+
+        self.solution_engine.register_solution(
+            case_id=case_id,
+            solution=case.solution,
+            required_evidence=case.evidence,
+            culprit=case.culprit
+        )
+
+        self.level_manager.select_level(case_type)
+
+        return case
+
+
+    def get_selected_level_game_data(self, case_type=None):
+
+        if not hasattr(self, "level_manager"):
+            self.initialize_level_manager()
+
+        return self.level_manager.get_game_data(case_type)
+
+
+    def reset_selected_level(self):
+
+        if not hasattr(self, "level_manager"):
+            self.initialize_level_manager()
+
+        return self.level_manager.reset_selection()
+
+
+# ============================================================
+# END LEVEL BACKEND INTEGRATION
+# ============================================================
+
+# ============================================================
 # END OF MYSTERY SERVICE
 # ============================================================
