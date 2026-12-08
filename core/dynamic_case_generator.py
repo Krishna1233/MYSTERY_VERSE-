@@ -1,200 +1,107 @@
+
 # ============================================================
 # MYSTERYVERSE - DYNAMIC CASE GENERATOR
-# Advanced Mystery Case Generation System
+# 10 LEVEL SELECTABLE CASE GENERATION
 # ============================================================
 
+from copy import deepcopy
 import random
 import uuid
-from copy import deepcopy
 
-from core.mystery_engine import MysteryCase
-from core.mystery_data import MYSTERY_BLUEPRINTS
-from core.validation_engine import ValidationEngine
+from core.mystery_data import (
+    MYSTERY_BLUEPRINTS,
+    get_all_blueprints,
+    get_blueprint_by_type,
+    validate_blueprints
+)
 
 
 class DynamicCaseGenerator:
 
-    def __init__(self, seed=None):
+    def __init__(self):
+        validate_blueprints()
+        self.blueprints = get_all_blueprints()
 
-        self.random = random.Random(seed)
+    # --------------------------------------------------------
+    # GET ALL AVAILABLE LEVELS
+    # --------------------------------------------------------
 
-        self.validation_engine = ValidationEngine()
+    def get_mystery_types(self):
+        return [
+            item["case_type"]
+            for item in self.blueprints
+        ]
 
-        if not isinstance(MYSTERY_BLUEPRINTS, list):
-            raise TypeError(
-                "MYSTERY_BLUEPRINTS must be a list."
-            )
+    def get_blueprint_count(self):
+        return len(self.blueprints)
 
-        if not MYSTERY_BLUEPRINTS:
-            raise ValueError(
-                "No mystery blueprints available."
-            )
+    def get_all_levels(self):
+        return deepcopy(self.blueprints)
 
-        self.blueprints = deepcopy(MYSTERY_BLUEPRINTS)
+    # --------------------------------------------------------
+    # GENERATE CASE FROM BLUEPRINT
+    # --------------------------------------------------------
 
-        self.validate_all_blueprints()
+    def _build_case(self, blueprint):
 
-    # ========================================================
-    # 1. VALIDATE ALL BLUEPRINTS
-    # ========================================================
+        from core.mystery_case import MysteryCase
 
-    def validate_all_blueprints(self):
-
-        result = self.validation_engine.validate_blueprints(
-            self.blueprints
-        )
-
-        if not result["valid"]:
-
-            errors = []
-
-            for item in result["results"]:
-
-                if not item["result"]["valid"]:
-
-                    errors.append({
-                        "blueprint_index": item["index"],
-                        "errors": item["result"]["errors"]
-                    })
-
-            raise ValueError(
-                f"Invalid mystery blueprints: {errors}"
-            )
-
-        return result
-
-    # ========================================================
-    # 2. GENERATE SINGLE MYSTERY CASE
-    # ========================================================
-
-    def generate_case(self):
-
-        blueprint = self.random.choice(self.blueprints)
-
-        self.validate_blueprint(blueprint)
+        case_id = str(uuid.uuid4())
 
         case = MysteryCase(
-            case_id=str(uuid.uuid4()),
+            case_id=case_id,
             title=blueprint["case_type"],
             description=blueprint["incident"],
             location=blueprint["location"],
             suspects=deepcopy(blueprint["suspects"]),
             evidence=deepcopy(blueprint["evidence"]),
-            solution=blueprint["solution"],
             culprit=blueprint["culprit"],
-            difficulty=blueprint.get("difficulty", "Medium")
+            solution=blueprint["solution"],
+            difficulty="Medium"
         )
-
-        self.validate_case(case)
 
         return case
 
-    # ========================================================
-    # 3. VALIDATE BLUEPRINT
-    # ========================================================
+    # --------------------------------------------------------
+    # GENERATE RANDOM CASE (OLD FEATURE PRESERVED)
+    # --------------------------------------------------------
 
-    def validate_blueprint(self, blueprint):
+    def generate_case(self):
 
-        result = self.validation_engine.validate_blueprint(
-            blueprint
-        )
+        blueprint = deepcopy(random.choice(self.blueprints))
 
-        if not result["valid"]:
+        return self._build_case(blueprint)
 
+    # --------------------------------------------------------
+    # GENERATE SELECTED LEVEL
+    # --------------------------------------------------------
+
+    def generate_case_by_type(self, case_type):
+
+        if not isinstance(case_type, str):
+            raise ValueError("Invalid mystery level.")
+
+        blueprint = get_blueprint_by_type(case_type)
+
+        if blueprint is None:
             raise ValueError(
-                f"Invalid blueprint: {result['errors']}"
+                f"Mystery level not found: {case_type}"
             )
 
-        return True
+        return self._build_case(blueprint)
 
-    # ========================================================
-    # 4. VALIDATE GENERATED CASE
-    # ========================================================
+    # --------------------------------------------------------
+    # GENERATE MULTIPLE CASES
+    # --------------------------------------------------------
 
-    def validate_case(self, case):
+    def generate_multiple_cases(self, count=3):
 
-        if not isinstance(case, MysteryCase):
-
-            raise TypeError(
-                "Generated object must be a MysteryCase."
-            )
-
-        required_values = {
-            "case_id": case.case_id,
-            "title": case.title,
-            "description": case.description,
-            "location": case.location,
-            "solution": case.solution
-        }
-
-        for field, value in required_values.items():
-
-            if not isinstance(value, str) or not value.strip():
-
-                raise ValueError(
-                    f"Invalid generated case field: {field}"
-                )
-
-        if not isinstance(case.suspects, list) or len(case.suspects) < 2:
-
-            raise ValueError(
-                "At least two suspects are required."
-            )
-
-        if not isinstance(case.evidence, list) or len(case.evidence) < 2:
-
-            raise ValueError(
-                "At least two evidence items are required."
-            )
-
-        if case.culprit not in case.suspects:
-
-            raise ValueError(
-                "Generated case culprit must be a valid suspect."
-            )
-
-        return True
-
-    # ========================================================
-    # 5. GENERATE MULTIPLE CASES
-    # ========================================================
-
-    def generate_multiple_cases(self, count=5):
-
-        if not isinstance(count, int) or isinstance(count, bool):
-
-            raise TypeError(
-                "Count must be an integer."
-            )
-
-        if count < 1 or count > 100:
-
-            raise ValueError(
-                "Count must be between 1 and 100."
-            )
+        if not isinstance(count, int) or count < 1:
+            raise ValueError("Count must be a positive integer.")
 
         return [
             self.generate_case()
             for _ in range(count)
-        ]
-
-    # ========================================================
-    # 6. GET BLUEPRINT COUNT
-    # ========================================================
-
-    def get_blueprint_count(self):
-
-        return len(self.blueprints)
-
-    # ========================================================
-    # 7. GET AVAILABLE MYSTERY TYPES
-    # ========================================================
-
-    def get_mystery_types(self):
-
-        return [
-            blueprint["case_type"]
-            for blueprint in self.blueprints
         ]
 
 
