@@ -13,3 +13,4 @@ mystery_game = components.declare_component(
     "mysteryverse_game",
     path=str(_COMPONENT_DIR)
 )
+
