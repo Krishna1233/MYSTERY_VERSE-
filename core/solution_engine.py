@@ -1,9 +1,6 @@
-
-# ============================================================
 # MYSTERYVERSE - SOLUTION ENGINE
 # Advanced Investigation Verification System
-# ============================================================
-
+ 
 from copy import deepcopy
 
 
@@ -12,10 +9,8 @@ class SolutionEngine:
     def __init__(self):
         self._solutions = {}
 
-    # ========================================================
     # 1. REGISTER SOLUTION
-    # ========================================================
-
+    
     def register_solution(
         self,
         case_id,
@@ -70,10 +65,8 @@ class SolutionEngine:
 
         return True
 
-    # ========================================================
     # 2. GET SOLUTION
-    # ========================================================
-
+    
     def get_solution(self, case_id):
 
         case_data = self._solutions.get(case_id)
