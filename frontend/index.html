@@ -1110,17 +1110,76 @@ function animateGame() {
 function addLevelClueObjects() {
  if (!roomResult || !roomResult.group || !selectedLevel) return;
 
+
+// ==========================================
+// MYSTERYVERSE - IMPROVED CAMERA CONTROL
+// Desktop Mouse + Mobile Touch
+// ==========================================
+
+let mvLookPointer = null;
+let mvLastX = 0;
+let mvLastY = 0;
+let mvLookSensitivity = 0.004;
+
+const mvCanvas = document.getElementById("world");
+
+if (mvCanvas) {
+    mvCanvas.style.touchAction = "none";
+
+    mvCanvas.addEventListener("pointerdown", function(event) {
+        if (!gameStarted) return;
+
+        mvLookPointer = event.pointerId;
+        mvLastX = event.clientX;
+        mvLastY = event.clientY;
+
+        if (mvCanvas.setPointerCapture) {
+            mvCanvas.setPointerCapture(event.pointerId);
+        }
+    });
+
+    mvCanvas.addEventListener("pointermove", function(event) {
+        if (mvLookPointer !== event.pointerId) return;
+        if (!gameStarted || !camera) return;
+
+        const dx = event.clientX - mvLastX;
+        const dy = event.clientY - mvLastY;
+
+        mvLastX = event.clientX;
+        mvLastY = event.clientY;
+
+        yaw -= dx * mvLookSensitivity;
+        pitch -= dy * mvLookSensitivity;
+
+        pitch = Math.max(-1.1, Math.min(1.1, pitch));
+
+        camera.rotation.order = "YXZ";
+        camera.rotation.y = yaw;
+        camera.rotation.x = pitch;
+    });
+
+    function mvStopLook(event) {
+        if (mvLookPointer === event.pointerId) {
+            mvLookPointer = null;
+        }
+    }
+
+    mvCanvas.addEventListener("pointerup", mvStopLook);
+    mvCanvas.addEventListener("pointercancel", mvStopLook);
+}
+
+
  const group = roomResult.group;
 
- const positions = [
-  [-3.2,0.85,2.5],
-  [3.2,0.85,1],
-  [-3.2,0.85,-2],
-  [3.2,0.85,-4],
-  [0,0.85,-6],
-  [0,0.85,5.5]
+  
+ const cluePositions = [
+    [0, 1.0, 1.5],
+    [-1.5, 1.0, -1.5],
+    [1.5, 1.0, -1.5],
+    [-3.5, 1.0, -4],
+    [3.5, 1.0, -4],
+    [0, 1.0, -6]
  ];
-
  selectedLevel.clues.forEach((clue,index) => {
   const position = positions[index];
 
