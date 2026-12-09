@@ -1,10 +1,4 @@
 
-# ============================================================
-# MYSTERYVERSE - ADVANCED HYBRID MYSTERY GAME
-# COMPLETE STREAMLIT APPLICATION
-# PART 1 OF 2
-# ============================================================
-
 import streamlit as st
 import json
 import uuid
@@ -12,10 +6,7 @@ import inspect
 from pathlib import Path
 from datetime import datetime, timezone
 
-
-# ============================================================
 # PAGE CONFIG
-# ============================================================
 
 st.set_page_config(
     page_title="MYSTERYVERSE",
