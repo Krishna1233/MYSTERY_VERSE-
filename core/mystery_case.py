@@ -1,6 +1,7 @@
 
 # ============================================================
 # MYSTERYVERSE - MYSTERY CASE MODEL
+# Compatible with DynamicCaseGenerator
 # ============================================================
 
 from datetime import datetime
@@ -11,29 +12,37 @@ class MysteryCase:
 
     def __init__(
         self,
-        case_type="Unknown Mystery",
+        case_id=None,
+        title=None,
+        description=None,
         location="Unknown Location",
-        incident="A mystery has occurred.",
         suspects=None,
         evidence=None,
         culprit=None,
-        difficulty="Medium"
+        solution=None,
+        difficulty="Medium",
+        case_type=None,
+        incident=None,
+        **kwargs
     ):
 
-        self.case_id = str(uuid4())
+        self.case_id = case_id or str(uuid4())
 
-        self.case_type = case_type
-        self.title = case_type
+        self.title = title or case_type or "Unknown Mystery"
+        self.case_type = case_type or self.title
+
+        self.description = description or incident or ""
+        self.incident = incident or self.description
 
         self.location = location
-        self.incident = incident
 
-        self.suspects = suspects or []
-        self.evidence = evidence or []
+        self.suspects = suspects if suspects is not None else []
+        self.evidence = evidence if evidence is not None else []
 
         self.culprit = culprit
-        self.difficulty = difficulty
+        self.solution = solution
 
+        self.difficulty = difficulty
         self.status = "Created"
 
         self.created_at = datetime.utcnow().isoformat()
@@ -42,27 +51,31 @@ class MysteryCase:
         self.collected_evidence = []
         self.interviewed_suspects = []
 
-        self.solution = None
         self.is_solved = False
+
+        # Preserve any additional fields supplied by other engines.
+        for key, value in kwargs.items():
+            setattr(self, key, value)
 
     def to_dict(self):
 
         return {
             "case_id": self.case_id,
-            "case_type": self.case_type,
             "title": self.title,
-            "location": self.location,
+            "case_type": self.case_type,
+            "description": self.description,
             "incident": self.incident,
+            "location": self.location,
             "suspects": self.suspects,
             "evidence": self.evidence,
             "culprit": self.culprit,
+            "solution": self.solution,
             "difficulty": self.difficulty,
             "status": self.status,
             "created_at": self.created_at,
             "updated_at": self.updated_at,
             "collected_evidence": self.collected_evidence,
             "interviewed_suspects": self.interviewed_suspects,
-            "solution": self.solution,
             "is_solved": self.is_solved
         }
 
