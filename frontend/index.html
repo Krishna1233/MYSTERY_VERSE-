@@ -1604,5 +1604,598 @@ function setupGameInteractions() {
 }
 
 
+// ============================================================
+//  AUDIO, CASE BOARD, LEVELS & FINAL STARTUP
+// ============================================================
+
+// ------------------------------------------------------------
+// HYBRID HORROR AUDIO ENGINE
+// Cinematic Drone + Haunted Atmosphere + Mystery SFX
+// ------------------------------------------------------------
+
+window.MVAudio = (() => {
+    let audioContext = null;
+    let masterGain = null;
+    let musicGain = null;
+    let sfxGain = null;
+    let musicEnabled = true;
+    let sfxEnabled = true;
+    let started = false;
+    let droneOscillators = [];
+    let windSource = null;
+    let windFilter = null;
+    let windGain = null;
+    let musicTimer = null;
+
+    function createNoiseBuffer() {
+        const buffer = audioContext.createBuffer(
+            1,
+            audioContext.sampleRate * 3,
+            audioContext.sampleRate
+        );
+
+        const data = buffer.getChannelData(0);
+
+        for (let i = 0; i < data.length; i++) {
+            data[i] = Math.random() * 2 - 1;
+        }
+
+        return buffer;
+    }
+
+    function createDrone() {
+        const frequencies = [38, 57, 76, 114];
+
+        frequencies.forEach((frequency, index) => {
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            const filter = audioContext.createBiquadFilter();
+
+            oscillator.type = index === 2 ? "triangle" : "sine";
+            oscillator.frequency.value = frequency;
+
+            filter.type = "lowpass";
+            filter.frequency.value = 180;
+
+            gain.gain.value = index === 0 ? 0.19 : 0.07;
+
+            oscillator.connect(filter);
+            filter.connect(gain);
+            gain.connect(musicGain);
+
+            oscillator.start();
+
+            droneOscillators.push({
+                oscillator,
+                gain,
+                baseFrequency: frequency,
+                index
+            });
+        });
+    }
+
+    function createWind() {
+        const noise = audioContext.createBufferSource();
+        noise.buffer = createNoiseBuffer();
+        noise.loop = true;
+
+        const filter = audioContext.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 350;
+
+        const gain = audioContext.createGain();
+        gain.gain.value = 0.10;
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(musicGain);
+
+        noise.start();
+
+        windSource = noise;
+        windFilter = filter;
+        windGain = gain;
+    }
+
+    function playTone(frequency, duration, type = "sine", volume = 0.12) {
+        if (!started || !sfxEnabled) return;
+
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(
+            frequency,
+            audioContext.currentTime
+        );
+
+        gain.gain.setValueAtTime(
+            volume,
+            audioContext.currentTime
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            audioContext.currentTime + duration
+        );
+
+        oscillator.connect(gain);
+        gain.connect(sfxGain);
+
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + duration);
+    }
+
+    function playNoise(duration = 0.6, volume = 0.12, frequency = 700) {
+        if (!started || !sfxEnabled) return;
+
+        const source = audioContext.createBufferSource();
+        source.buffer = createNoiseBuffer();
+
+        const filter = audioContext.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = frequency;
+
+        const gain = audioContext.createGain();
+        gain.gain.setValueAtTime(volume, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            audioContext.currentTime + duration
+        );
+
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(sfxGain);
+
+        source.start();
+        source.stop(audioContext.currentTime + duration);
+    }
+
+    function playSFX(type) {
+        if (!started || !sfxEnabled) return;
+
+        switch (type) {
+            case "clue":
+                playTone(660, 0.18, "sine", 0.12);
+                setTimeout(() => playTone(880, 0.35, "sine", 0.10), 130);
+                break;
+
+            case "inspect":
+                playNoise(0.22, 0.08, 1200);
+                break;
+
+            case "door":
+                playTone(75, 0.8, "sawtooth", 0.10);
+                playNoise(0.55, 0.10, 250);
+                break;
+
+            case "warning":
+                playTone(95, 0.7, "triangle", 0.17);
+                setTimeout(() => playTone(72, 0.8, "triangle", 0.15), 350);
+                break;
+
+            case "start":
+                playTone(110, 0.9, "sine", 0.12);
+                setTimeout(() => playTone(165, 1.1, "sine", 0.10), 350);
+                break;
+
+            default:
+                playTone(220, 0.2, "sine", 0.08);
+        }
+    }
+
+    function startMusic() {
+        if (!started || !musicEnabled) return;
+
+        createDrone();
+        createWind();
+
+        // Slowly change the drone frequencies for an eerie atmosphere.
+        musicTimer = setInterval(() => {
+            if (!started || !musicEnabled) return;
+
+            droneOscillators.forEach(item => {
+                const variation = 0.985 + Math.random() * 0.03;
+
+                item.oscillator.frequency.setTargetAtTime(
+                    item.baseFrequency * variation,
+                    audioContext.currentTime,
+                    2
+                );
+            });
+
+            if (windFilter) {
+                windFilter.frequency.setTargetAtTime(
+                    220 + Math.random() * 260,
+                    audioContext.currentTime,
+                    3
+                );
+            }
+        }, 5000);
+    }
+
+    function stopMusic() {
+        if (musicTimer) {
+            clearInterval(musicTimer);
+            musicTimer = null;
+        }
+
+        droneOscillators.forEach(item => {
+            try {
+                item.oscillator.stop();
+            } catch (error) {}
+        });
+
+        droneOscillators = [];
+
+        if (windSource) {
+            try {
+                windSource.stop();
+            } catch (error) {}
+        }
+
+        windSource = null;
+        windFilter = null;
+        windGain = null;
+    }
+
+    async function enable() {
+        if (started) {
+            if (audioContext.state === "suspended") {
+                await audioContext.resume();
+            }
+            return;
+        }
+
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioContextClass) {
+            showMessage("Audio is not supported by this browser.");
+            return;
+        }
+
+        audioContext = new AudioContextClass();
+
+        masterGain = audioContext.createGain();
+        musicGain = audioContext.createGain();
+        sfxGain = audioContext.createGain();
+
+        masterGain.gain.value = 0.8;
+        musicGain.gain.value = 0.55;
+        sfxGain.gain.value = 0.8;
+
+        musicGain.connect(masterGain);
+        sfxGain.connect(masterGain);
+        masterGain.connect(audioContext.destination);
+
+        started = true;
+
+        await audioContext.resume();
+
+        if (musicEnabled) startMusic();
+
+        playSFX("start");
+
+        showMessage("Horror audio activated. Stay alert...", 3000);
+
+        const startButton = $("mvAudioStart");
+        if (startButton) {
+            startButton.textContent = "AUDIO ON";
+        }
+    }
+
+    function toggleMusic() {
+        musicEnabled = !musicEnabled;
+
+        if (musicEnabled && started) {
+            startMusic();
+        } else {
+            stopMusic();
+        }
+
+        const button = $("mvMusicBtn");
+        if (button) {
+            button.textContent = musicEnabled ? "MUSIC: ON" : "MUSIC: OFF";
+        }
+    }
+
+    function toggleSFX() {
+        sfxEnabled = !sfxEnabled;
+
+        const button = $("mvSfxBtn");
+        if (button) {
+            button.textContent = sfxEnabled ? "SFX: ON" : "SFX: OFF";
+        }
+    }
+
+    function setVolume(value) {
+        if (masterGain) {
+            masterGain.gain.value = Number(value) / 100;
+        }
+    }
+
+    return {
+        enable,
+        toggleMusic,
+        toggleSFX,
+        setVolume,
+        playSFX
+    };
+})();
+
+// ------------------------------------------------------------
+// AUDIO BUTTONS
+// ------------------------------------------------------------
+
+$("mvAudioStart")?.addEventListener("click", () => {
+    window.MVAudio.enable();
+});
+
+$("mvMusicBtn")?.addEventListener("click", () => {
+    window.MVAudio.toggleMusic();
+});
+
+$("mvSfxBtn")?.addEventListener("click", () => {
+    window.MVAudio.toggleSFX();
+});
+
+$("mvVolume")?.addEventListener("input", event => {
+    window.MVAudio.setVolume(event.target.value);
+});
+
+// ------------------------------------------------------------
+// CASE BOARD
+// ------------------------------------------------------------
+
+function openCaseBoard() {
+    const title = "INVESTIGATION CASE BOARD";
+
+    let content = `
+        <h3>${escapeGameText(selectedLevel.title)}</h3>
+        <p><b>Location:</b> ${escapeGameText(selectedLevel.location)}</p>
+        <p><b>Evidence:</b> ${collectedEvidence.length} / ${selectedLevel.clues.length}</p>
+        <hr>
+        <h3>Collected Evidence</h3>
+    `;
+
+    if (collectedEvidence.length === 0) {
+        content += "<p>No evidence collected yet. Explore the room.</p>";
+    } else {
+        collectedEvidence.forEach((item, index) => {
+            content += `
+                <div class="evidence-entry">
+                    <b>${index + 1}. ${escapeGameText(item.name)}</b>
+                    <p>${escapeGameText(item.description)}</p>
+                </div>
+            `;
+        });
+    }
+
+    content += `
+        <hr>
+        <p>Collect all clues before making your final deduction.</p>
+    `;
+
+    openModal(title, content);
+}
+
+function openModal(title, content) {
+    const modal = $("modal");
+    const modalTitle = $("modalTitle");
+    const modalText = $("modalText");
+
+    if (!modal || !modalTitle || !modalText) return;
+
+    modalTitle.textContent = title;
+    modalText.innerHTML = content;
+    modal.style.display = "flex";
+}
+
+function closeModal() {
+    const modal = $("modal");
+    if (modal) modal.style.display = "none";
+}
+
+$("boardBtn")?.addEventListener("click", openCaseBoard);
+$("modalClose")?.addEventListener("click", closeModal);
+
+// Close modal by clicking its background.
+$("modal")?.addEventListener("click", event => {
+    if (event.target === $("modal")) {
+        closeModal();
+    }
+});
+
+// ------------------------------------------------------------
+// LEVEL SELECTION
+// ------------------------------------------------------------
+
+function renderLevels() {
+    const grid = $("levelGrid");
+    if (!grid) return;
+
+    grid.innerHTML = "";
+
+    LEVELS.forEach((level, index) => {
+        const button = document.createElement("button");
+
+        button.className =
+            "level-card" +
+            (selectedLevel.id === level.id ? " selected" : "");
+
+        button.innerHTML = `
+            <span class="level-number">CASE ${String(index + 1).padStart(2, "0")}</span>
+            <strong>${escapeGameText(level.title)}</strong>
+            <small>${escapeGameText(level.location)}</small>
+        `;
+
+        button.addEventListener("click", () => {
+            selectedLevel = level;
+
+            renderLevels();
+            updateSelectedInfo();
+
+            if (scene) {
+                loadSelectedRoom();
+            }
+        });
+
+        grid.appendChild(button);
+    });
+}
+
+function updateSelectedInfo() {
+    const info = $("selectedInfo");
+    if (!info) return;
+
+    info.innerHTML = `
+        <h3>${escapeGameText(selectedLevel.title)}</h3>
+        <p>${escapeGameText(selectedLevel.location)}</p>
+        <p>${selectedLevel.clues.length} evidence objects to discover.</p>
+    `;
+
+    const name = $("levelName");
+    if (name) name.textContent = selectedLevel.title;
+}
+
+// ------------------------------------------------------------
+// START INVESTIGATION
+// ------------------------------------------------------------
+
+function startInvestigation() {
+    if (!scene) {
+        if (!initializeGame()) {
+            showMessage("Unable to start the 3D game.");
+            return;
+        }
+    }
+
+    selectedLevel = selectedLevel || LEVELS[0];
+
+    loadSelectedRoom();
+
+    gameStarted = true;
+
+    const screen = $("levelScreen");
+    if (screen) screen.style.display = "none";
+
+    const toolbar = $("toolbar");
+    if (toolbar) toolbar.style.display = "flex";
+
+    const audioPanel = $("mvAudioPanel");
+    if (audioPanel) audioPanel.style.display = "flex";
+
+    if (window.MVAudio) {
+        window.MVAudio.playSFX("start");
+    }
+
+    showMessage(
+        "Investigation started: " + selectedLevel.title,
+        3500
+    );
+
+    window.dispatchEvent(
+        new CustomEvent("mysteryverse:levelSelected", {
+            detail: {
+                id: selectedLevel.id,
+                title: selectedLevel.title,
+                location: selectedLevel.location
+            }
+        })
+    );
+}
+
+$("startBtn")?.addEventListener("click", startInvestigation);
+
+// ------------------------------------------------------------
+// REOPEN LEVEL SELECTOR
+// ------------------------------------------------------------
+
+$("levelsBtn")?.addEventListener("click", () => {
+    renderLevels();
+    updateSelectedInfo();
+
+    const screen = $("levelScreen");
+    if (screen) screen.style.display = "flex";
+
+    gameStarted = false;
+});
+
+// ------------------------------------------------------------
+// STREAMLIT / PARENT WINDOW EVENT BRIDGE
+// ------------------------------------------------------------
+
+window.addEventListener("mysteryverse:evidenceCollected", event => {
+    window.parent.postMessage({
+        type: "MYSTERYVERSE_EVIDENCE",
+        data: event.detail
+    }, "*");
+});
+
+window.addEventListener("mysteryverse:levelSelected", event => {
+    window.parent.postMessage({
+        type: "MYSTERYVERSE_LEVEL",
+        data: event.detail
+    }, "*");
+});
+
+window.addEventListener("mysteryverse:allEvidenceCollected", event => {
+    window.parent.postMessage({
+        type: "MYSTERYVERSE_COMPLETE",
+        data: event.detail
+    }, "*");
+});
+
+// ------------------------------------------------------------
+// FINAL STARTUP
+// ------------------------------------------------------------
+
+function bootMysteryVerse() {
+    renderLevels();
+    updateSelectedInfo();
+
+    updateEvidenceUI();
+
+    // Create the 3D world immediately.
+    // This makes the room visible behind the level selection screen.
+    const initialized = initializeGame();
+
+    if (initialized) {
+        loadSelectedRoom();
+        setupGameInteractions();
+
+        // Keep rendering the room while the player chooses a level.
+        animate();
+    } else {
+        showMessage("3D engine failed to initialize.", 5000);
+    }
+
+    const screen = $("levelScreen");
+    if (screen) {
+        screen.style.display = "flex";
+    }
+
+    const toolbar = $("toolbar");
+    if (toolbar) toolbar.style.display = "none";
+
+    const audioPanel = $("mvAudioPanel");
+    if (audioPanel) audioPanel.style.display = "flex";
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootMysteryVerse);
+} else {
+    bootMysteryVerse();
+}
+
+// ============================================================
+// END OF MYSTERYVERSE INDEX.HTML
+// ============================================================
+
+</script>
+</body>
+</html>
+
 
 
