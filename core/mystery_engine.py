@@ -1,23 +1,10 @@
 
-from dataclasses import dataclass, field
-from typing import Optional, List, Dict
+from typing import Dict
 from copy import deepcopy
 
-
-@dataclass
-class MysteryCase:
-
-    case_id: str
-    title: str
-    description: str
-    location: str
-
-    suspects: List[str] = field(default_factory=list)
-    evidence: List[str] = field(default_factory=list)
-
-    solution: Optional[str] = None
-    culprit: Optional[str] = None
-    difficulty: str = "Medium"
+# IMPORTANT:
+# MysteryCase must be imported from one common file.
+from core.mystery_case import MysteryCase
 
 
 class MysteryEngine:
@@ -46,13 +33,15 @@ class MysteryEngine:
         if not isinstance(mystery_case, MysteryCase):
             raise TypeError("Expected a MysteryCase object.")
 
-        for field_name in [
+        required_fields = [
             "case_id",
             "title",
             "description",
             "location"
-        ]:
-            value = getattr(mystery_case, field_name)
+        ]
+
+        for field_name in required_fields:
+            value = getattr(mystery_case, field_name, None)
 
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(
@@ -71,21 +60,17 @@ class MysteryEngine:
         if not mystery_case.evidence:
             raise ValueError("At least one evidence item is required.")
 
-        if any(
-            not isinstance(item, str) or not item.strip()
-            for item in mystery_case.suspects
-        ):
-            raise ValueError(
-                "Every suspect must be a non-empty string."
-            )
+        for item in mystery_case.suspects:
+            if not isinstance(item, str) or not item.strip():
+                raise ValueError(
+                    "Every suspect must be a non-empty string."
+                )
 
-        if any(
-            not isinstance(item, str) or not item.strip()
-            for item in mystery_case.evidence
-        ):
-            raise ValueError(
-                "Every evidence item must be a non-empty string."
-            )
+        for item in mystery_case.evidence:
+            if not isinstance(item, str) or not item.strip():
+                raise ValueError(
+                    "Every evidence item must be a non-empty string."
+                )
 
         if mystery_case.solution is not None:
             if (
@@ -183,3 +168,4 @@ class MysteryEngine:
             "has_culprit": case.culprit is not None,
             "difficulty": case.difficulty
         }
+ 
