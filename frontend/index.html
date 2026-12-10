@@ -3,152 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MYSTERYVERSE | Dark Horror Investigation</title>
+<title>MYSTERYVERSE</title>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body, #game {
-  width: 100%; height: 100%; overflow: hidden;
-  background: #080606; color: #e5d7c5; font-family: Georgia, serif;
-}
-#game { position: relative; isolation: isolate; }
-#world { position: absolute; inset: 0; z-index: 0; background: #100b09; touch-action: none; }
-#world canvas { display: block; width: 100%; height: 100%; }
-#horrorShade {
-  position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,.65) 100%);
-}
-#hud {
-  position: absolute; top: 10px; left: 10px; right: 10px; z-index: 5;
-  display: flex; justify-content: space-between; gap: 8px; pointer-events: none;
-}
-.hud-card {
-  background: rgba(12,8,8,.92); border: 1px solid #713034;
-  padding: 9px 11px; border-radius: 4px; box-shadow: 0 3px 15px #000b;
-}
-.hud-title {
-  color: #c43c42; font-size: 14px; font-weight: bold;
-  letter-spacing: 3px; text-shadow: 0 0 10px #9b2025;
-}
-#levelName { color: #e8d8c4; font-size: 11px; margin-top: 5px; }
-#evidenceCount { color: #d7ad70; font-size: 12px; margin-top: 5px; }
-#toolbar {
-  position: absolute; top: 80px; right: 10px; z-index: 7;
-  display: none; flex-direction: column; gap: 6px;
-}
-button {
-  font-family: Georgia, serif; color: #eadbc8;
-  background: rgba(25,14,14,.96); border: 1px solid #79383a;
-  border-radius: 4px; padding: 10px 12px; font-size: 11px;
-  letter-spacing: 1px; cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-button:active { background: #651e22; transform: scale(.96); }
-.primary { background: #741b20; border-color: #c14b4d; color: white; }
-#inventory {
-  position: absolute; left: 10px; top: 140px; z-index: 5;
-  width: 165px; max-height: 28%; overflow-y: auto; padding: 10px;
-  background: rgba(10,7,7,.92); border: 1px solid #633033;
-  border-radius: 4px; font-size: 11px;
-}
-#inventory h3 { color: #d0a15f; font-size: 12px; margin-bottom: 8px; }
-.evidence-item, .evidence-entry {
-  padding: 7px; margin-top: 5px; background: #211515;
-  border-left: 3px solid #b43a3e;
-}
-.evidence-entry small { display: block; color: #b3a08e; margin-top: 4px; }
-#controls {
-  position: absolute; left: 10px; bottom: 15px; z-index: 8;
-  display: grid; grid-template-columns: 43px 43px 43px;
-  grid-template-rows: 43px 43px; gap: 5px;
-}
-.move-btn {
-  width: 43px; height: 43px; padding: 0; font-size: 18px;
-  background: rgba(15,10,10,.92);
-}
-#forward { grid-column: 2; grid-row: 1; }
-#left { grid-column: 1; grid-row: 2; }
-#backward { grid-column: 2; grid-row: 2; }
-#right { grid-column: 3; grid-row: 2; }
-#actionPanel { position: absolute; right: 10px; bottom: 16px; z-index: 8; }
-#inspectBtn {
-  padding: 15px 19px; background: #791d22;
-  border-color: #ce5555; font-weight: bold;
-}
-#message {
-  display: none; position: absolute; z-index: 12;
-  left: 50%; bottom: 90px; transform: translateX(-50%);
-  width: max-content; max-width: 85%; padding: 12px 15px;
-  background: rgba(12,7,7,.97); border: 1px solid #a13c40;
-  color: #ead9c5; font-size: 12px; text-align: center;
-}
-#message.show { display: block; }
-#levelScreen {
-  position: absolute; inset: 0; z-index: 20;
-  display: flex; align-items: center; justify-content: center;
-  padding: 14px; overflow-y: auto;
-  background: rgba(4,3,3,.78); backdrop-filter: blur(3px);
-}
-#levelBox {
-  width: min(850px,100%); max-height: 95%; overflow-y: auto;
-  padding: 18px; background: rgba(15,9,9,.96);
-  border: 1px solid #783438; box-shadow: 0 10px 45px #000d;
-}
-.logo {
-  color: #c43c42; font-size: 26px; font-weight: bold;
-  letter-spacing: 4px; text-align: center; text-shadow: 0 0 14px #781c20;
-}
-.subtitle {
-  margin: 8px 0 18px; text-align: center;
-  color: #b8a18d; font-size: 10px; letter-spacing: 2px;
-}
-#levelGrid {
-  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px;
-}
-.level-card {
-  min-height: 94px; padding: 11px; text-align: left;
-  background: linear-gradient(145deg,#291819,#100b0b); border: 1px solid #5d3032;
-}
-.level-card.selected {
-  background: linear-gradient(145deg,#542124,#211010);
-  border: 2px solid #bd4a4c; box-shadow: 0 0 12px #6d1d22;
-}
-.level-number { color: #c89b62; font-size: 10px; margin-bottom: 7px; }
-.level-card strong { display: block; color: #ead9c6; font-size: 12px; margin-bottom: 6px; }
-.level-card small { color: #b3a08e; font-size: 10px; }
-#selectedInfo {
-  margin: 13px 0; padding: 12px; background: #201414;
-  border-left: 3px solid #a13c40; color: #cdbba8; font-size: 12px; line-height: 1.6;
-}
-#startBtn { width: 100%; padding: 14px; font-size: 13px; letter-spacing: 2px; }
-#modal {
-  display: none; position: absolute; inset: 0; z-index: 30;
-  align-items: center; justify-content: center; padding: 18px; background: rgba(0,0,0,.88);
-}
-#modalBox {
-  width: min(430px,100%); max-height: 82%; overflow-y: auto;
-  padding: 18px; background: #170d0d; border: 1px solid #a04448;
-}
-#modalTitle { color: #d24c50; margin-bottom: 12px; }
-#modalText { color: #dfcebb; font-size: 13px; line-height: 1.7; white-space: pre-wrap; }
-#modalClose { width: 100%; margin-top: 15px; }
-#mvAudioPanel {
-  position: absolute; top: 145px; right: 10px; z-index: 9;
-  width: 145px; padding: 10px; background: rgba(12,7,7,.95);
-  border: 1px solid #793337; box-shadow: 0 3px 15px #000a; display: none;
-}
-#mvAudioPanel h3 { color: #c94a4d; font-size: 11px; letter-spacing: 1px; margin-bottom: 8px; }
-#mvAudioPanel button { width: 100%; margin-top: 5px; padding: 8px 5px; font-size: 10px; }
-#mvVolume { width: 100%; accent-color: #a83238; margin-top: 5px; }
-.audio-label { color: #c8a77d; font-size: 10px; margin-top: 9px; }
-@media(max-width:520px) {
-  .logo { font-size: 21px; }
-  #levelBox { padding: 12px; }
-  #levelGrid { gap: 7px; }
-  .level-card { padding: 9px; }
-  #inventory { width: 135px; }
-  #toolbar button { padding: 8px; font-size: 9px; }
-  .hud-card { padding: 7px 9px; }
-  #mvAudioPanel { width: 125px; top: 140px; }
-}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body,#game{width:100%;height:100%;overflow:hidden;background:#080606;color:#e5d7c5;font-family:Georgia,serif}
+#game{position:relative}
+#world{position:absolute;inset:0;z-index:0;background:#100b09;touch-action:none}
+#world canvas{display:block;width:100%;height:100%}
+#horrorShade{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.6) 100%)}
+#hud{position:absolute;top:10px;left:10px;right:10px;z-index:5;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.hud-card{background:rgba(12,8,8,.92);border:1px solid #713034;padding:8px 10px;border-radius:4px}
+.hud-title{color:#c43c42;font-size:13px;font-weight:bold;letter-spacing:2px}
+#levelName,#evidenceCount{font-size:11px;margin-top:4px;color:#d7ad70}
+#toolbar{position:absolute;top:78px;right:10px;z-index:7;display:none;flex-direction:column;gap:6px}
+button{font-family:Georgia,serif;color:#eadbc8;background:rgba(25,14,14,.96);border:1px solid #79383a;border-radius:4px;padding:10px 12px;font-size:11px;cursor:pointer}
+button:active{background:#651e22;transform:scale(.96)}
+.primary{background:#741b20;border-color:#c14b4d;color:#fff}
+#backBtn{background:#3a1518;border-color:#a04448;font-weight:bold}
+#inventory{position:absolute;left:10px;top:130px;z-index:5;width:150px;max-height:26%;overflow-y:auto;padding:8px;background:rgba(10,7,7,.92);border:1px solid #633033;border-radius:4px;font-size:11px}
+#inventory h3{color:#d0a15f;font-size:11px;margin-bottom:6px}
+.evidence-entry{padding:6px;margin-top:4px;background:#211515;border-left:3px solid #b43a3e}
+.evidence-entry small{display:block;color:#b3a08e;margin-top:3px}
+#controls{position:absolute;left:10px;bottom:15px;z-index:8;display:grid;grid-template-columns:42px 42px 42px;grid-template-rows:42px 42px;gap:5px}
+.move-btn{width:42px;height:42px;padding:0;font-size:16px;background:rgba(15,10,10,.92)}
+#forward{grid-column:2;grid-row:1}
+#left{grid-column:1;grid-row:2}
+#backward{grid-column:2;grid-row:2}
+#right{grid-column:3;grid-row:2}
+#actionPanel{position:absolute;right:10px;bottom:16px;z-index:8}
+#inspectBtn{padding:14px 18px;background:#791d22;border-color:#ce5555;font-weight:bold}
+#message{display:none;position:absolute;z-index:12;left:50%;bottom:90px;transform:translateX(-50%);max-width:85%;padding:10px 14px;background:rgba(12,7,7,.97);border:1px solid #a13c40;color:#ead9c5;font-size:12px;text-align:center}
+#message.show{display:block}
+#levelScreen{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:12px;overflow-y:auto;background:rgba(4,3,3,.82)}
+#levelBox{width:min(820px,100%);max-height:95%;overflow-y:auto;padding:16px;background:rgba(15,9,9,.96);border:1px solid #783438}
+.logo{color:#c43c42;font-size:24px;font-weight:bold;letter-spacing:3px;text-align:center}
+.subtitle{margin:6px 0 14px;text-align:center;color:#b8a18d;font-size:10px;letter-spacing:2px}
+#levelGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.level-card{min-height:84px;padding:10px;text-align:left;background:linear-gradient(145deg,#291819,#100b0b);border:1px solid #5d3032}
+.level-card.selected{background:linear-gradient(145deg,#542124,#211010);border:2px solid #bd4a4c}
+.level-number{color:#c89b62;font-size:10px;margin-bottom:5px}
+.level-card strong{display:block;color:#ead9c6;font-size:12px;margin-bottom:4px}
+.level-card small{color:#b3a08e;font-size:10px}
+#selectedInfo{margin:12px 0;padding:10px;background:#201414;border-left:3px solid #a13c40;color:#cdbba8;font-size:12px;line-height:1.5}
+#startBtn{width:100%;padding:13px;font-size:13px;letter-spacing:2px}
+#modal{display:none;position:absolute;inset:0;z-index:30;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.88)}
+#modalBox{width:min(400px,100%);max-height:80%;overflow-y:auto;padding:16px;background:#170d0d;border:1px solid #a04448}
+#modalTitle{color:#d24c50;margin-bottom:10px}
+#modalText{color:#dfcebb;font-size:13px;line-height:1.6}
+#modalClose{width:100%;margin-top:12px}
+#mvAudioPanel{position:absolute;top:140px;right:10px;z-index:9;width:130px;padding:8px;background:rgba(12,7,7,.95);border:1px solid #793337;display:none}
+#mvAudioPanel h3{color:#c94a4d;font-size:10px;margin-bottom:6px}
+#mvAudioPanel button{width:100%;margin-top:4px;padding:7px 4px;font-size:10px}
+#mvVolume{width:100%;accent-color:#a83238;margin-top:4px}
+.audio-label{color:#c8a77d;font-size:10px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -168,13 +75,14 @@ button:active { background: #651e22; transform: scale(.96); }
   </div>
 
   <div id="toolbar">
+    <button id="backBtn">← BACK</button>
     <button id="boardBtn">CASE BOARD</button>
     <button id="levelsBtn">LEVELS</button>
   </div>
 
   <div id="inventory">
-    <h3>RECOVERED EVIDENCE</h3>
-    <div id="evidenceList">No evidence found</div>
+    <h3>EVIDENCE</h3>
+    <div id="evidenceList">No evidence yet</div>
   </div>
 
   <div id="controls">
@@ -184,16 +92,14 @@ button:active { background: #651e22; transform: scale(.96); }
     <button class="move-btn" id="right">▶</button>
   </div>
 
-  <div id="actionPanel">
-    <button id="inspectBtn">INSPECT</button>
-  </div>
+  <div id="actionPanel"><button id="inspectBtn">INSPECT</button></div>
 
   <div id="mvAudioPanel">
-    <h3>HORROR AUDIO</h3>
+    <h3>AUDIO</h3>
     <button id="mvAudioStart">START AUDIO</button>
     <button id="mvMusicBtn">MUSIC: ON</button>
-    <button id="mvSfxBtn">EFFECTS: ON</button>
-    <div class="audio-label">MASTER VOLUME</div>
+    <button id="mvSfxBtn">SFX: ON</button>
+    <div class="audio-label">VOLUME</div>
     <input id="mvVolume" type="range" min="0" max="100" value="45">
   </div>
 
@@ -219,869 +125,585 @@ button:active { background: #651e22; transform: scale(.96); }
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="./environment_system.js"></script>
 <script>
 "use strict";
+function MysteryEnvironmentSystem(scene, THREE) {
+  this.scene = scene; this.THREE = THREE; this.group = null; this.currentLevel = null;
+}
+MysteryEnvironmentSystem.prototype.clear = function () {
+  if (!this.group) return;
+  this.scene.remove(this.group);
+  this.group.traverse(function (o) {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) {
+      if (Array.isArray(o.material)) o.material.forEach(function (m) { m.dispose(); });
+      else o.material.dispose();
+    }
+  });
+  this.group = null;
+};
+MysteryEnvironmentSystem.prototype.setLevel = function (levelId) {
+  var THREE = this.THREE;
+  this.clear();
+  this.currentLevel = levelId || "mansion";
+  this.group = new THREE.Group();
+
+  var themes = {
+    mansion:{wall:0x552222,floor:0x331818,accent:0xff5555,fog:0x1a0a0a,light:0xff6666},
+    museum:{wall:0x4a3a22,floor:0x3a2e1a,accent:0xffcc66,fog:0x161208,light:0xffd27a},
+    train:{wall:0x223044,floor:0x1a2433,accent:0x66aaff,fog:0x0a121c,light:0x88bbff},
+    office:{wall:0x1e3340,floor:0x1a2a33,accent:0x44ccee,fog:0x0a141a,light:0x66ddff},
+    laboratory:{wall:0x1a3330,floor:0x14302c,accent:0x33ffcc,fog:0x0a1814,light:0x66ffdd},
+    temple:{wall:0x4a3520,floor:0x332618,accent:0xffb84a,fog:0x181008,light:0xffcc66},
+    forest:{wall:0x1a3320,floor:0x142818,accent:0x55cc44,fog:0x0a180c,light:0x77dd55},
+    hospital:{wall:0x2a4040,floor:0x223333,accent:0x88eeee,fog:0x0e1818,light:0xaaffff},
+    prison:{wall:0x333333,floor:0x222222,accent:0xaaaaaa,fog:0x111111,light:0xcccccc},
+    bunker:{wall:0x3a3020,floor:0x2a2418,accent:0xffaa44,fog:0x141008,light:0xffbb55}
+  };
+  var t = themes[this.currentLevel] || themes.mansion;
+
+  if (this.scene.background && this.scene.background.setHex) this.scene.background.setHex(t.fog);
+  if (this.scene.fog) {
+    this.scene.fog.color.setHex(t.fog);
+    if (this.scene.fog.density !== undefined) this.scene.fog.density = 0.02;
+  }
+
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(18,20),
+    new THREE.MeshStandardMaterial({color:t.floor,roughness:0.9}));
+  floor.rotation.x = -Math.PI/2; this.group.add(floor);
+
+  var ceiling = new THREE.Mesh(new THREE.PlaneGeometry(18,20),
+    new THREE.MeshStandardMaterial({color:0x080606}));
+  ceiling.rotation.x = Math.PI/2; ceiling.position.y = 4.5; this.group.add(ceiling);
+
+  var wallMat = new THREE.MeshStandardMaterial({
+    color:t.wall, roughness:0.85, emissive:t.wall, emissiveIntensity:0.15
+  });
+  var back = new THREE.Mesh(new THREE.PlaneGeometry(18,4.5), wallMat);
+  back.position.set(0,2.25,-10); this.group.add(back);
+  var front = new THREE.Mesh(new THREE.PlaneGeometry(18,4.5), wallMat.clone());
+  front.rotation.y = Math.PI; front.position.set(0,2.25,8); this.group.add(front);
+  var left = new THREE.Mesh(new THREE.PlaneGeometry(20,4.5), wallMat.clone());
+  left.rotation.y = Math.PI/2; left.position.set(-9,2.25,-1); this.group.add(left);
+  var right = new THREE.Mesh(new THREE.PlaneGeometry(20,4.5), wallMat.clone());
+  right.rotation.y = -Math.PI/2; right.position.set(9,2.25,-1); this.group.add(right);
+
+  var accentMat = new THREE.MeshStandardMaterial({
+    color:t.accent, roughness:0.5, metalness:0.3, emissive:t.accent, emissiveIntensity:0.35
+  });
+  var self = this;
+  function box(x,y,z,w,h,d){
+    var m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), accentMat);
+    m.position.set(x,y,z); self.group.add(m);
+  }
+  box(-5.5,1.2,-6,1.6,2.4,1.2); box(5.5,1.2,-6,1.6,2.4,1.2);
+  box(-5.5,0.8,2,1.8,1.6,1.4); box(5.5,0.8,2,1.8,1.6,1.4);
+  box(0,0.55,-8,5,1.1,1.2); box(0,0.5,-2,2.6,1.0,1.4);
+
+  var l1 = new THREE.PointLight(t.light,1.8,18); l1.position.set(0,3.4,-1); this.group.add(l1);
+  var l2 = new THREE.PointLight(t.light,1.0,12); l2.position.set(-4,2.8,-4); this.group.add(l2);
+  var l3 = new THREE.PointLight(0xff3344,0.8,11); l3.position.set(4,2.6,-5); this.group.add(l3);
+
+  var ring = new THREE.Mesh(new THREE.TorusGeometry(2.4,0.06,8,48),
+    new THREE.MeshBasicMaterial({color:t.accent,transparent:true,opacity:0.7}));
+  ring.rotation.x = -Math.PI/2; ring.position.y = 0.04; this.group.add(ring);
+
+  this.scene.add(this.group);
+  if (typeof showMessage === "function") showMessage("ENV: " + this.currentLevel.toUpperCase(), 1800);
+  return {success:true, level:this.currentLevel};
+};
+window.MysteryEnvironmentSystem = MysteryEnvironmentSystem;
 
 const LEVELS = [
-  { id: 1, name: "The Missing Artifact", location: "Forgotten Museum",
-    description: "An ancient artifact has vanished from a secured museum display.",
-    env: "museum",
-    clues: [
-      ["Broken Glass", "Broken glass fragments near the empty display."],
-      ["Security Log", "A suspicious entry in the museum security record."],
-      ["Footprint", "A muddy footprint near the exhibition entrance."],
-      ["Display Lock", "Signs of interference on the display lock."],
-      ["Hidden Note", "A folded note hidden behind a display cabinet."],
-      ["Camera Record", "An unusual gap in the security camera recording."]
-    ]},
-  { id: 2, name: "The Locked Room", location: "Abandoned Mansion",
-    description: "A person disappeared from a locked room with no clear exit.",
-    env: "mansion",
-    clues: [
-      ["Broken Clock", "A stopped clock with a damaged mechanism."],
-      ["Hidden Key", "A small key underneath an old carpet."],
-      ["Window Scratch", "Fresh scratches on the window frame."],
-      ["Old Letter", "A letter hidden inside a drawer."],
-      ["Dust Trail", "An unusual trail through the dusty room."],
-      ["Secret Panel", "A concealed wall panel behind a portrait."]
-    ]},
-  { id: 3, name: "The Midnight Train", location: "Old Railway Station",
-    description: "A confidential briefcase disappeared during a midnight journey.",
-    env: "train",
-    clues: [
-      ["Ticket Stub", "A torn railway ticket under a passenger seat."],
-      ["Cabin Key", "A cabin key found near the corridor."],
-      ["Luggage Tag", "A luggage tag with an unfamiliar number."],
-      ["Train Schedule", "A marked section in the train timetable."],
-      ["Passenger Note", "A handwritten note from an unknown passenger."],
-      ["Platform Record", "An unusual entry in the platform register."]
-    ]},
-  { id: 4, name: "The Hidden Laboratory", location: "Underground Research Facility",
-    description: "A secret experiment file vanished from a restricted laboratory.",
-    env: "laboratory",
-    clues: [
-      ["Research File", "A torn page from the restricted research file."],
-      ["Chemical Sample", "An unidentified chemical sample."],
-      ["Access Card", "A damaged laboratory access card."],
-      ["Broken Monitor", "A monitor showing a deleted experiment record."],
-      ["Lab Journal", "A scientist's handwritten laboratory journal."],
-      ["Security Chip", "A security chip recovered near the main terminal."]
-    ]},
-  { id: 5, name: "The Vanishing Painting", location: "Royal Art Gallery",
-    description: "A rare painting disappeared during a private exhibition.",
-    env: "museum",
-    clues: [
-      ["Empty Frame", "An empty frame with unusual marks."],
-      ["Paint Fragment", "A small fragment of unusual paint."],
-      ["Visitor List", "A visitor list with a suspicious entry."],
-      ["Gallery Key", "A gallery key found near the storage room."],
-      ["Restoration Note", "A restoration note with missing information."],
-      ["Hidden Sketch", "A hidden sketch behind another painting."]
-    ]},
-  { id: 6, name: "The Mountain Disappearance", location: "Mountain Guest House",
-    description: "A guest disappeared during a severe mountain storm.",
-    env: "forest",
-    clues: [
-      ["Wet Footprint", "Wet footprints near the back entrance."],
-      ["Guest Register", "A guest register with an altered name."],
-      ["Broken Compass", "A broken compass near the staircase."],
-      ["Room Key", "A room key found near the fireplace."],
-      ["Weather Report", "A weather report with a suspicious correction."],
-      ["Travel Map", "A marked mountain trail on an old map."]
-    ]},
-  { id: 7, name: "The Silent Library", location: "Ancient City Library",
-    description: "A rare manuscript disappeared from a locked archive.",
-    env: "temple",
-    clues: [
-      ["Old Manuscript", "A page from the missing manuscript."],
-      ["Library Card", "A library card with a strange signature."],
-      ["Dusty Shelf", "A disturbed patch of dust on the shelf."],
-      ["Archive Record", "A missing entry in the archive record."],
-      ["Hidden Bookmark", "A bookmark containing a coded message."],
-      ["Research Note", "A research note left near the reading desk."]
-    ]},
-  { id: 8, name: "The Corporate Secret", location: "Glass Tower Office",
-    description: "A confidential business proposal vanished before an important meeting.",
-    env: "office",
-    clues: [
-      ["Confidential File", "A confidential proposal with missing pages."],
-      ["Access Record", "An unusual office access record."],
-      ["USB Drive", "A USB drive found near the conference table."],
-      ["Meeting Note", "A suspicious meeting note."],
-      ["Email Printout", "A printed email with an unusual timestamp."],
-      ["Cabinet Key", "A key recovered near the director's desk."]
-    ]},
-  { id: 9, name: "The Deserted Lighthouse", location: "Coastal Lighthouse",
-    description: "A lighthouse keeper disappeared after a strange distress signal.",
-    env: "bunker",
-    clues: [
-      ["Signal Log", "A strange signal recorded in the lighthouse log."],
-      ["Broken Lens", "A broken piece of the lighthouse lens."],
-      ["Keeper Journal", "A journal containing an unfinished entry."],
-      ["Radio Record", "An unusual radio transmission record."],
-      ["Wet Rope", "A wet rope near the lower platform."],
-      ["Coastal Map", "A marked location on the coastal map."]
-    ]},
-  { id: 10, name: "The Forgotten Photograph", location: "Historic Photography Studio",
-    description: "An important photograph disappeared from a historic studio.",
-    env: "hospital",
-    clues: [
-      ["Old Photograph", "A damaged photograph found in a drawer."],
-      ["Film Roll", "An undeveloped film roll."],
-      ["Studio Ledger", "An unusual entry in the studio ledger."],
-      ["Camera Plate", "A camera plate with unexplained markings."],
-      ["Darkroom Note", "A note found inside the darkroom."],
-      ["Hidden Negative", "A hidden photographic negative."]
-    ]}
+  {id:1,title:"The Missing Artifact",location:"Forgotten Museum",env:"museum",
+   description:"An ancient artifact vanished from a secured display.",
+   clues:[["Broken Glass","Glass fragments near the empty display."],["Security Log","Suspicious security entry."],["Footprint","Muddy footprint at entrance."],["Display Lock","Interference on the lock."],["Hidden Note","Note behind a cabinet."],["Camera Record","Gap in camera recording."]]},
+  {id:2,title:"The Locked Room",location:"Abandoned Mansion",env:"mansion",
+   description:"A person disappeared from a locked room.",
+   clues:[["Broken Clock","Stopped clock, damaged mechanism."],["Hidden Key","Key under the carpet."],["Window Scratch","Fresh scratches on frame."],["Old Letter","Letter inside a drawer."],["Dust Trail","Trail through dusty room."],["Secret Panel","Panel behind a portrait."]]},
+  {id:3,title:"The Midnight Train",location:"Old Railway Station",env:"train",
+   description:"A briefcase disappeared during a midnight journey.",
+   clues:[["Ticket Stub","Torn ticket under a seat."],["Cabin Key","Key near the corridor."],["Luggage Tag","Unfamiliar luggage number."],["Train Schedule","Marked timetable section."],["Passenger Note","Note from unknown passenger."],["Platform Record","Unusual platform entry."]]},
+  {id:4,title:"The Hidden Laboratory",location:"Underground Facility",env:"laboratory",
+   description:"A secret experiment file vanished.",
+   clues:[["Research File","Torn research page."],["Chemical Sample","Unidentified sample."],["Access Card","Damaged lab access card."],["Broken Monitor","Deleted experiment record."],["Lab Journal","Scientist's journal."],["Security Chip","Chip near main terminal."]]},
+  {id:5,title:"The Vanishing Painting",location:"Royal Art Gallery",env:"museum",
+   description:"A rare painting disappeared at a private show.",
+   clues:[["Empty Frame","Frame with unusual marks."],["Paint Fragment","Strange paint fragment."],["Visitor List","Suspicious visitor entry."],["Gallery Key","Key near storage."],["Restoration Note","Note with missing info."],["Hidden Sketch","Sketch behind another painting."]]},
+  {id:6,title:"Mountain Disappearance",location:"Mountain Guest House",env:"forest",
+   description:"A guest vanished during a storm.",
+   clues:[["Wet Footprint","Wet prints at back door."],["Guest Register","Altered guest name."],["Broken Compass","Compass near stairs."],["Room Key","Key near fireplace."],["Weather Report","Suspicious correction."],["Travel Map","Marked mountain trail."]]},
+  {id:7,title:"The Silent Library",location:"Ancient City Library",env:"temple",
+   description:"A rare manuscript disappeared from archive.",
+   clues:[["Old Manuscript","Page from missing text."],["Library Card","Strange signature."],["Dusty Shelf","Disturbed dust patch."],["Archive Record","Missing archive entry."],["Hidden Bookmark","Coded bookmark."],["Research Note","Note at reading desk."]]},
+  {id:8,title:"The Corporate Secret",location:"Glass Tower Office",env:"office",
+   description:"A proposal vanished before a meeting.",
+   clues:[["Confidential File","Proposal with missing pages."],["Access Record","Unusual access log."],["USB Drive","Drive near conference table."],["Meeting Note","Suspicious note."],["Email Printout","Odd timestamp email."],["Cabinet Key","Key near director desk."]]},
+  {id:9,title:"Deserted Lighthouse",location:"Coastal Lighthouse",env:"bunker",
+   description:"Keeper disappeared after a distress signal.",
+   clues:[["Signal Log","Strange lighthouse signal."],["Broken Lens","Broken lens piece."],["Keeper Journal","Unfinished journal entry."],["Radio Record","Unusual transmission."],["Wet Rope","Rope on lower platform."],["Coastal Map","Marked coastal point."]]},
+  {id:10,title:"Forgotten Photograph",location:"Photo Studio",env:"hospital",
+   description:"An important photograph disappeared.",
+   clues:[["Old Photograph","Damaged photo in drawer."],["Film Roll","Undeveloped film."],["Studio Ledger","Unusual ledger entry."],["Camera Plate","Marked camera plate."],["Darkroom Note","Note in darkroom."],["Hidden Negative","Hidden negative."]]}
 ];
-
-LEVELS.forEach(l => { l.title = l.name; });
 
 let selectedLevel = LEVELS[0];
 let collectedEvidence = [];
 let evidenceObjects = [];
 let evidenceGroup = null;
-
-let scene = null;
-let camera = null;
-let renderer = null;
-let clock = null;
-let player = null;
-let raycaster = null;
-
-let yaw = 0;
-let pitch = 0;
-let gameStarted = false;
-let keys = {};
-let animationFrame = null;
-let lookPointerActive = false;
-let lastPointerX = 0;
-let lastPointerY = 0;
-let movementSpeed = 4.2;
-let evidencePulseTime = 0;
-
+let scene, camera, renderer, clock, player, raycaster;
+let yaw = 0, pitch = 0, gameStarted = false;
+let keys = {}, animationFrame = null;
+let lookPointerActive = false, lastPointerX = 0, lastPointerY = 0;
+let movementSpeed = 4.2, evidencePulseTime = 0;
 const $ = id => document.getElementById(id);
 
 function changeMysteryEnvironment(levelId) {
   if (!window.mysteryEnvironment) return;
   window.mysteryEnvironment.setLevel(levelId);
-  console.log("Environment Changed:", levelId);
+}
+
+function showMessage(msg, duration) {
+  duration = duration || 2600;
+  var box = $("message");
+  if (!box) return;
+  box.textContent = msg;
+  box.classList.add("show");
+  if (showMessage.hideTimer) clearTimeout(showMessage.hideTimer);
+  showMessage.hideTimer = setTimeout(function () { box.classList.remove("show"); }, duration);
+}
+function escapeGameText(v) {
+  return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c];
+  });
+}
+function updateEvidenceUI() {
+  var count = collectedEvidence.length, total = selectedLevel.clues.length;
+  var countBox = $("evidenceCount");
+  if (countBox) countBox.textContent = "Evidence: " + count + " / " + total;
+  var list = $("evidenceList");
+  if (!list) return;
+  list.innerHTML = "";
+  if (!count) {
+    list.innerHTML = "<div>No evidence yet. Explore.</div>";
+    return;
+  }
+  collectedEvidence.forEach(function (item) {
+    var e = document.createElement("div");
+    e.className = "evidence-entry";
+    e.innerHTML = "<strong>" + escapeGameText(item.name) + "</strong><small>" + escapeGameText(item.description) + "</small>";
+    list.appendChild(e);
+  });
 }
 
 function initializeGame() {
-  if (typeof THREE === "undefined") {
-    showMessage("3D engine could not load. Check your internet connection.");
-    return false;
-  }
-
-  const world = $("world");
-  if (!world) return false;
+  if (typeof THREE === "undefined") { showMessage("3D engine failed to load."); return false; }
+  var world = $("world"); if (!world) return false;
 
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x100a09);
-  scene.fog = new THREE.FogExp2(0x100a09, 0.035);
+  scene.fog = new THREE.FogExp2(0x100a09, 0.02);
 
-  // Environment system connect
-  window.mysteryEnvironment = null;
-  if (typeof MysteryEnvironmentSystem !== "undefined") {
-    window.mysteryEnvironment = new MysteryEnvironmentSystem(scene, THREE);
-    window.mysteryEnvironment.setLevel(selectedLevel.env || "mansion");
-  } else {
-    console.warn("MysteryEnvironmentSystem not found. Check environment_system.js");
-  }
+  window.mysteryEnvironment = new MysteryEnvironmentSystem(scene, THREE);
+  window.mysteryEnvironment.setLevel(selectedLevel.env || "mansion");
 
-  camera = new THREE.PerspectiveCamera(
-    70, world.clientWidth / Math.max(1, world.clientHeight), 0.1, 100
-  );
+  camera = new THREE.PerspectiveCamera(70, world.clientWidth / Math.max(1, world.clientHeight), 0.1, 100);
   camera.position.set(0, 1.65, 5);
 
-  renderer = new THREE.WebGLRenderer({
-    antialias: false, alpha: false, powerPreference: "low-power"
-  });
+  renderer = new THREE.WebGLRenderer({antialias:false, powerPreference:"low-power"});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(world.clientWidth, world.clientHeight);
-  renderer.shadowMap.enabled = false;
-  if (renderer.outputColorSpace !== undefined) {
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-  }
   world.appendChild(renderer.domElement);
 
   clock = new THREE.Clock();
   raycaster = new THREE.Raycaster();
-
   player = new THREE.Group();
   player.position.set(0, 0, 5);
   scene.add(player);
 
-  const ambient = new THREE.AmbientLight(0x75605a, 0.42);
-  scene.add(ambient);
+  scene.add(new THREE.AmbientLight(0x75605a, 0.45));
+  var moon = new THREE.DirectionalLight(0x8b9aaa, 0.5); moon.position.set(-5, 9, 4); scene.add(moon);
+  var red = new THREE.PointLight(0x9d1720, 1.1, 18); red.position.set(0, 3.5, 0); scene.add(red);
 
-  const moonLight = new THREE.DirectionalLight(0x8b9aaa, 0.48);
-  moonLight.position.set(-5, 9, 4);
-  scene.add(moonLight);
-
-  const redLight = new THREE.PointLight(0x9d1720, 1.2, 18);
-  redLight.position.set(0, 3.5, 0);
-  scene.add(redLight);
-
-  const warmLight = new THREE.PointLight(0xa76a35, 0.55, 12);
-  warmLight.position.set(-4, 2.2, -3);
-  scene.add(warmLight);
-
-  window.addEventListener("resize", resizeGame);
+  window.addEventListener("resize", function () {
+    if (!camera || !renderer) return;
+    var w = world.clientWidth, h = world.clientHeight;
+    if (!w || !h) return;
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  });
   return true;
-}
-
-function resizeGame() {
-  if (!camera || !renderer) return;
-  const world = $("world");
-  const width = world.clientWidth;
-  const height = world.clientHeight;
-  if (!width || !height) return;
-  camera.aspect = width / height;
-  camera.updateProjectionMatrix();
-  renderer.setSize(width, height);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-}
-
-function showMessage(message, duration = 2600) {
-  const messageBox = $("message");
-  if (!messageBox) return;
-  messageBox.textContent = message;
-  messageBox.classList.add("show");
-  if (showMessage.hideTimer) clearTimeout(showMessage.hideTimer);
-  showMessage.hideTimer = setTimeout(() => {
-    messageBox.classList.remove("show");
-  }, duration);
-}
-
-function escapeGameText(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
-  }[c]));
-}
-
-function updateEvidenceUI() {
-  const count = collectedEvidence.length;
-  const total = selectedLevel.clues.length;
-
-  const countBox = $("evidenceCount");
-  if (countBox) countBox.textContent = "Evidence: " + count + " / " + total;
-
-  const list = $("evidenceList");
-  if (!list) return;
-
-  list.innerHTML = "";
-  if (count === 0) {
-    list.innerHTML = '<div class="empty-evidence">No evidence collected yet. Explore the room.</div>';
-  } else {
-    collectedEvidence.forEach(item => {
-      const entry = document.createElement("div");
-      entry.className = "evidence-entry";
-      entry.innerHTML =
-        "<strong>" + escapeGameText(item.name) + "</strong>" +
-        "<small>" + escapeGameText(item.description) + "</small>";
-      list.appendChild(entry);
-    });
-  }
 }
 
 function clearEvidenceObjects() {
   if (evidenceGroup && scene) {
     scene.remove(evidenceGroup);
-    evidenceGroup.traverse(object => {
-      if (object.geometry) object.geometry.dispose();
-      if (object.material) {
-        if (Array.isArray(object.material)) object.material.forEach(m => m.dispose());
-        else object.material.dispose();
+    evidenceGroup.traverse(function (o) {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) {
+        if (Array.isArray(o.material)) o.material.forEach(function (m) { m.dispose(); });
+        else o.material.dispose();
       }
     });
   }
-  evidenceGroup = null;
-  evidenceObjects = [];
+  evidenceGroup = null; evidenceObjects = [];
 }
 
 function createEvidenceObjects() {
   if (!scene || !selectedLevel) return;
   clearEvidenceObjects();
-
   evidenceGroup = new THREE.Group();
-  evidenceGroup.name = "MYSTERYVERSE_EVIDENCE_GROUP";
+  var positions = [[0,0.85,1.2],[-2,0.85,-1],[2,0.85,-1],[-3.3,0.85,-4],[3.3,0.85,-4],[0,0.85,-6]];
+  var colors = [0xff3b32,0xffb347,0xd7d0c5,0xb33b35,0xff7043,0xf0c27b];
 
-  const positions = [
-    [0, 0.85, 1.2], [-2.0, 0.85, -1.0], [2.0, 0.85, -1.0],
-    [-3.3, 0.85, -4.0], [3.3, 0.85, -4.0], [0, 0.85, -6.0]
-  ];
-  const clueColors = [0xff3b32, 0xffb347, 0xd7d0c5, 0xb33b35, 0xff7043, 0xf0c27b];
-
-  selectedLevel.clues.forEach((clue, index) => {
-    const clueName = Array.isArray(clue) ? clue[0] : clue.name;
-    const clueDescription = Array.isArray(clue) ? clue[1] : clue.description;
-    const position = positions[index % positions.length];
-    const color = clueColors[index % clueColors.length];
-
-    const clueObject = new THREE.Group();
-    clueObject.name = "evidence_" + index;
-
-    const core = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(0.19, 1),
-      new THREE.MeshStandardMaterial({
-        color, emissive: color, emissiveIntensity: 1.4, roughness: 0.35, metalness: 0.2
-      })
-    );
-    core.position.y = 0.28;
-    clueObject.add(core);
-
-    const base = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.31, 0.38, 0.12, 16),
-      new THREE.MeshStandardMaterial({ color: 0x282321, metalness: 0.55, roughness: 0.55 })
-    );
-    base.position.y = 0.06;
-    clueObject.add(base);
-
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(0.34, 0.025, 8, 28),
-      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85 })
-    );
-    ring.rotation.x = Math.PI / 2;
-    ring.position.y = 0.14;
-    clueObject.add(ring);
-
-    const clueLight = new THREE.PointLight(color, 0.9, 3.2);
-    clueLight.position.set(0, 0.65, 0);
-    clueObject.add(clueLight);
-
-    clueObject.position.set(position[0], position[1], position[2]);
-    clueObject.userData.mysteryverse = {
-      interactive: true, evidence: true,
-      evidenceId: "clue_" + selectedLevel.id + "_" + index,
-      index, name: String(clueName || ("Evidence " + (index + 1))),
-      description: String(clueDescription || "A clue discovered at the scene.")
+  selectedLevel.clues.forEach(function (clue, i) {
+    var name = clue[0], desc = clue[1], pos = positions[i % 6], color = colors[i % 6];
+    var obj = new THREE.Group();
+    var core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.19,1),
+      new THREE.MeshStandardMaterial({color:color,emissive:color,emissiveIntensity:1.4,roughness:0.35}));
+    core.position.y = 0.28; obj.add(core);
+    var base = new THREE.Mesh(new THREE.CylinderGeometry(0.31,0.38,0.12,16),
+      new THREE.MeshStandardMaterial({color:0x282321,metalness:0.5,roughness:0.55}));
+    base.position.y = 0.06; obj.add(base);
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(0.34,0.025,8,28),
+      new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:0.85}));
+    ring.rotation.x = Math.PI/2; ring.position.y = 0.14; obj.add(ring);
+    var light = new THREE.PointLight(color, 0.9, 3.2); light.position.set(0,0.65,0); obj.add(light);
+    obj.position.set(pos[0], pos[1], pos[2]);
+    obj.userData.mysteryverse = {
+      interactive:true, evidence:true,
+      evidenceId:"clue_"+selectedLevel.id+"_"+i,
+      name:name, description:desc
     };
-
-    evidenceGroup.add(clueObject);
-    evidenceObjects.push(clueObject);
+    evidenceGroup.add(obj); evidenceObjects.push(obj);
   });
-
   scene.add(evidenceGroup);
 }
 
 function loadSelectedRoom() {
   if (!scene || !selectedLevel) return;
-
   clearEvidenceObjects();
   changeMysteryEnvironment(selectedLevel.env || "mansion");
   createEvidenceObjects();
-
   collectedEvidence = [];
   updateEvidenceUI();
-
-  if (player) player.position.set(0, 0, 5);
+  if (player) player.position.set(0,0,5);
   yaw = 0; pitch = 0;
-  if (camera) camera.rotation.set(0, 0, 0);
-
-  showMessage(selectedLevel.title + " — Investigation scene loaded.", 3000);
+  if (camera) camera.rotation.set(0,0,0);
+  showMessage(selectedLevel.title + " loaded", 2500);
 }
 
 function getInteractiveObject(object) {
-  let current = object;
-  while (current) {
-    const data = current.userData && current.userData.mysteryverse;
-    if (data && data.interactive && data.evidence) return current;
-    current = current.parent;
+  var cur = object;
+  while (cur) {
+    var d = cur.userData && cur.userData.mysteryverse;
+    if (d && d.interactive && d.evidence) return cur;
+    cur = cur.parent;
   }
   return null;
 }
 
 function collectEvidence(target) {
   if (!target || !target.userData.mysteryverse) return;
-  const data = target.userData.mysteryverse;
-
-  if (collectedEvidence.some(item => item.id === data.evidenceId)) {
-    showMessage("You have already collected this evidence.");
-    return;
+  var data = target.userData.mysteryverse;
+  if (collectedEvidence.some(function (x) { return x.id === data.evidenceId; })) {
+    showMessage("Already collected."); return;
   }
-
-  const evidence = {
-    id: data.evidenceId, name: data.name, description: data.description,
-    level: selectedLevel.title, collectedAt: new Date().toISOString()
-  };
-  collectedEvidence.push(evidence);
+  collectedEvidence.push({id:data.evidenceId, name:data.name, description:data.description});
   target.visible = false;
   updateEvidenceUI();
-  showMessage("EVIDENCE COLLECTED: " + data.name, 3200);
-
-  window.dispatchEvent(new CustomEvent("mysteryverse:evidenceCollected", {
-    detail: {
-      evidence, totalCollected: collectedEvidence.length,
-      totalEvidence: selectedLevel.clues.length, level: selectedLevel.title
-    }
-  }));
-
-  if (window.MVAudio && typeof window.MVAudio.playSFX === "function") {
-    window.MVAudio.playSFX("clue");
-  }
-
+  showMessage("EVIDENCE: " + data.name, 2800);
+  if (window.MVAudio) window.MVAudio.playSFX("clue");
   if (collectedEvidence.length === selectedLevel.clues.length) {
-    showMessage("ALL EVIDENCE FOUND! Open the Case Board to review your clues.", 5000);
-    window.dispatchEvent(new CustomEvent("mysteryverse:allEvidenceCollected", {
-      detail: { level: selectedLevel.title, evidence: collectedEvidence }
-    }));
+    showMessage("ALL EVIDENCE FOUND! Open Case Board.", 4500);
   }
 }
 
 function inspectAtCenter() {
   if (!camera || !scene || !raycaster) return;
-  raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
-  const intersections = raycaster.intersectObjects(scene.children, true);
-  for (const hit of intersections) {
-    const target = getInteractiveObject(hit.object);
-    if (target && hit.distance <= 7) {
-      collectEvidence(target);
-      return;
-    }
+  raycaster.setFromCamera(new THREE.Vector2(0,0), camera);
+  var hits = raycaster.intersectObjects(scene.children, true);
+  for (var i = 0; i < hits.length; i++) {
+    var t = getInteractiveObject(hits[i].object);
+    if (t && hits[i].distance <= 7) { collectEvidence(t); return; }
   }
-  showMessage("Nothing useful here. Move closer and inspect carefully.");
+  showMessage("Nothing here. Move closer.");
 }
 
 function updatePlayerMovement(delta) {
   if (!player || !camera || !gameStarted) return;
-
-  const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-  const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-  const direction = new THREE.Vector3();
-
-  if (keys["w"] || keys["arrowup"] || keys.forward) direction.add(forward);
-  if (keys["s"] || keys["arrowdown"] || keys.backward) direction.sub(forward);
-  if (keys["a"] || keys["arrowleft"] || keys.left) direction.sub(right);
-  if (keys["d"] || keys["arrowright"] || keys.right) direction.add(right);
-
-  if (direction.lengthSq() > 0) {
-    direction.normalize();
-    player.position.addScaledVector(direction, movementSpeed * delta);
+  var forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+  var right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+  var dir = new THREE.Vector3();
+  if (keys.w || keys.arrowup || keys.forward) dir.add(forward);
+  if (keys.s || keys.arrowdown || keys.backward) dir.sub(forward);
+  if (keys.a || keys.arrowleft || keys.left) dir.sub(right);
+  if (keys.d || keys.arrowright || keys.right) dir.add(right);
+  if (dir.lengthSq() > 0) {
+    dir.normalize();
+    player.position.addScaledVector(dir, movementSpeed * delta);
   }
-
   player.position.x = THREE.MathUtils.clamp(player.position.x, -6.2, 6.2);
-  player.position.z = THREE.MathUtils.clamp(player.position.z, -8.0, 6.0);
-
+  player.position.z = THREE.MathUtils.clamp(player.position.z, -8, 6);
   camera.position.set(player.position.x, 1.65, player.position.z);
   camera.rotation.order = "YXZ";
   camera.rotation.y = yaw;
   camera.rotation.x = pitch;
 }
-
-window.addEventListener("keydown", event => {
-  const key = event.key.toLowerCase();
-  if (key === "w" || key === "a" || key === "s" || key === "d" || key.startsWith("arrow")) {
-    event.preventDefault();
-    keys[key] = true;
+window.addEventListener("keydown", function (e) {
+  var key = e.key.toLowerCase();
+  if (key === "w" || key === "a" || key === "s" || key === "d" || key.indexOf("arrow") === 0) {
+    e.preventDefault(); keys[key] = true;
   }
   if ((key === "e" || key === "enter") && gameStarted) inspectAtCenter();
 });
-
-window.addEventListener("keyup", event => {
-  keys[event.key.toLowerCase()] = false;
-});
-
-window.addEventListener("blur", () => {
-  Object.keys(keys).forEach(k => { keys[k] = false; });
-});
+window.addEventListener("keyup", function (e) { keys[e.key.toLowerCase()] = false; });
+window.addEventListener("blur", function () { Object.keys(keys).forEach(function (k) { keys[k] = false; }); });
 
 function connectMovementButton(id, direction) {
-  const button = $(id);
-  if (!button) return;
-  const start = e => { e.preventDefault(); keys[direction] = true; };
-  const stop = e => { e.preventDefault(); keys[direction] = false; };
-  button.addEventListener("pointerdown", start);
-  button.addEventListener("pointerup", stop);
-  button.addEventListener("pointerleave", stop);
-  button.addEventListener("pointercancel", stop);
-  button.addEventListener("contextmenu", e => e.preventDefault());
+  var btn = $(id); if (!btn) return;
+  var start = function (e) { e.preventDefault(); keys[direction] = true; };
+  var stop = function (e) { e.preventDefault(); keys[direction] = false; };
+  btn.addEventListener("pointerdown", start);
+  btn.addEventListener("pointerup", stop);
+  btn.addEventListener("pointerleave", stop);
+  btn.addEventListener("pointercancel", stop);
 }
-
-connectMovementButton("forward", "forward");
-connectMovementButton("backward", "backward");
-connectMovementButton("left", "left");
-connectMovementButton("right", "right");
+connectMovementButton("forward","forward");
+connectMovementButton("backward","backward");
+connectMovementButton("left","left");
+connectMovementButton("right","right");
 
 function connectCameraLook() {
   if (!renderer || !renderer.domElement) return;
-  const canvas = renderer.domElement;
+  var canvas = renderer.domElement;
   canvas.style.touchAction = "none";
-
-  canvas.addEventListener("pointerdown", event => {
+  canvas.addEventListener("pointerdown", function (e) {
     if (!gameStarted) return;
     lookPointerActive = true;
-    lastPointerX = event.clientX;
-    lastPointerY = event.clientY;
-    if (canvas.setPointerCapture) canvas.setPointerCapture(event.pointerId);
+    lastPointerX = e.clientX; lastPointerY = e.clientY;
+    if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
   });
-
-  canvas.addEventListener("pointermove", event => {
+  canvas.addEventListener("pointermove", function (e) {
     if (!lookPointerActive || !gameStarted) return;
-    const dx = event.clientX - lastPointerX;
-    const dy = event.clientY - lastPointerY;
-    lastPointerX = event.clientX;
-    lastPointerY = event.clientY;
-    yaw -= dx * 0.004;
-    pitch -= dy * 0.003;
+    yaw -= (e.clientX - lastPointerX) * 0.004;
+    pitch -= (e.clientY - lastPointerY) * 0.003;
     pitch = THREE.MathUtils.clamp(pitch, -1.05, 1.05);
+    lastPointerX = e.clientX; lastPointerY = e.clientY;
   });
-
-  const stopLooking = () => { lookPointerActive = false; };
-  canvas.addEventListener("pointerup", stopLooking);
-  canvas.addEventListener("pointercancel", stopLooking);
-  canvas.addEventListener("lostpointercapture", stopLooking);
+  var stop = function () { lookPointerActive = false; };
+  canvas.addEventListener("pointerup", stop);
+  canvas.addEventListener("pointercancel", stop);
 }
 
 function animate() {
   if (!renderer || !scene || !camera) return;
   animationFrame = requestAnimationFrame(animate);
-  const delta = Math.min(clock.getDelta(), 0.05);
+  var delta = Math.min(clock.getDelta(), 0.05);
   updatePlayerMovement(delta);
-
   evidencePulseTime += delta;
-  evidenceObjects.forEach((object, index) => {
-    if (!object.visible) return;
-    object.position.y = 0.85 + Math.sin(evidencePulseTime * 2 + index) * 0.07;
-    object.rotation.y += delta * 0.35;
-    const core = object.children[0];
-    if (core && core.material) {
-      core.material.emissiveIntensity = 1.0 + Math.sin(evidencePulseTime * 3 + index) * 0.45;
+  evidenceObjects.forEach(function (obj, i) {
+    if (!obj.visible) return;
+    obj.position.y = 0.85 + Math.sin(evidencePulseTime * 2 + i) * 0.07;
+    obj.rotation.y += delta * 0.35;
+    if (obj.children[0] && obj.children[0].material) {
+      obj.children[0].material.emissiveIntensity = 1 + Math.sin(evidencePulseTime * 3 + i) * 0.45;
     }
   });
-
   renderer.render(scene, camera);
 }
 
-$("inspectBtn")?.addEventListener("click", () => {
+$("inspectBtn") && $("inspectBtn").addEventListener("click", function () {
   if (gameStarted) inspectAtCenter();
 });
 
-function setupGameInteractions() {
-  connectCameraLook();
-  updateEvidenceUI();
-}
-
-window.MVAudio = (() => {
-  let audioContext = null, masterGain = null, musicGain = null, sfxGain = null;
-  let musicEnabled = true, sfxEnabled = true, started = false;
-  let droneOscillators = [], windSource = null, windFilter = null, musicTimer = null;
-
-  function createNoiseBuffer() {
-    const buffer = audioContext.createBuffer(1, audioContext.sampleRate * 3, audioContext.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    return buffer;
+window.MVAudio = (function () {
+  var ctx, master, musicG, sfxG, started = false, musicOn = true, sfxOn = true;
+  var drones = [], windSrc, windFilter, timer;
+  function noiseBuf() {
+    var b = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
+    var d = b.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return b;
   }
-
-  function createDrone() {
-    [38, 57, 76, 114].forEach((frequency, index) => {
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-      const filter = audioContext.createBiquadFilter();
-      oscillator.type = index === 2 ? "triangle" : "sine";
-      oscillator.frequency.value = frequency;
-      filter.type = "lowpass"; filter.frequency.value = 180;
-      gain.gain.value = index === 0 ? 0.19 : 0.07;
-      oscillator.connect(filter); filter.connect(gain); gain.connect(musicGain);
-      oscillator.start();
-      droneOscillators.push({ oscillator, gain, baseFrequency: frequency, index });
-    });
+  function playTone(f, dur, type, vol) {
+    if (!started || !sfxOn) return;
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(f, ctx.currentTime);
+    g.gain.setValueAtTime(vol || 0.12, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    o.connect(g); g.connect(sfxG); o.start(); o.stop(ctx.currentTime + dur);
   }
-
-  function createWind() {
-    const noise = audioContext.createBufferSource();
-    noise.buffer = createNoiseBuffer(); noise.loop = true;
-    const filter = audioContext.createBiquadFilter();
-    filter.type = "lowpass"; filter.frequency.value = 350;
-    const gain = audioContext.createGain(); gain.gain.value = 0.10;
-    noise.connect(filter); filter.connect(gain); gain.connect(musicGain);
-    noise.start();
-    windSource = noise; windFilter = filter;
-  }
-
-  function playTone(frequency, duration, type = "sine", volume = 0.12) {
-    if (!started || !sfxEnabled) return;
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-    oscillator.type = type;
-    oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
-    gain.gain.setValueAtTime(volume, audioContext.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
-    oscillator.connect(gain); gain.connect(sfxGain);
-    oscillator.start();
-    oscillator.stop(audioContext.currentTime + duration);
-  }
-
-  function playNoise(duration = 0.6, volume = 0.12, frequency = 700) {
-    if (!started || !sfxEnabled) return;
-    const source = audioContext.createBufferSource();
-    source.buffer = createNoiseBuffer();
-    const filter = audioContext.createBiquadFilter();
-    filter.type = "bandpass"; filter.frequency.value = frequency;
-    const gain = audioContext.createGain();
-    gain.gain.setValueAtTime(volume, audioContext.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
-    source.connect(filter); filter.connect(gain); gain.connect(sfxGain);
-    source.start(); source.stop(audioContext.currentTime + duration);
-  }
-
   function playSFX(type) {
-    if (!started || !sfxEnabled) return;
-    switch (type) {
-      case "clue":
-        playTone(660, 0.18, "sine", 0.12);
-        setTimeout(() => playTone(880, 0.35, "sine", 0.10), 130);
-        break;
-      case "inspect": playNoise(0.22, 0.08, 1200); break;
-      case "door":
-        playTone(75, 0.8, "sawtooth", 0.10);
-        playNoise(0.55, 0.10, 250);
-        break;
-      case "warning":
-        playTone(95, 0.7, "triangle", 0.17);
-        setTimeout(() => playTone(72, 0.8, "triangle", 0.15), 350);
-        break;
-      case "start":
-        playTone(110, 0.9, "sine", 0.12);
-        setTimeout(() => playTone(165, 1.1, "sine", 0.10), 350);
-        break;
-      default: playTone(220, 0.2, "sine", 0.08);
-    }
+    if (!started || !sfxOn) return;
+    if (type === "clue") { playTone(660,0.18,"sine",0.12); setTimeout(function(){playTone(880,0.35,"sine",0.1);},130); }
+    else if (type === "start") { playTone(110,0.9,"sine",0.12); setTimeout(function(){playTone(165,1.1,"sine",0.1);},350); }
+    else playTone(220,0.2,"sine",0.08);
   }
-
   function startMusic() {
-    if (!started || !musicEnabled) return;
-    createDrone(); createWind();
-    musicTimer = setInterval(() => {
-      if (!started || !musicEnabled) return;
-      droneOscillators.forEach(item => {
-        item.oscillator.frequency.setTargetAtTime(
-          item.baseFrequency * (0.985 + Math.random() * 0.03),
-          audioContext.currentTime, 2
-        );
+    if (!started || !musicOn) return;
+    [38,57,76,114].forEach(function (f, i) {
+      var o = ctx.createOscillator(), g = ctx.createGain(), ftr = ctx.createBiquadFilter();
+      o.type = i === 2 ? "triangle" : "sine"; o.frequency.value = f;
+      ftr.type = "lowpass"; ftr.frequency.value = 180;
+      g.gain.value = i === 0 ? 0.19 : 0.07;
+      o.connect(ftr); ftr.connect(g); g.connect(musicG); o.start();
+      drones.push({o:o, base:f});
+    });
+    windSrc = ctx.createBufferSource(); windSrc.buffer = noiseBuf(); windSrc.loop = true;
+    windFilter = ctx.createBiquadFilter(); windFilter.type = "lowpass"; windFilter.frequency.value = 350;
+    var wg = ctx.createGain(); wg.gain.value = 0.1;
+    windSrc.connect(windFilter); windFilter.connect(wg); wg.connect(musicG); windSrc.start();
+    timer = setInterval(function () {
+      drones.forEach(function (d) {
+        d.o.frequency.setTargetAtTime(d.base * (0.985 + Math.random() * 0.03), ctx.currentTime, 2);
       });
-      if (windFilter) {
-        windFilter.frequency.setTargetAtTime(220 + Math.random() * 260, audioContext.currentTime, 3);
-      }
+      if (windFilter) windFilter.frequency.setTargetAtTime(220 + Math.random() * 260, ctx.currentTime, 3);
     }, 5000);
   }
-
   function stopMusic() {
-    if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
-    droneOscillators.forEach(item => { try { item.oscillator.stop(); } catch (e) {} });
-    droneOscillators = [];
-    if (windSource) { try { windSource.stop(); } catch (e) {} }
-    windSource = null; windFilter = null;
+    if (timer) clearInterval(timer); timer = null;
+    drones.forEach(function (d) { try { d.o.stop(); } catch (e) {} });
+    drones = [];
+    if (windSrc) { try { windSrc.stop(); } catch (e) {} }
+    windSrc = null;
   }
-
-  async function enable() {
-    if (started) {
-      if (audioContext.state === "suspended") await audioContext.resume();
-      return;
-    }
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) { showMessage("Audio is not supported by this browser."); return; }
-    audioContext = new AudioContextClass();
-    masterGain = audioContext.createGain();
-    musicGain = audioContext.createGain();
-    sfxGain = audioContext.createGain();
-    masterGain.gain.value = 0.8;
-    musicGain.gain.value = 0.55;
-    sfxGain.gain.value = 0.8;
-    musicGain.connect(masterGain); sfxGain.connect(masterGain);
-    masterGain.connect(audioContext.destination);
-    started = true;
-    await audioContext.resume();
-    if (musicEnabled) startMusic();
-    playSFX("start");
-    showMessage("Horror audio activated. Stay alert...", 3000);
-    const startButton = $("mvAudioStart");
-    if (startButton) startButton.textContent = "AUDIO ON";
-  }
-
-  function toggleMusic() {
-    musicEnabled = !musicEnabled;
-    if (musicEnabled && started) startMusic(); else stopMusic();
-    const button = $("mvMusicBtn");
-    if (button) button.textContent = musicEnabled ? "MUSIC: ON" : "MUSIC: OFF";
-  }
-
-  function toggleSFX() {
-    sfxEnabled = !sfxEnabled;
-    const button = $("mvSfxBtn");
-    if (button) button.textContent = sfxEnabled ? "EFFECTS: ON" : "EFFECTS: OFF";
-  }
-
-  function setVolume(value) {
-    if (masterGain) masterGain.gain.value = Number(value) / 100;
-  }
-
-  return { enable, toggleMusic, toggleSFX, setVolume, playSFX };
+  return {
+    enable: async function () {
+      if (started) { if (ctx.state === "suspended") await ctx.resume(); return; }
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ctx = new AC();
+      master = ctx.createGain(); musicG = ctx.createGain(); sfxG = ctx.createGain();
+      master.gain.value = 0.8; musicG.gain.value = 0.55; sfxG.gain.value = 0.8;
+      musicG.connect(master); sfxG.connect(master); master.connect(ctx.destination);
+      started = true; await ctx.resume();
+      if (musicOn) startMusic();
+      playSFX("start");
+      showMessage("Horror audio on", 2000);
+      var b = $("mvAudioStart"); if (b) b.textContent = "AUDIO ON";
+    },
+    toggleMusic: function () {
+      musicOn = !musicOn;
+      if (musicOn && started) startMusic(); else stopMusic();
+      var b = $("mvMusicBtn"); if (b) b.textContent = musicOn ? "MUSIC: ON" : "MUSIC: OFF";
+    },
+    toggleSFX: function () {
+      sfxOn = !sfxOn;
+      var b = $("mvSfxBtn"); if (b) b.textContent = sfxOn ? "SFX: ON" : "SFX: OFF";
+    },
+    setVolume: function (v) { if (master) master.gain.value = Number(v) / 100; },
+    playSFX: playSFX
+  };
 })();
 
-$("mvAudioStart")?.addEventListener("click", () => window.MVAudio.enable());
-$("mvMusicBtn")?.addEventListener("click", () => window.MVAudio.toggleMusic());
-$("mvSfxBtn")?.addEventListener("click", () => window.MVAudio.toggleSFX());
-$("mvVolume")?.addEventListener("input", e => window.MVAudio.setVolume(e.target.value));
-
-function openCaseBoard() {
-  let content =
-    "<h3>" + escapeGameText(selectedLevel.title) + "</h3>" +
-    "<p><b>Location:</b> " + escapeGameText(selectedLevel.location) + "</p>" +
-    "<p><b>Evidence:</b> " + collectedEvidence.length + " / " + selectedLevel.clues.length + "</p><hr>" +
-    "<h3>Collected Evidence</h3>";
-
-  if (collectedEvidence.length === 0) {
-    content += "<p>No evidence collected yet. Explore the room.</p>";
-  } else {
-    collectedEvidence.forEach((item, index) => {
-      content +=
-        '<div class="evidence-entry"><b>' + (index + 1) + ". " +
-        escapeGameText(item.name) + "</b><p>" +
-        escapeGameText(item.description) + "</p></div>";
-    });
-  }
-  content += "<hr><p>Collect all clues before making your final deduction.</p>";
-  openModal("INVESTIGATION CASE BOARD", content);
-}
+$("mvAudioStart") && $("mvAudioStart").addEventListener("click", function () { window.MVAudio.enable(); });
+$("mvMusicBtn") && $("mvMusicBtn").addEventListener("click", function () { window.MVAudio.toggleMusic(); });
+$("mvSfxBtn") && $("mvSfxBtn").addEventListener("click", function () { window.MVAudio.toggleSFX(); });
+$("mvVolume") && $("mvVolume").addEventListener("input", function (e) { window.MVAudio.setVolume(e.target.value); });
 
 function openModal(title, content) {
-  const modal = $("modal");
-  const modalTitle = $("modalTitle");
-  const modalText = $("modalText");
-  if (!modal || !modalTitle || !modalText) return;
-  modalTitle.textContent = title;
-  modalText.innerHTML = content;
-  modal.style.display = "flex";
+  $("modalTitle").textContent = title;
+  $("modalText").innerHTML = content;
+  $("modal").style.display = "flex";
+}
+function closeModal() { $("modal").style.display = "none"; }
+
+function openCaseBoard() {
+  var html = "<p><b>" + escapeGameText(selectedLevel.title) + "</b><br>" +
+    escapeGameText(selectedLevel.location) + "<br>Evidence: " +
+    collectedEvidence.length + " / " + selectedLevel.clues.length + "</p><hr>";
+  if (!collectedEvidence.length) html += "<p>No evidence yet.</p>";
+  else collectedEvidence.forEach(function (item, i) {
+    html += "<div class='evidence-entry'><b>" + (i+1) + ". " + escapeGameText(item.name) +
+      "</b><p>" + escapeGameText(item.description) + "</p></div>";
+  });
+  openModal("CASE BOARD", html);
 }
 
-function closeModal() {
-  const modal = $("modal");
-  if (modal) modal.style.display = "none";
-}
-
-$("boardBtn")?.addEventListener("click", openCaseBoard);
-$("modalClose")?.addEventListener("click", closeModal);
-$("modal")?.addEventListener("click", e => {
+$("boardBtn") && $("boardBtn").addEventListener("click", openCaseBoard);
+$("modalClose") && $("modalClose").addEventListener("click", closeModal);
+$("modal") && $("modal").addEventListener("click", function (e) {
   if (e.target === $("modal")) closeModal();
 });
 
 function renderLevels() {
-  const grid = $("levelGrid");
-  if (!grid) return;
+  var grid = $("levelGrid"); if (!grid) return;
   grid.innerHTML = "";
-  LEVELS.forEach((level, index) => {
-    const button = document.createElement("button");
-    button.className = "level-card" + (selectedLevel.id === level.id ? " selected" : "");
-    button.innerHTML =
-      '<span class="level-number">CASE ' + String(index + 1).padStart(2, "0") + "</span>" +
-      "<strong>" + escapeGameText(level.title) + "</strong>" +
-      "<small>" + escapeGameText(level.location) + "</small>";
-    button.addEventListener("click", () => {
+  LEVELS.forEach(function (level, index) {
+    var btn = document.createElement("button");
+    btn.className = "level-card" + (selectedLevel.id === level.id ? " selected" : "");
+    btn.innerHTML = '<div class="level-number">CASE ' + String(index+1).padStart(2,"0") +
+      "</div><strong>" + escapeGameText(level.title) +
+      "</strong><small>" + escapeGameText(level.location) + "</small>";
+    btn.addEventListener("click", function () {
       selectedLevel = level;
       renderLevels();
       updateSelectedInfo();
       if (scene) loadSelectedRoom();
     });
-    grid.appendChild(button);
+    grid.appendChild(btn);
   });
 }
 
 function updateSelectedInfo() {
-  const info = $("selectedInfo");
-  if (!info) return;
-  info.innerHTML =
-    "<strong style='color:#cf5555'>" + escapeGameText(selectedLevel.title) + "</strong><br>" +
-    "Location: " + escapeGameText(selectedLevel.location) + "<br>" +
-    escapeGameText(selectedLevel.description) + "<br>" +
-    "Evidence to discover: " + selectedLevel.clues.length;
-  const name = $("levelName");
+  var info = $("selectedInfo");
+  if (info) {
+    info.innerHTML = "<strong style='color:#cf5555'>" + escapeGameText(selectedLevel.title) +
+      "</strong><br>Location: " + escapeGameText(selectedLevel.location) +
+      "<br>" + escapeGameText(selectedLevel.description) +
+      "<br>Evidence: " + selectedLevel.clues.length;
+  }
+  var name = $("levelName");
   if (name) name.textContent = selectedLevel.title;
+}
+
+function showLevelScreen() {
+  gameStarted = false;
+  renderLevels();
+  updateSelectedInfo();
+  $("levelScreen").style.display = "flex";
+  $("toolbar").style.display = "none";
+  $("mvAudioPanel").style.display = "none";
 }
 
 function startInvestigation() {
   if (!scene) {
-    if (!initializeGame()) {
-      showMessage("Unable to start the 3D game.");
-      return;
-    }
-    setupGameInteractions();
+    if (!initializeGame()) { showMessage("Unable to start 3D."); return; }
+    connectCameraLook();
     if (!animationFrame) animate();
   }
-
-  selectedLevel = selectedLevel || LEVELS[0];
   loadSelectedRoom();
   gameStarted = true;
-
-  const screen = $("levelScreen");
-  if (screen) screen.style.display = "none";
-
-  const toolbar = $("toolbar");
-  if (toolbar) toolbar.style.display = "flex";
-
-  const audioPanel = $("mvAudioPanel");
-  if (audioPanel) audioPanel.style.display = "block";
-
+  $("levelScreen").style.display = "none";
+  $("toolbar").style.display = "flex";
+  $("mvAudioPanel").style.display = "block";
   if (window.MVAudio) window.MVAudio.playSFX("start");
-  showMessage("Investigation started: " + selectedLevel.title, 3500);
-
-  window.dispatchEvent(new CustomEvent("mysteryverse:levelSelected", {
-    detail: { id: selectedLevel.id, title: selectedLevel.title, location: selectedLevel.location }
-  }));
+  showMessage("Started: " + selectedLevel.title, 3000);
 }
 
-$("startBtn")?.addEventListener("click", startInvestigation);
+$("startBtn") && $("startBtn").addEventListener("click", startInvestigation);
+$("levelsBtn") && $("levelsBtn").addEventListener("click", showLevelScreen);
+$("backBtn") && $("backBtn").addEventListener("click", showLevelScreen);
 
-$("levelsBtn")?.addEventListener("click", () => {
-  renderLevels();
-  updateSelectedInfo();
-  const screen = $("levelScreen");
-  if (screen) screen.style.display = "flex";
-  gameStarted = false;
-});
-
-window.addEventListener("mysteryverse:evidenceCollected", event => {
-  window.parent.postMessage({ type: "MYSTERYVERSE_EVIDENCE", data: event.detail }, "*");
-});
-window.addEventListener("mysteryverse:levelSelected", event => {
-  window.parent.postMessage({ type: "MYSTERYVERSE_LEVEL", data: event.detail }, "*");
-});
-window.addEventListener("mysteryverse:allEvidenceCollected", event => {
-  window.parent.postMessage({ type: "MYSTERYVERSE_COMPLETE", data: event.detail }, "*");
-});
-
-function bootMysteryVerse() {
+function boot() {
   renderLevels();
   updateSelectedInfo();
   updateEvidenceUI();
-
-  const initialized = initializeGame();
-  if (initialized) {
+  if (initializeGame()) {
     loadSelectedRoom();
-    setupGameInteractions();
+    connectCameraLook();
     animate();
-  } else {
-    showMessage("3D engine failed to initialize.", 5000);
   }
-
-  const screen = $("levelScreen");
-  if (screen) screen.style.display = "flex";
-
-  const toolbar = $("toolbar");
-  if (toolbar) toolbar.style.display = "none";
-
-  const audioPanel = $("mvAudioPanel");
-  if (audioPanel) audioPanel.style.display = "none";
+  showLevelScreen();
 }
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", bootMysteryVerse);
+  document.addEventListener("DOMContentLoaded", boot);
 } else {
-  bootMysteryVerse();
+  boot();
 }
 </script>
 </body>
 </html>
+
