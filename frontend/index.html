@@ -125,6 +125,9 @@ button:active{background:#651e22;transform:scale(.96)}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script src="./room_environments.js"></script>
+
 <script>
 "use strict";
 function MysteryEnvironmentSystem(scene, THREE) {
@@ -325,7 +328,30 @@ function initializeGame() {
   var moon = new THREE.DirectionalLight(0x8b9aaa, 0.5); moon.position.set(-5, 9, 4); scene.add(moon);
   var red = new THREE.PointLight(0x9d1720, 1.1, 18); red.position.set(0, 3.5, 0); scene.add(red);
 
-  window.addEventListener("resize", function () {
+
+  // =========================================
+  // MYSTERYVERSE ROOM ENVIRONMENT SYSTEM
+  // =========================================
+
+  if (window.MysteryRoomEnvironments) {
+
+    window.mysteryRooms = new MysteryRoomEnvironments(
+      scene,
+      THREE,
+      camera,
+      renderer
+    );
+
+    window.mysteryRooms.setLevel("mansion");
+
+    console.log("MYSTERYVERSE ROOM SYSTEM READY");
+
+  } else {
+    console.error("room_environments.js NOT LOADED");
+  }
+
+
+window.addEventListener("resize", function () {
     if (!camera || !renderer) return;
     var w = world.clientWidth, h = world.clientHeight;
     if (!w || !h) return;
