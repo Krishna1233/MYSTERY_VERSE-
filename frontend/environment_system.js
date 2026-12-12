@@ -1,8 +1,7 @@
 
 /* =========================================================
    MYSTERYVERSE - ROOM ENVIRONMENTS
-   10 UNIQUE 3D INVESTIGATION ROOMS
-   PART 1 OF 3
+   
 ========================================================= */
 
 (function (global) {
