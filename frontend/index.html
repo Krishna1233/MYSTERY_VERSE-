@@ -1303,21 +1303,57 @@ function createLevelButtons(){
  const list=document.getElementById("levelList");
  list.innerHTML="";
 
- LEVELS.forEach((level,index)=>{
-  const button=document.createElement("button");
-  button.className="level"+(index===selected?" active":"");
-  button.textContent=level.name;
+ const descriptions={
+  museum:"Explore an ancient museum filled with forgotten artifacts and hidden evidence.",
+  mansion:"Investigate a mysterious locked room inside an abandoned mansion.",
+  train:"Search a midnight railway coach for a missing confidential briefcase.",
+  laboratory:"Uncover secret experiments inside an underground research facility.",
+  office:"Investigate a missing corporate proposal inside a glass tower office.",
+  forest:"Explore a forgotten forest cabin and uncover its hidden secrets.",
+  temple:"Discover an ancient relic hidden inside a mysterious temple.",
+  bunker:"Investigate a secret underground military bunker.",
+  hospital:"Explore an abandoned hospital and uncover the silent ward mystery.",
+  prison:"Investigate an old prison and discover the escape file."
+ };
 
-  button.onclick=()=>{
+ LEVELS.forEach((level,index)=>{
+  const card=document.createElement("button");
+
+  card.className="level"+(index===selected?" active":"");
+  card.style.display="block";
+  card.style.width="100%";
+  card.style.textAlign="left";
+  card.style.padding="14px";
+  card.style.marginBottom="10px";
+  card.style.whiteSpace="normal";
+
+  card.innerHTML=`
+   <div style="font-size:16px;font-weight:800">
+    ${level.name}
+   </div>
+   <div style="font-size:12px;color:#d6b77b;margin-top:5px">
+    LOCATION: ${level.place}
+   </div>
+   <div style="font-size:12px;color:#b9b9b9;margin-top:7px;line-height:1.5">
+    ${descriptions[level.id] || "Explore this mysterious location and collect evidence."}
+   </div>
+   <div style="font-size:10px;color:#d6b77b;margin-top:8px">
+    ${index===selected?"✓ SELECTED":"TAP TO SELECT"}
+   </div>
+  `;
+
+  card.onclick=()=>{
    selected=index;
    createLevelButtons();
+
    document.getElementById("caseName").textContent=
     level.name.toUpperCase();
+
    document.getElementById("location").textContent=
     level.place.toUpperCase();
   };
 
-  list.appendChild(button);
+  list.appendChild(card);
  });
 }
 
