@@ -3,67 +3,68 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>MYSTERYVERSE - 3D Investigation</title>
+<title>MYSTERYVERSE - Investigation</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080a10;color:#eee;font-family:Arial,sans-serif}
-#game{position:relative;width:100%;height:100%;overflow:hidden}
-#view{position:absolute;inset:0;width:100%;height:100%;display:block}
+html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;background:#080b11;color:#eee;font-family:Arial}
+#view{width:100%;height:100%;display:block;touch-action:none}
 #hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
-.panel{background:#101722eF;border:1px solid #b18b4b;border-radius:8px;padding:9px 12px;font-size:12px}
-#caseName{font-size:14px;font-weight:bold;color:#e8c27b}
-#stats{margin-top:5px;color:#ddd}
-#location{max-width:48%;text-align:right}
-#message{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);width:max-content;max-width:88%;padding:10px 15px;border-radius:7px;background:#111923ed;border:1px solid #b18b4b;color:#f3d59c;text-align:center;font-size:13px;display:none}
-#menu{position:absolute;inset:0;background:#090b12f2;display:flex;align-items:center;justify-content:center;padding:15px;z-index:5}
-#menuCard{width:min(520px,100%);max-height:95%;overflow:auto;background:#17131a;border:1px solid #9b7048;border-radius:12px;padding:22px;text-align:center}
-.logo{font-family:Georgia,serif;color:#d85e65;font-size:clamp(27px,7vw,42px);letter-spacing:5px;font-weight:bold}
-.sub{color:#c9bca9;letter-spacing:3px;font-size:11px;margin:8px 0 22px}
-#levelList{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}
-.level{padding:12px 8px;background:#25212a;border:1px solid #665044;border-radius:7px;color:#eee;font-size:13px}
-.level.active{border-color:#e5bd72;background:#493522}
-button{cursor:pointer}
-#start{width:100%;padding:14px;background:#a94343;color:white;border:0;border-radius:7px;font-weight:bold;font-size:15px}
-#controls{position:absolute;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
-.pad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px);gap:5px;pointer-events:auto}
-.ctrl{border:1px solid #c5a46b88;background:#18202bd9;color:white;border-radius:9px;font-size:17px;touch-action:none}
-#actions{display:flex;gap:7px;pointer-events:auto}
-#actions button{width:56px;height:46px;font-size:10px}
-#inspect{background:#9a4d40}
-#board{background:#344b5a}
-#pause{background:#594b35}
-#evidencePanel{position:absolute;right:10px;top:75px;width:min(260px,70%);max-height:48%;overflow:auto;background:#111923f2;border:1px solid #b18b4b;border-radius:8px;padding:10px;display:none}
-#evidencePanel h3{margin:0 0 8px;color:#e8c27b;font-size:14px}
-.evidence{border-bottom:1px solid #ffffff22;padding:7px 0;font-size:12px}
-#crosshair{position:absolute;left:50%;top:50%;width:12px;height:12px;transform:translate(-50%,-50%);pointer-events:none}
-#crosshair:before,#crosshair:after{content:"";position:absolute;background:#ffffffaa}
-#crosshair:before{width:12px;height:1px;top:5px}
-#crosshair:after{height:12px;width:1px;left:5px}
+.panel{background:#101722ed;border:1px solid #b18b4b;border-radius:9px;padding:10px;font-size:12px}
+#caseName{font-weight:bold;color:#edc77e;font-size:14px}
+#message{position:absolute;bottom:112px;left:50%;transform:translateX(-50%);background:#101722ed;border:1px solid #b18b4b;padding:11px 15px;border-radius:8px;max-width:90%;font-size:13px;text-align:center;display:none}
+#crosshair{position:absolute;top:50%;left:50%;width:14px;height:14px;transform:translate(-50%,-50%);pointer-events:none}
+#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff}
+#crosshair:before{width:14px;height:1px;top:6px}
+#crosshair:after{height:14px;width:1px;left:6px}
+#controls{position:absolute;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end}
+.pad{display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px);gap:5px}
+button{border:1px solid #b18b4b;background:#182331ed;color:white;border-radius:8px;touch-action:none}
+.ctrl{font-size:16px}
+#actions{display:flex;gap:6px}
+#actions button{height:43px;min-width:54px;font-size:10px}
+#inspect{background:#914b40}
+#menu{position:absolute;inset:0;background:#090b12f2;display:flex;align-items:center;justify-content:center;padding:14px;z-index:5}
+#menuCard{width:min(500px,100%);max-height:94%;overflow:auto;background:#19151a;border:1px solid #a47b4c;border-radius:12px;padding:20px;text-align:center}
+.logo{font:bold 32px Georgia;color:#d85e65;letter-spacing:4px}
+#levelList{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.level{padding:12px 5px;background:#29232a;color:white}
+.level.active{background:#59432c;border-color:#edc77e}
+#start{width:100%;padding:14px;background:#a94343;font-weight:bold}
+#evidencePanel{position:absolute;right:10px;top:72px;width:min(290px,78%);max-height:52%;overflow:auto;background:#101722f5;border:1px solid #b18b4b;border-radius:8px;padding:10px;display:none}
+#evidencePanel h3{color:#edc77e;margin:0 0 8px}
+.evidence{font-size:12px;padding:9px 0;border-bottom:1px solid #ffffff22;line-height:1.45}
+#evidencePanel button{padding:8px;margin-top:8px}
 @media(max-width:420px){
- .panel{padding:7px;font-size:10px}
+ .panel{font-size:10px;padding:7px}
  #caseName{font-size:12px}
- .pad{grid-template-columns:repeat(3,38px);grid-template-rows:repeat(2,38px)}
- #actions button{width:49px;height:42px}
+ .pad{grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,36px)}
+ #actions{gap:4px}
+ #actions button{min-width:48px;font-size:9px}
 }
 </style>
 </head>
 <body>
 <div id="game">
 <canvas id="view"></canvas>
+
 <div id="hud">
  <div class="panel">
   <div id="caseName">THE MISSING ARTIFACT</div>
-  <div id="stats">Evidence: 0 / 6</div>
+  <div id="stats">Evidence: 0 / 12</div>
  </div>
  <div class="panel" id="location">FORGOTTEN MUSEUM</div>
 </div>
+
 <div id="crosshair"></div>
 <div id="message"></div>
+
 <div id="evidencePanel">
- <h3>CASE BOARD</h3>
+ <h3>INVESTIGATION BOARD</h3>
  <div id="evidenceList">No evidence collected.</div>
+ <button id="closeEvidence">CLOSE</button>
 </div>
+
 <div id="controls">
  <div class="pad">
   <button class="ctrl" style="grid-column:2" data-key="w">▲</button>
@@ -72,16 +73,17 @@ button{cursor:pointer}
   <button class="ctrl" style="grid-column:3;grid-row:2" data-key="d">▶</button>
  </div>
  <div id="actions">
-  <button class="ctrl" id="inspect">INSPECT</button>
-  <button class="ctrl" id="board">EVIDENCE</button>
-  <button class="ctrl" id="pause">MENU</button>
+  <button id="inspect">INSPECT</button>
+  <button id="board">EVIDENCE</button>
+  <button id="pause">MENU</button>
  </div>
 </div>
+
 <div id="menu">
  <div id="menuCard">
   <div class="logo">MYSTERYVERSE</div>
-  <div class="sub">DARK MYSTERY INVESTIGATION</div>
-  <p style="color:#d6c8b6">Choose your investigation.</p>
+  <p style="letter-spacing:3px;color:#c9bca9">DARK MYSTERY INVESTIGATION</p>
+  <p>Choose your investigation.</p>
   <div id="levelList"></div>
   <button id="start">START INVESTIGATION</button>
  </div>
@@ -92,10 +94,10 @@ button{cursor:pointer}
 "use strict";
 
 const LEVELS=[
- {id:"museum",name:"The Missing Artifact",place:"Forgotten Museum",wall:0x4c4037,floor:0x30251f,trim:0xc49a58,light:0xffd39a},
- {id:"mansion",name:"The Locked Room",place:"Abandoned Mansion",wall:0x39313a,floor:0x241d25,trim:0x9c704b,light:0xffbd80},
- {id:"train",name:"The Midnight Train",place:"Old Railway Coach",wall:0x263b4a,floor:0x252a30,trim:0xb08b58,light:0xb8dfff},
- {id:"laboratory",name:"The Hidden Laboratory",place:"Underground Research Lab",wall:0x344c54,floor:0x202b31,trim:0x64b8c7,light:0x9ceaff},
+ {id:"museum",name:"The Missing Artifact",place:"Forgotten Museum",wall:0x51443b,floor:0x34271f,trim:0xc29a5a,light:0xffd2a0},
+ {id:"mansion",name:"The Locked Room",place:"Abandoned Mansion",wall:0x40343b,floor:0x281e25,trim:0xa98250,light:0xffbd80},
+ {id:"train",name:"The Midnight Train",place:"Old Railway Coach",wall:0x344756,floor:0x252a30,trim:0xb08b58,light:0xb8dfff},
+ {id:"laboratory",name:"The Hidden Laboratory",place:"Underground Research Lab",wall:0x3a555b,floor:0x202c31,trim:0x69b7c4,light:0x9ceaff},
  {id:"office",name:"The Corporate Secret",place:"Glass Tower Office",wall:0x394550,floor:0x252e39,trim:0xb6c5d2,light:0xd5e8ff},
  {id:"forest",name:"The Forest Mystery",place:"Forgotten Forest Cabin",wall:0x354333,floor:0x20291f,trim:0x8b7046,light:0xc5e6a0},
  {id:"temple",name:"The Lost Relic",place:"Ancient Temple",wall:0x5b4932,floor:0x30271d,trim:0xd1a75f,light:0xffd58a},
@@ -105,9 +107,8 @@ const LEVELS=[
 ];
 
 let selected=0,scene,camera,renderer,clock,roomGroup;
-let clueObjects=[],collected=[],keys={};
-let running=false,yaw=0,pitch=0,lookPointer=null;
-
+let clueObjects=[],collected=[],keys={},running=false;
+let yaw=0,pitch=0,lookPointer=null;
 const canvas=document.getElementById("view");
 const messageBox=document.getElementById("message");
 
@@ -115,83 +116,90 @@ function say(message){
  messageBox.textContent=message;
  messageBox.style.display="block";
  clearTimeout(say.timer);
- say.timer=setTimeout(()=>messageBox.style.display="none",2500);
+ say.timer=setTimeout(()=>messageBox.style.display="none",2800);
 }
-function sendToStreamlit(event){
- try{
-  window.parent.postMessage({
-   isStreamlitMessage:true,
-   type:"streamlit:setComponentValue",
-   value:event,
-   dataType:"json"
-  },"*");
- }catch(error){}
+
+function material(color,roughness=.78,metalness=0){
+ return new THREE.MeshStandardMaterial({
+  color,roughness,metalness
+ });
 }
-function mat(color,roughness=0.8,metalness=0){
- return new THREE.MeshStandardMaterial({color,roughness,metalness});
-}
-function box(parent,x,y,z,w,h,d,material){
- const obj=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+
+function box(parent,x,y,z,w,h,d,mat){
+ const obj=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
  obj.position.set(x,y,z);
  obj.castShadow=true;
  obj.receiveShadow=true;
  parent.add(obj);
  return obj;
 }
-function sphere(parent,x,y,z,r,material){
- const obj=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),material);
+
+function sphere(parent,x,y,z,r,mat){
+ const obj=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),mat);
  obj.position.set(x,y,z);
  obj.castShadow=true;
  parent.add(obj);
  return obj;
 }
-function cylinder(parent,x,y,z,rt,rb,h,material,segments=12){
- const obj=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);
+
+function cylinder(parent,x,y,z,top,bottom,height,mat,segments=18){
+ const obj=new THREE.Mesh(
+  new THREE.CylinderGeometry(top,bottom,height,segments),mat
+ );
  obj.position.set(x,y,z);
  obj.castShadow=true;
  obj.receiveShadow=true;
  parent.add(obj);
  return obj;
 }
-function light(parent,color,intensity,x,y,z,distance=20){
- const obj=new THREE.PointLight(color,intensity,distance);
- obj.position.set(x,y,z);
- parent.add(obj);
- return obj;
+
+function pointLight(x,y,z,color,power=.7,distance=18){
+ const light=new THREE.PointLight(color,power,distance);
+ light.position.set(x,y,z);
+ roomGroup.add(light);
+ return light;
 }
+
 function resizeGame(){
  if(!renderer||!camera)return;
- const w=canvas.clientWidth||window.innerWidth;
- const h=canvas.clientHeight||window.innerHeight;
- renderer.setSize(w,h,false);
- camera.aspect=w/h;
+ const width=canvas.clientWidth||innerWidth;
+ const height=canvas.clientHeight||innerHeight;
+ renderer.setSize(width,height,false);
+ camera.aspect=width/height;
  camera.updateProjectionMatrix();
 }
+
 function initializeRenderer(){
  scene=new THREE.Scene();
- scene.background=new THREE.Color(0x10141b);
- scene.fog=new THREE.Fog(0x10141b,15,34);
- camera=new THREE.PerspectiveCamera(72,1,0.1,100);
+ scene.background=new THREE.Color(0x111820);
+ scene.fog=new THREE.Fog(0x111820,23,42);
+
+ camera=new THREE.PerspectiveCamera(72,1,.1,100);
  camera.position.set(0,1.7,7);
- renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+
+ renderer=new THREE.WebGLRenderer({
+  canvas,antialias:true,powerPreference:"high-performance"
+ });
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  renderer.outputEncoding=THREE.sRGBEncoding;
+
  clock=new THREE.Clock();
- scene.add(new THREE.HemisphereLight(0xb9c8dd,0x28201b,1.0));
+ scene.add(new THREE.HemisphereLight(0xc7d5e5,0x30251e,.62));
  resizeGame();
 }
-window.addEventListener("resize",resizeGame);
+
+addEventListener("resize",resizeGame);
 
 function clearRoom(){
  if(roomGroup){
   scene.remove(roomGroup);
-  roomGroup.traverse(o=>{
-   if(o.geometry)o.geometry.dispose();
-   if(o.material){
-    if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());
-    else o.material.dispose();
+  roomGroup.traverse(obj=>{
+   if(obj.geometry)obj.geometry.dispose();
+   if(obj.material){
+    if(Array.isArray(obj.material))obj.material.forEach(m=>m.dispose());
+    else obj.material.dispose();
    }
   });
  }
@@ -202,225 +210,367 @@ function clearRoom(){
 }
 
 function createShell(level){
- const wall=mat(level.wall);
- const floor=mat(level.floor);
- const trim=mat(level.trim,0.48,0.35);
- const ceiling=mat(0x17191e);
+ const wall=material(level.wall);
+ const floor=material(level.floor);
+ const trim=material(level.trim,.42,.22);
+ const ceiling=material(0x17191e);
 
- box(roomGroup,0,-0.2,0,18,0.4,18,floor);
- box(roomGroup,0,5,-9,18,10,0.3,wall);
- box(roomGroup,0,5,9,18,10,0.3,wall);
- box(roomGroup,-9,5,0,0.3,10,18,wall);
- box(roomGroup,9,5,0,0.3,10,18,wall);
- box(roomGroup,0,10,0,18,0.3,18,ceiling);
+ box(roomGroup,0,-.2,0,18,.4,18,floor);
+ box(roomGroup,0,5,-9,18,10,.3,wall);
+ box(roomGroup,0,5,9,18,10,.3,wall);
+ box(roomGroup,-9,5,0,.3,10,18,wall);
+ box(roomGroup,9,5,0,.3,10,18,wall);
+ box(roomGroup,0,10,0,18,.3,18,ceiling);
 
- box(roomGroup,0,0.03,0,17.7,0.06,17.7,trim);
- box(roomGroup,0,0.35,-8.78,3.1,0.7,0.08,trim);
-
- for(let x=-8;x<=8;x+=4){
-  box(roomGroup,x,0.16,-8.78,0.08,0.3,0.08,trim);
-  box(roomGroup,x,0.16,8.78,0.08,0.3,0.08,trim);
+ for(let x=-8;x<=8;x+=2){
+  box(roomGroup,x,.025,-8.78,.035,.05,.035,trim);
+  box(roomGroup,x,.025,8.78,.035,.05,.035,trim);
  }
- for(let x=-6;x<=6;x+=4)box(roomGroup,x,9.7,0,0.06,0.06,17,trim);
- for(let z=-6;z<=6;z+=4)box(roomGroup,0,9.7,z,17,0.06,0.06,trim);
 
- light(roomGroup,level.light,1.4,0,8,0,28);
- light(roomGroup,level.light,0.65,-6,4,-5,16);
- light(roomGroup,level.light,0.65,6,4,5,16);
+ for(let z=-8;z<=8;z+=2){
+  box(roomGroup,-8.78,.025,z,.035,.05,.035,trim);
+  box(roomGroup,8.78,.025,z,.035,.05,.035,trim);
+ }
+
+ pointLight(-5,7,-5,level.light,.45);
+ pointLight(5,7,4,level.light,.45);
+ pointLight(0,8,0,level.light,.65);
 
  return {wall,floor,trim};
 }
 
-function createCeilingLamp(x,z,color){
- const metal=mat(0x34383e,0.35,0.8);
- cylinder(roomGroup,x,8.9,z,0.08,0.08,0.6,metal);
- cylinder(roomGroup,x,8.55,z,0.48,0.3,0.16,mat(0xddd1a8,0.35));
- light(roomGroup,color,0.75,x,8.2,z,13);
+function createRug(x,z,w,d,color){
+ box(roomGroup,x,.035,z,w,.05,d,material(color));
+ box(roomGroup,x,.066,z,w-.22,.012,d-.22,material(0x92764f));
 }
 
-function createDoor(x,z,trim){
- box(roomGroup,x,2.1,z,2.3,4.2,0.22,mat(0x352b26));
- box(roomGroup,x,2.1,z-0.13,2.05,3.95,0.08,trim);
- box(roomGroup,x,2.1,z-0.19,1.78,3.65,0.06,mat(0x49352e));
- sphere(roomGroup,x+0.72,2,z-0.28,0.09,mat(0xd8b45f,0.3,0.8));
-}
-
-function createWindow(x,y,z,width,height,trim){
- const frame=mat(0x282f36,0.4,0.6);
- const glass=new THREE.MeshStandardMaterial({
-  color:0x6b9bb0,metalness:0.35,roughness:0.18,
-  transparent:true,opacity:0.45
- });
- box(roomGroup,x,y,z,width,height,0.12,glass);
- box(roomGroup,x-width/2,y,z,0.12,height+0.25,0.22,trim);
- box(roomGroup,x+width/2,y,z,0.12,height+0.25,0.22,trim);
- box(roomGroup,x,y-height/2,z,width+0.2,0.12,0.22,trim);
- box(roomGroup,x,y+height/2,z,width+0.2,0.12,0.22,trim);
- box(roomGroup,x,y,z-0.08,0.06,height,0.1,frame);
-}
-
-function createTable(x,z,width,depth,height,topMaterial,legMaterial){
- box(roomGroup,x,height,z,width,0.16,depth,topMaterial);
+function createTable(x,z,w,d,h,topMat,legMat){
+ box(roomGroup,x,h,z,w,.16,d,topMat);
  for(const dx of [-1,1]){
   for(const dz of [-1,1]){
-   box(roomGroup,x+dx*(width/2-0.12),height/2,z+dz*(depth/2-0.12),0.16,height,0.16,legMaterial);
+   box(roomGroup,x+dx*(w/2-.12),h/2,z+dz*(d/2-.12),.16,h,.16,legMat);
   }
  }
 }
 
-function createShelf(x,z,width,height,wood){
- box(roomGroup,x,height/2,z,width,height,0.35,wood);
- for(let y=0.5;y<height;y+=0.8){
-  box(roomGroup,x,y,z-0.23,width,0.1,0.45,mat(0x76573b));
- }
-}
-
 function createChair(x,z,wood){
- box(roomGroup,x,0.85,z,0.9,0.16,0.9,wood);
- box(roomGroup,x,1.35,z-0.37,0.9,1.1,0.14,wood);
- for(const dx of [-0.35,0.35]){
-  for(const dz of [-0.35,0.35]){
-   box(roomGroup,x+dx,0.4,z+dz,0.12,0.8,0.12,wood);
+ box(roomGroup,x,.85,z,.9,.16,.9,wood);
+ box(roomGroup,x,1.35,z-.37,.9,1.1,.14,wood);
+ for(const dx of [-.35,.35]){
+  for(const dz of [-.35,.35]){
+   box(roomGroup,x+dx,.4,z+dz,.12,.8,.12,wood);
   }
  }
 }
 
 function createCabinet(x,z,wood){
- box(roomGroup,x,1.3,z,1.6,2.6,0.8,wood);
- box(roomGroup,x,2.65,z-0.43,1.65,0.12,0.9,mat(0x9c784b));
- for(let y=0.65;y<=2;y+=0.7){
-  box(roomGroup,x,y,z-0.43,1.5,0.06,0.06,mat(0x9c784b));
-  sphere(roomGroup,x+0.45,y+0.1,z-0.52,0.055,mat(0xd6b56e,0.3,0.7));
+ box(roomGroup,x,1.3,z,1.6,2.6,.8,wood);
+ box(roomGroup,x,2.65,z-.43,1.65,.12,.9,material(0xa08050));
+ for(let y=.65;y<=2;y+=.7){
+  box(roomGroup,x,y,z-.43,1.5,.06,.06,material(0xa08050));
+  sphere(roomGroup,x+.45,y+.1,z-.52,.055,material(0xd6b56e,.3,.7));
  }
 }
 
-function createPainting(x,y,z,trim,color){
- box(roomGroup,x,y,z,1.8,2.3,0.16,trim);
- box(roomGroup,x,y,z-0.1,1.55,2.05,mat(color));
- box(roomGroup,x,y-0.3,z-0.17,0.9,0.08,mat(0xc6a15e));
+function createShelf(x,z,w,h,wood){
+ box(roomGroup,x,h/2,z,w,h,.35,wood);
+ for(let y=.5;y<h;y+=.8){
+  box(roomGroup,x,y,z-.22,w,.09,.42,material(0x76573b));
+ }
 }
 
-function createRug(x,z,width,depth,color){
- box(roomGroup,x,0.035,z,width,0.05,depth,mat(color));
- box(roomGroup,x,0.065,z,width-0.25,0.015,depth-0.25,mat(0x8d7657));
+function createPainting(x,y,z,frame,color){
+ box(roomGroup,x,y,z,1.9,2.4,.18,frame);
+ box(roomGroup,x,y,z-.11,1.58,2.08,.04,material(color));
+ box(roomGroup,x,y-.45,z-.15,.9,.08,.04,material(0xc6a15e));
+}
+
+function createWindow(x,y,z,w,h,trim){
+ const glass=new THREE.MeshStandardMaterial({
+  color:0x76a7b4,metalness:.2,roughness:.2,
+  transparent:true,opacity:.28
+ });
+ box(roomGroup,x,y,z,w,h,.08,glass);
+ box(roomGroup,x-w/2,y,z,.12,h+.2,.18,trim);
+ box(roomGroup,x+w/2,y,z,.12,h+.2,.18,trim);
+ box(roomGroup,x,y-h/2,z,w+.2,.12,.18,trim);
+ box(roomGroup,x,y+h/2,z,w+.2,.12,.18,trim);
+ box(roomGroup,x,y,z-.06,.06,h,.1,trim);
+}
+
+function createDoor(x,z,trim){
+ box(roomGroup,x,2.1,z,2.3,4.2,.2,material(0x302720));
+ box(roomGroup,x,2.1,z-.13,2.05,3.95,.07,trim);
+ box(roomGroup,x,2.1,z-.19,1.78,3.65,.04,material(0x49352e));
+ sphere(roomGroup,x+.72,2,z-.27,.09,material(0xd8b45f,.3,.8));
+}
+
+function createCeilingLamp(x,z,color){
+ cylinder(roomGroup,x,8.8,z,.07,.07,.5,material(0x35383d,.3,.7));
+ cylinder(roomGroup,x,8.5,z,.48,.25,.2,material(0xc5b58e));
+ pointLight(x,8,z,color,.65,17);
+}
+
+function createPipe(x,y,z,length,axis,metal){
+ const pipe=box(
+  roomGroup,x,y,z,
+  axis==="x"?length:.12,
+  axis==="y"?length:.12,
+  axis==="z"?length:.12,
+  metal
+ );
+ return pipe;
+}
+
+function createBooks(x,y,z,count,colors){
+ for(let i=0;i<count;i++){
+  const book=box(
+   roomGroup,x+i*.23,y,z,
+   .17,.65+Math.random()*.25,.35,
+   material(colors[i%colors.length])
+  );
+  book.rotation.z=(Math.random()-.5)*.08;
+ }
+}
+
+function createCrack(x,y,z,length,vertical,color){
+ const points=[];
+ for(let i=0;i<6;i++){
+  points.push(new THREE.Vector3(
+   x+(vertical?Math.sin(i*2)*.09:i*length/5),
+   y+(vertical?i*length/5:Math.sin(i*2)*.09),
+   z
+  ));
+ }
+ const geometry=new THREE.BufferGeometry().setFromPoints(points);
+ const line=new THREE.Line(
+  geometry,new THREE.LineBasicMaterial({color})
+ );
+ roomGroup.add(line);
+}
+
+function createDust(x,y,z,count){
+ const positions=[];
+ for(let i=0;i<count;i++){
+  positions.push(
+   x+(Math.random()-.5)*3,
+   y+Math.random()*3,
+   z+(Math.random()-.5)*3
+  );
+ }
+ const geometry=new THREE.BufferGeometry();
+ geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+ const points=new THREE.Points(
+  geometry,
+  new THREE.PointsMaterial({color:0xc7b99c,size:.035,transparent:true,opacity:.45})
+ );
+ roomGroup.add(points);
+}
+
+function createWallDetails(level){
+ const crackColor=level.trim;
+ createCrack(-6,1,-8.78,2,true,crackColor);
+ createCrack(5,2,8.78,1.7,true,crackColor);
+ createCrack(-8.78,3,-3,1.4,false,crackColor);
+ createCrack(8.78,2,4,1.2,false,crackColor);
+
+ for(let x=-7;x<=7;x+=2){
+  box(roomGroup,x,.18,-8.78,.035,.3,.04,material(level.trim));
+  box(roomGroup,x,.18,8.78,.035,.3,.04,material(level.trim));
+ }
+ createDust(0,2,0,75);
 }
 
 function createMuseum(){
- const wood=mat(0x47352a),gold=mat(0xc39b55,0.35,0.65);
- createRug(0,0,7,9,0x403027);
- createPainting(-5,4,-8.78,gold,0x6d3d2e);
- createPainting(5,4,-8.78,gold,0x31516a);
+ const wood=material(0x49372b),gold=material(0xc59b54,.35,.65);
+ const glass=new THREE.MeshStandardMaterial({
+  color:0x9bc6d0,transparent:true,opacity:.2,roughness:.1
+ });
+ createRug(0,0,9,9,0x30251e);
 
- for(const x of [-5,5]){
-  createCabinet(x,-3,wood);
-  box(roomGroup,x,2.85,-3,1.9,0.12,1.1,gold);
-  cylinder(roomGroup,x,3.3,-3,0.5,0.45,0.8,mat(0x8d8b80),16);
-  sphere(roomGroup,x,3.9,-3,0.38,mat(0x9a927e));
+ for(const x of [-6,6]){
+  createCabinet(x,-5,wood);
+  createPainting(x,4,-8.78,gold,x<0?0x744b38:0x394e64);
+  cylinder(roomGroup,x,1.5,1,0.8,0.65,3,material(0x8d806d),12);
+  sphere(roomGroup,x,3.5,1,.8,material(0x9d927d));
+  box(roomGroup,x,4.35,1,.8,.2,.8,gold);
  }
- createTable(0,1,3.5,3,1.1,wood,gold);
- box(roomGroup,0,1.8,1,1.2,0.1,1.2,gold);
- cylinder(roomGroup,0,2.2,1,0.35,0.3,0.65,mat(0x8f7747),12);
- for(const x of [-6,6])createShelf(x,1,1.4,3.5,wood);
+ for(const x of [-3,3]){
+  box(roomGroup,x,1.3,0,2.1,2.6,1.5,wood);
+  box(roomGroup,x,2.65,0,2.2,.12,1.6,gold);
+  box(roomGroup,x,2.05,0,1.8,.08,1.2,glass);
+  box(roomGroup,x,1.5,0,1.8,.08,1.2,glass);
+  pointLight(x,3,0,0xffd18a,.3,5);
+ }
+ createTable(0,-2,2.5,1.5,1,gold,wood);
  createDoor(0,8.72,gold);
- createWindow(-6,5,8.75,2.5,2.8,gold);
- createWindow(6,5,8.75,2.5,2.8,gold);
- for(const x of [-5,0,5])createCeilingLamp(x,0,0xffd69a);
+ for(const x of [-5,0,5])createCeilingLamp(x,0,0xffd2a0);
+ createWallDetails(LEVELS[0]);
 }
 
 function createMansion(){
- const wood=mat(0x4a3029),leather=mat(0x563c39),gold=mat(0xa98453,0.4,0.6);
- createRug(0,1,8,10,0x422d30);
- createTable(0,0,3.5,2.2,1.1,wood,gold);
- for(const x of [-5,5]){
-  box(roomGroup,x,0.75,1,2.8,1.5,1.2,leather);
-  box(roomGroup,x,1.65,0.5,2.8,0.35,0.35,wood);
-  for(const dx of [-0.9,0.9])box(roomGroup,x+dx,0.7,1.3,0.16,1.3,0.16,wood);
-  createCabinet(x,-5,wood);
+ const wood=material(0x4b3025),leather=material(0x51312e);
+ const gold=material(0xb18b4b,.35,.55);
+ createRug(0,1,10,8,0x5b2529);
+
+ box(roomGroup,0,.5,-6,5,1,2,material(0x29201d));
+ box(roomGroup,0,1.3,-6,5,.6,.3,gold);
+ for(const x of [-2,2]){
+  box(roomGroup,x,1.25,-5.2,1.2,1.1,1.3,leather);
+  box(roomGroup,x,1.8,-5.6,1.2,.15,.5,wood);
  }
- createPainting(0,5,-8.78,gold,0x452b2c);
- createDoor(-5,8.72,gold);
- createDoor(5,8.72,gold);
- createWindow(-6,5,-8.75,2.3,2.5,gold);
- createWindow(6,5,-8.75,2.3,2.5,gold);
- for(const x of [-7,7]){
-  cylinder(roomGroup,x,2,0,0.22,0.22,4,wood);
-  cylinder(roomGroup,x,4.2,0,0.5,0.3,0.35,gold);
+ createTable(0,2,3,1.5,1,wood,gold);
+ createChair(-2,2,wood);
+ createChair(2,2,wood);
+ createCabinet(-7,-4,wood);
+ createCabinet(7,-4,wood);
+ createPainting(-5,5,-8.78,gold,0x663d36);
+ createPainting(5,5,-8.78,gold,0x34465a);
+
+ // Fireplace
+ box(roomGroup,0,1.5,-8.65,3.5,3,.35,wood);
+ box(roomGroup,0,1.1,-8.42,2.3,1.5,.1,material(0x171311));
+ box(roomGroup,0,.35,-8.3,2.5,.2,.3,gold);
+ for(let i=0;i<5;i++){
+  sphere(roomGroup,-.6+i*.3,.8,-8.2,.18,material(0xd76a32));
  }
+
+ // Staircase
+ for(let i=0;i<9;i++){
+  box(roomGroup,5+i*.22,.25+i*.32,3-i*.7,3,.25+i*.32,1.2,wood);
+ }
+ for(const x of [4,7]){
+  cylinder(roomGroup,x,2.5,1,.1,.1,4,gold);
+ }
+ createDoor(0,8.72,gold);
  for(const x of [-5,0,5])createCeilingLamp(x,0,0xffbd80);
+ createWallDetails(LEVELS[1]);
 }
 
 function createTrain(){
- const blue=mat(0x263d50),seat=mat(0x713c37),metal=mat(0x8c9aa3,0.3,0.75);
- createRug(0,0,4,15,0x33343a);
- for(let z=-6;z<=6;z+=3){
-  for(const x of [-6,6]){
-   box(roomGroup,x,1.1,z,2.5,1.7,2.2,seat);
-   box(roomGroup,x,2,z-0.75,2.5,0.25,0.35,blue);
-   box(roomGroup,x,2.2,z,2.3,0.12,1.9,mat(0x9a8064));
-   box(roomGroup,x,2.8,z,2.5,0.12,2.2,metal);
-   box(roomGroup,x,3.4,z,2.5,0.12,2.2,blue);
-   box(roomGroup,x,3.9,z,2.3,0.1,2,metal);
-   createWindow(x,5.2,z-1.08,2,1.8,metal);
+ const wall=material(0x334653),seat=material(0x663a36);
+ const metal=material(0x84949a,.3,.8);
+ createRug(0,0,4,15,0x343b40);
+
+ for(const z of [-6,-2,2,6]){
+  for(const x of [-5,5]){
+   box(roomGroup,x,1.2,z,2.8,.3,1.5,seat);
+   box(roomGroup,x,2,z-.65,2.8,1.5,.22,seat);
+   box(roomGroup,x,1.55,z-.2,2.4,.12,1.1,material(0x8b554b));
+   box(roomGroup,x,2.9,z-.9,3,.12,.45,metal);
+   box(roomGroup,x,3.3,z-.9,2.7,.7,.12,metal);
+   createWindow(x,4,z-1.2,2.7,2.1,metal);
   }
  }
- for(let z=-6;z<=6;z+=3){
-  box(roomGroup,0,0.12,z,0.18,0.08,2.6,metal);
+ // Luggage racks
+ for(const z of [-7,-3,1,5]){
+  box(roomGroup,0,6.8,z,13,.12,.65,metal);
+  for(let x=-6;x<=6;x+=2){
+   box(roomGroup,x,6.5,z,.08,.5,.08,metal);
+  }
  }
- createDoor(0,8.72,metal);
- for(const x of [-6,6])createCeilingLamp(x,0,0xb8dfff);
+ // Central aisle lights
+ for(const z of [-6,-2,2,6])createCeilingLamp(0,z,0xb8dfff);
+
+ createDoor(-8,8.72,metal);
+ createDoor(8,8.72,metal);
+ createTable(0,-7,2,.9,.9,metal,wall);
+ box(roomGroup,0,1,-7,1.8,1.8,.12,wall);
+ createWallDetails(LEVELS[2]);
 }
 
 function createLaboratory(){
- const steel=mat(0x53656c,0.3,0.75),glass=mat(0x5bb9c5,0.25,0.35);
- for(const x of [-6,-2,2,6]){
-  createCabinet(x,-6,steel);
-  box(roomGroup,x,3,-6,1.4,0.15,0.9,glass);
-  cylinder(roomGroup,x,3.65,-6,0.32,0.32,1,glass);
-  cylinder(roomGroup,x,4.2,-6,0.15,0.15,0.2,mat(0x9fefff));
+ const metal=material(0x65777d,.3,.8);
+ const white=material(0xb7c9c8,.45,.25);
+ const blue=material(0x245c70,.3,.55);
+ const glass=new THREE.MeshStandardMaterial({
+  color:0x65d9e5,transparent:true,opacity:.35
+ });
+
+ createRug(0,0,8,10,0x1c3038);
+
+ for(const x of [-6,6]){
+  createTable(x,-3,3,2,1,white,metal);
+  for(let i=0;i<4;i++){
+   cylinder(roomGroup,x-1+i*.65,1.5,-3,.18,.18,1.1,glass,12);
+   cylinder(roomGroup,x-1+i*.65,2.05,-3,.2,.2,.12,blue,12);
+   pointLight(x-1+i*.65,2.3,-3,0x47d6ff,.12,3);
+  }
+  createCabinet(x,5,metal);
+  box(roomGroup,x,3,5,2,.1,.1,blue);
+  for(let i=0;i<3;i++){
+   box(roomGroup,x-.6+i*.6,3.5,5,.45,.75,.12,material(0x182b35));
+   box(roomGroup,x-.6+i*.6,3.5,4.92,.32,.5,.025,material(0x43c4d4));
+  }
  }
- createTable(0,0,5,2,1.1,steel,steel);
- for(const x of [-1.4,0,1.4]){
-  cylinder(roomGroup,x,1.65,0,0.23,0.28,0.8,glass);
-  cylinder(roomGroup,x,2.1,0,0.1,0.1,0.18,mat(0xb5e9eb));
+ // Main experiment table
+ createTable(0,0,4,2,1,white,metal);
+ cylinder(roomGroup,0,1.9,0,.7,.7,1.6,glass,20);
+ sphere(roomGroup,0,2.8,0,.55,material(0x36c5d5,.2,.4));
+ // Ceiling pipes
+ for(let x=-6;x<=6;x+=3){
+  createPipe(x,8,-2,12,"z",metal);
  }
- createShelf(-7,1,1,3.5,steel);
- createShelf(7,1,1,3.5,steel);
- createWindow(0,5,-8.75,4,2.5,steel);
- createDoor(0,8.72,steel);
+ createWindow(0,5,-8.78,4,2.5,metal);
+ createDoor(0,8.72,metal);
  for(const x of [-5,0,5])createCeilingLamp(x,0,0x9ceaff);
+ createWallDetails(LEVELS[3]);
 }
 
 function createOffice(){
- const steel=mat(0x53616d,0.35,0.7),wood=mat(0x493d32);
- createRug(0,0,8,8,0x293746);
+ const steel=material(0x53616d,.35,.7);
+ const wood=material(0x493d32);
+ const screen=material(0x142d3a,.2,.4);
+
+ createRug(0,0,9,9,0x293746);
  createTable(0,-1,5,2.5,1.2,wood,steel);
- for(const x of [-1.6,1.6]){
+
+ for(const x of [-1.5,1.5]){
   createChair(x,1.5,steel);
-  box(roomGroup,x,1.5,-1,0.8,1.1,0.15,steel);
+  box(roomGroup,x,2.4,-1,1.1,.08,.75,screen);
+  box(roomGroup,x,2,-1,1.1,.08,.75,material(0x1d2b34));
+  box(roomGroup,x,2.7,-1,.12,.5,.12,steel);
  }
  createCabinet(-6,-5,wood);
  createCabinet(6,-5,wood);
- createPainting(0,4,-8.78,steel,0x41627a);
+
  for(const x of [-6,6]){
   createWindow(x,5,-8.75,2.6,2.7,steel);
-  box(roomGroup,x,0.9,3,2,1.8,0.8,steel);
-  box(roomGroup,x,1.9,3,1.8,0.1,0.7,mat(0x202d36));
+  box(roomGroup,x,.9,3,2,1.8,.8,steel);
+  box(roomGroup,x,1.9,3,1.8,.1,.7,material(0x202d36));
+ }
+ createPainting(0,5,-8.78,steel,0x41627a);
+
+ // Office document stacks
+ for(const x of [-3,3]){
+  for(let i=0;i<4;i++){
+   box(roomGroup,x,1.3+i*.07,-1,.8,.06,.65,material(0xd5d0bf));
+  }
  }
  createDoor(0,8.72,steel);
  for(const x of [-5,0,5])createCeilingLamp(x,0,0xd5e8ff);
+ createWallDetails(LEVELS[4]);
 }
 
 function createForest(){
- const wood=mat(0x533b27),leaf=mat(0x31563a),stone=mat(0x55574a);
+ const wood=material(0x533b27),leaf=material(0x31563a);
+ const stone=material(0x55574a);
+
  createRug(0,0,7,7,0x343b29);
- box(roomGroup,0,0.2,-6,12,0.4,5,wood);
+
+ // Wooden cabin structure
+ box(roomGroup,0,0,-6,12,.4,5,wood);
  for(const x of [-5,-2,2,5]){
-  box(roomGroup,x,2.5,-6,0.25,5,0.25,wood);
-  box(roomGroup,x,5,-6,0.25,0.25,5,wood);
+  box(roomGroup,x,2.5,-6,.25,5,.25,wood);
+  box(roomGroup,x,5,-6,.25,.25,5,wood);
  }
+ for(let z=-7;z<=7;z+=2){
+  box(roomGroup,0,4.5,z,13,.18,.18,wood);
+ }
+ // Trees
  for(const x of [-7,-4,0,4,7]){
   const z=x%2===0?-7:7;
-  cylinder(roomGroup,x,2.3,z,0.35,0.55,4.6,wood);
+  cylinder(roomGroup,x,2.3,z,.35,.55,4.6,wood);
   const crown=new THREE.Mesh(new THREE.ConeGeometry(1.7,3.5,7),leaf);
   crown.position.set(x,5.7,z);
   roomGroup.add(crown);
@@ -428,165 +578,178 @@ function createForest(){
  createTable(0,0,3,2,1,wood,wood);
  createChair(-2,1,wood);
  createChair(2,1,wood);
- createDoor(0,8.72,wood);
- for(const x of [-5,5]){
-  box(roomGroup,x,0.5,4,2,1,2,stone);
-  sphere(roomGroup,x,1.2,4,0.3,mat(0x6b8c55));
+ createCabinet(-5,-5,wood);
+
+ // Stones and vegetation
+ for(let i=0;i<12;i++){
+  const x=-7+Math.random()*14,z=-7+Math.random()*14;
+  if(Math.abs(x)<2&&Math.abs(z)<2)continue;
+  sphere(roomGroup,x,.2,z,.25+Math.random()*.2,stone);
  }
+ for(const x of [-5,5]){
+  box(roomGroup,x,.5,4,2,1,2,stone);
+  sphere(roomGroup,x,1.2,4,.3,material(0x6b8c55));
+ }
+ createDoor(0,8.72,wood);
  createCeilingLamp(0,0,0xc5e6a0);
+ createDust(0,1,0,100);
 }
 
 function createTemple(){
- const stone=mat(0x756044),gold=mat(0xc49a52,0.35,0.65);
+ const stone=material(0x756044);
+ const gold=material(0xc49a52,.35,.65);
  createRug(0,0,8,8,0x4a3928);
+
  for(const x of [-7,-3,3,7]){
   for(const z of [-6,6]){
-   cylinder(roomGroup,x,2.5,z,0.55,0.65,5,stone,10);
-   cylinder(roomGroup,x,5.15,z,0.8,0.8,0.3,gold,10);
-   cylinder(roomGroup,x,5.4,z,0.62,0.62,0.2,stone,10);
+   cylinder(roomGroup,x,2.5,z,.55,.65,5,stone,12);
+   cylinder(roomGroup,x,5.15,z,.8,.8,.3,gold,12);
+   cylinder(roomGroup,x,5.4,z,.62,.62,.2,stone,12);
+   sphere(roomGroup,x,5.8,z,.3,gold);
   }
  }
- box(roomGroup,0,0.6,0,4.5,1.2,4.5,stone);
- box(roomGroup,0,1.3,0,3.3,0.2,3.3,gold);
- cylinder(roomGroup,0,2.1,0,0.75,0.9,1.5,gold,12);
- sphere(roomGroup,0,3.2,0,0.55,mat(0x8cbaae,0.2,0.5));
+ box(roomGroup,0,.6,0,4.5,1.2,4.5,stone);
+ box(roomGroup,0,1.3,0,3.3,.2,3.3,gold);
+ cylinder(roomGroup,0,2.1,0,.75,.9,1.5,gold,12);
+ sphere(roomGroup,0,3.2,0,.55,material(0x8cbaae,.2,.5));
+
  createPainting(0,5,-8.78,gold,0x58452e);
+
+ // Stone inscriptions
+ for(let i=0;i<5;i++){
+  box(roomGroup,-6+i*3,2,-8.77,1.1,1.5,.1,stone);
+  box(roomGroup,-6+i*3,2,-8.69,.75,.06,.03,gold);
+  box(roomGroup,-6+i*3,1.7,-8.69,.55,.05,.03,gold);
+ }
  createDoor(0,8.72,gold);
  for(const x of [-5,5])createCeilingLamp(x,0,0xffd58a);
+ createWallDetails(LEVELS[6]);
 }
 
 function createBunker(){
- const metal=mat(0x53616a,0.35,0.8),dark=mat(0x252c31);
+ const metal=material(0x53616a,.35,.8);
+ const dark=material(0x252c31);
+ createRug(0,0,9,9,0x252b2f);
+
  for(let x=-7;x<=7;x+=2){
-  box(roomGroup,x,4.8,0,0.12,0.12,17,metal);
+  box(roomGroup,x,4.8,0,.12,.12,17,metal);
  }
  for(let z=-7;z<=7;z+=3){
-  box(roomGroup,0,0.08,z,17,0.08,0.08,metal);
+  box(roomGroup,0,.08,z,17,.08,.08,metal);
  }
  createTable(0,0,4,2,1.2,dark,metal);
+
  for(const x of [-5,5]){
   createCabinet(x,-5,metal);
-  box(roomGroup,x,3,-5,1.8,0.2,1,mat(0x364e57));
+  box(roomGroup,x,3,-5,1.8,.2,1,material(0x364e57));
   for(let i=0;i<3;i++){
-   sphere(roomGroup,x-0.5+i*0.5,3.3,-5,0.12,mat(i===1?0xff4545:0x75b9b9));
+   sphere(roomGroup,x-.5+i*.5,3.3,-5,.12,material(i===1?0xff4545:0x75b9b9));
   }
  }
+ // Control console
+ box(roomGroup,0,1.4,-7,5,1.8,.5,dark);
+ for(let i=0;i<5;i++){
+  box(roomGroup,-1.8+i*.9,2,-6.7,.6,.7,.08,material(0x13232a));
+  sphere(roomGroup,-1.8+i*.9,2.1,-6.6,.09,material(i%2?0x4ac6d5:0xff4949));
+ }
  createDoor(0,8.72,metal);
- light(roomGroup,0xff3333,1.1,0,5,-5,12);
- light(roomGroup,0xff3333,0.5,0,5,5,12);
+ pointLight(0,5,-5,0xff3333,.8,12);
+ pointLight(0,5,5,0xff3333,.5,12);
  for(const x of [-5,0,5])createCeilingLamp(x,0,0xff7770);
+ createWallDetails(LEVELS[7]);
 }
 
 function createHospital(){
- const white=mat(0xc9d5d4),blue=mat(0x6c9b9e),steel=mat(0x849b9d,0.35,0.65);
+ const white=material(0xc9d5d4);
+ const blue=material(0x6c9b9e);
+ const steel=material(0x849b9d,.35,.65);
+ const glass=new THREE.MeshStandardMaterial({
+  color:0x9bd5dc,transparent:true,opacity:.28
+ });
  createRug(0,0,7,12,0x34484a);
- for(const z of [-5,0,5]){
-  for(const x of [-5,5]){
-   box(roomGroup,x,0.85,z,2.7,0.18,3.2,white);
-   box(roomGroup,x,1.45,z-1.2,2.7,1.2,0.18,white);
-   box(roomGroup,x,1.1,z,2.3,0.1,2.7,blue);
-   for(const dx of [-1,1]){
-    cylinder(roomGroup,x+dx,0.35,z,0.07,0.07,0.5,steel);
+
+ for(const x of [-5,5]){
+  for(const z of [-5,1]){
+   // Hospital bed frame
+   box(roomGroup,x,.75,z,2.8,.16,4,steel);
+   box(roomGroup,x,1.05,z,2.6,.3,4,white);
+   box(roomGroup,x,1.27,z-.4,2.5,.16,3.1,material(0xe1e5df));
+   box(roomGroup,x,1.55,z-1.45,2.7,.8,.18,white);
+   box(roomGroup,x,1.8,z-1.2,1.5,.25,.65,material(0xd8d9d1));
+   for(const dx of [-1.2,1.2]){
+    cylinder(roomGroup,x+dx,.35,z-1.5,.09,.09,.7,steel);
+    cylinder(roomGroup,x+dx,.35,z+1.5,.09,.09,.7,steel);
    }
+   // Bedside cabinet
+   box(roomGroup,x+2,1,z,0.9,1.7,.8,white);
+   box(roomGroup,x+2,1.6,z-.42,.85,.08,.08,steel);
+   sphere(roomGroup,x+2.25,1.6,z-.5,.05,steel);
+
+   // IV stand and fluid bag
+   cylinder(roomGroup,x-2,1.7,z,.045,.045,2.8,steel);
+   cylinder(roomGroup,x-2,3.1,z,.04,.04,1.1,steel);
+   box(roomGroup,x-2,3.3,z,.48,.8,.12,glass);
+   cylinder(roomGroup,x-2,2.5,z,.025,.025,.9,blue);
+   // Monitor
+   box(roomGroup,x+2,2.5,z-1.5,.8,.9,.25,steel);
+   box(roomGroup,x+2,2.55,z-1.35,.65,.58,.025,material(0x10252b));
+   box(roomGroup,x+2,2.6,z-1.32,.48,.025,.02,material(0x49d9a0));
+   // Oxygen cylinder
+   cylinder(roomGroup,x+2,1,z+1.5,.22,.22,1.7,material(0x3b9b8e));
+   cylinder(roomGroup,x+2,1.9,z+1.5,.12,.12,.2,steel);
   }
  }
  createCabinet(-7,-7,white);
  createCabinet(7,-7,white);
- createTable(0,0,3,2,1.1,white,steel);
- createDoor(0,8.72,steel);
+ createTable(0,0,2.5,1.5,1,white,steel);
  createWindow(0,5,-8.75,4,2.5,steel);
+
+ // Privacy curtains
+ for(const x of [-2.5,2.5]){
+  cylinder(roomGroup,x,7,0,.04,.04,12,steel);
+  box(roomGroup,x,4.2,0,1.8,4,.12,material(0x779b9b));
+ }
+ createDoor(0,8.72,steel);
  for(const x of [-5,0,5])createCeilingLamp(x,0,0xd5ffff);
+ createWallDetails(LEVELS[8]);
 }
 
 function createPrison(){
- const metal=mat(0x788087,0.3,0.8),stone=mat(0x454a4e);
+ const metal=material(0x788087,.3,.8);
+ const stone=material(0x454a4e);
  createRug(0,0,8,10,0x34383b);
+
  for(const x of [-6,6]){
   for(let z=-7;z<=7;z+=1.2){
-   box(roomGroup,x,2.5,z,0.1,5,0.1,metal);
+   box(roomGroup,x,2.5,z,.1,5,.1,metal);
   }
-  box(roomGroup,x,5,-1,0.12,0.12,16,metal);
-  box(roomGroup,x,0.1,-1,0.12,0.12,16,metal);
+  box(roomGroup,x,5,-1,.12,.12,16,metal);
+  box(roomGroup,x,.1,-1,.12,.12,16,metal);
  }
  for(const z of [-5,1,6]){
-  box(roomGroup,-6,2.5,z,0.12,0.12,1.2,metal);
-  box(roomGroup,6,2.5,z,0.12,0.12,1.2,metal);
+  box(roomGroup,-6,2.5,z,.12,.12,1.2,metal);
+  box(roomGroup,6,2.5,z,.12,.12,1.2,metal);
  }
  for(const x of [-5,5]){
-  box(roomGroup,x,0.65,-5,2.4,1.3,2.5,stone);
-  box(roomGroup,x,1.4,-5.8,2.4,0.18,0.7,metal);
-  box(roomGroup,x,1.5,-4,2.4,0.15,0.7,metal);
+  box(roomGroup,x,.65,-5,2.4,1.3,2.5,stone);
+  box(roomGroup,x,1.4,-5.8,2.4,.18,.7,metal);
+  box(roomGroup,x,1.5,-4,2.4,.15,.7,metal);
+  box(roomGroup,x,2.1,-5.9,2.2,.08,.1,metal);
  }
  createTable(0,0,2.5,1.5,1,stone,metal);
+
+ // Guard desk
+ box(roomGroup,0,1.1,-7,4,1.8,1.2,stone);
+ box(roomGroup,0,2,-7,4,.12,1.3,metal);
+ box(roomGroup,0,2.6,-7,1.2,1,.15,material(0x17242b));
  createDoor(0,8.72,metal);
  for(const x of [-5,0,5])createCeilingLamp(x,0,0xffd49a);
-}
-
-function addClues(){
- const clues=[
-  ["Broken Display Case","A damaged object reveals a suspicious detail.","box"],
-  ["Hidden Footprint","An unusual footprint was found near the scene.","tool"],
-  ["Security Record","The security record contains a suspicious gap.","paper"],
-  ["Unknown Key","A key was left behind at the location.","key"],
-  ["Torn Document","A torn document contains an important detail.","paper"],
-  ["Suspicious Object","This object may connect to the mystery.","card"]
- ];
- const positions=[[-5,-5],[5,-4],[-5,2],[5,3],[0,6],[0,-7]];
-
- clues.forEach((data,i)=>{
-  const group=new THREE.Group();
-  group.position.set(positions[i][0],0.15,positions[i][1]);
-
-  const gold=mat(0xffd16d,0.3,0.45);
-  const body=mat(0x8d969b,0.5,0.5);
-
-  if(data[2]==="paper"){
-   box(group,0,0.55,0,0.65,0.06,0.85,mat(0xe4d5b6));
-   for(let j=0;j<3;j++)box(group,0,0.59,-0.25+j*0.22,0.4,0.012,0.025,mat(0x705a42));
-  }else if(data[2]==="key"){
-   const ring=new THREE.Mesh(new THREE.TorusGeometry(0.19,0.045,8,18),gold);
-   ring.position.y=0.55;group.add(ring);
-   box(group,0.2,0.55,0,0.4,0.07,0.07,gold);
-  }else if(data[2]==="tool"){
-   box(group,0,0.55,0,0.65,0.09,0.13,body);
-   box(group,-0.2,0.55,0,0.12,0.28,0.16,gold);
-  }else if(data[2]==="card"){
-   box(group,0,0.55,0,0.7,0.08,0.48,mat(0x4e9ac0));
-   box(group,0,0.61,-0.12,0.28,0.015,0.04,gold);
-  }else{
-   box(group,0,0.55,0,0.6,0.55,0.55,body);
-   box(group,0,0.85,0,0.4,0.05,0.4,gold);
-  }
-
-  const marker=new THREE.Mesh(
-   new THREE.SphereGeometry(0.11,12,10),
-   new THREE.MeshBasicMaterial({color:0xffd16d})
-  );
-  marker.position.y=1.05;
-  group.add(marker);
-
-  const ring=new THREE.Mesh(
-   new THREE.TorusGeometry(0.38,0.025,8,24),
-   new THREE.MeshBasicMaterial({color:0xffd16d})
-  );
-  ring.rotation.x=Math.PI/2;
-  ring.position.y=0.12;
-  group.add(ring);
-
-  group.userData.clue={
-   id:LEVELS[selected].id+"_clue_"+i,
-   name:data[0],
-   description:data[1],
-   found:false
-  };
-  roomGroup.add(group);
-  clueObjects.push(group);
- });
+ createWallDetails(LEVELS[9]);
 }
 
 function createRoom(level){
  clearRoom();
- const materials=createShell(level);
+ createShell(level);
 
  switch(level.id){
   case "museum":createMuseum();break;
@@ -600,7 +763,250 @@ function createRoom(level){
   case "hospital":createHospital();break;
   case "prison":createPrison();break;
  }
- addClues();
+}
+
+const CLUE_DATA={
+ museum:[
+ ["Broken Glass","Display case glass was broken from inside.","main"],
+ ["Red Fabric","A piece of red cloth was caught on the display.","support"],
+ ["Dust Footprint","A fresh footprint was found near the statue.","support"],
+ ["Security Log","The camera recording has a missing section.","main"],
+ ["Hidden Key","A small key was hidden beneath the cabinet.","secret"],
+ ["Museum Ticket","An unusual visitor ticket was left behind.","support"],
+ ["Fingerprints","Unknown fingerprints were found on the glass.","main"],
+ ["Torn Map","A museum layout has a marked secret location.","support"],
+ ["Fake Label","The artifact label appears to be replaced.","main"],
+ ["Gold Fragment","A small golden fragment was found on the floor.","support"],
+ ["Secret Compartment","A hidden compartment was discovered in the display.","secret"],
+ ["Curator Note","A note mentions the missing artifact.","main"]
+ ],
+ mansion:[
+ ["Broken Wine Glass","A glass was broken near the fireplace.","main"],
+ ["Mud Footprints","Wet footprints lead towards the staircase.","support"],
+ ["Hidden Key","A key was found inside an old drawer.","secret"],
+ ["Burnt Letter","A partly burnt letter reveals a secret.","main"],
+ ["Portrait Scratch","The portrait frame has a fresh scratch.","support"],
+ ["Blood Stain","A suspicious stain was found near the sofa.","main"],
+ ["Secret Drawer","A concealed drawer is hidden in the cabinet.","secret"],
+ ["Clock Fragment","A broken clock piece was found.","support"],
+ ["Missing Photograph","A photograph has been removed from its frame.","main"],
+ ["Glove","A glove was found behind the chair.","support"],
+ ["Safe Code","Numbers were scratched beneath the table.","secret"],
+ ["Guest Diary","The diary contains a suspicious entry.","main"]
+ ],
+ train:[
+ ["Missing Briefcase","The passenger's briefcase has disappeared.","main"],
+ ["Ticket Stub","A ticket belongs to an unknown passenger.","support"],
+ ["Red Thread","A thread was caught near the luggage rack.","support"],
+ ["Seat Scratch","A fresh scratch was found on the seat.","main"],
+ ["Hidden Key","A small key was hidden beneath a seat.","secret"],
+ ["Train Schedule","The schedule contains a marked stop.","support"],
+ ["Coffee Cup","A cup was left with unusual fingerprints.","main"],
+ ["Luggage Tag","The luggage tag has been altered.","support"],
+ ["Emergency Log","The emergency record has a missing entry.","main"],
+ ["Window Mark","A strange mark appears near the window.","support"],
+ ["Secret Luggage","A hidden luggage compartment was discovered.","secret"],
+ ["Passenger Note","A note reveals a suspicious meeting.","main"]
+ ],
+ laboratory:[
+ ["Unknown Sample","An unidentified sample was found.","main"],
+ ["Broken Test Tube","A test tube was broken recently.","support"],
+ ["Access Card","A restricted access card was discovered.","secret"],
+ ["Experiment Report","The experiment report contains altered results.","main"],
+ ["Glove Print","A glove impression was found on the machine.","support"],
+ ["Chemical Label","A chemical container has a false label.","main"],
+ ["Hidden USB","A USB drive was concealed beneath the desk.","secret"],
+ ["Microscope Slide","The slide contains an unusual sample.","support"],
+ ["Computer Log","The computer records an unknown login.","main"],
+ ["Power Cable","A machine was deliberately disconnected.","support"],
+ ["Secret Formula","A hidden formula was found inside a cabinet.","secret"],
+ ["Research Diary","The diary mentions a forbidden experiment.","main"]
+ ],
+ office:[
+ ["Deleted File","A confidential file was deleted.","main"],
+ ["USB Drive","A USB drive was hidden under the table.","secret"],
+ ["Meeting Note","The meeting note reveals a suspicious change.","support"],
+ ["Broken Pen","A broken pen was found near the contract.","support"],
+ ["Access Record","The office access record has an unknown entry.","main"],
+ ["Fingerprint","An unknown fingerprint was found on the laptop.","main"],
+ ["Hidden Contract","A confidential contract was hidden in a drawer.","secret"],
+ ["Coffee Stain","A fresh coffee stain covers part of a document.","support"],
+ ["Printer Record","The printer log reveals a secret document.","main"],
+ ["Keycard","A keycard was found behind the cabinet.","support"],
+ ["Secret Folder","A concealed folder contains financial records.","secret"],
+ ["Director Message","A message reveals the motive.","main"]
+ ],
+ forest:[
+ ["Broken Branch","A branch was recently broken.","support"],
+ ["Boot Print","A footprint leads towards the cabin.","main"],
+ ["Hidden Knife","A knife was concealed beneath the floor.","secret"],
+ ["Campfire Ash","The fire was recently used.","support"],
+ ["Torn Cloth","A piece of cloth was caught on a tree.","main"],
+ ["Bottle","An unusual bottle was left near the cabin.","support"],
+ ["Buried Box","A box was buried beneath loose soil.","secret"],
+ ["Map Fragment","A map points towards a hidden location.","main"],
+ ["Rope Mark","A rope mark was found on a tree.","support"],
+ ["Footprint Trail","A second trail leads away from the cabin.","main"],
+ ["Hidden Shelter","A concealed shelter contains an object.","secret"],
+ ["Forest Diary","A diary reveals what happened.","main"]
+ ],
+ temple:[
+ ["Broken Relic","A sacred relic was damaged.","main"],
+ ["Stone Inscription","An inscription contains a hidden message.","support"],
+ ["Ancient Key","A key was concealed inside a pillar.","secret"],
+ ["Dust Pattern","A strange pattern appears on the floor.","support"],
+ ["Gold Fragment","A piece of gold was found near the altar.","main"],
+ ["Priest Note","A note mentions a secret ritual.","support"],
+ ["Hidden Chamber","A concealed chamber was discovered.","secret"],
+ ["Broken Statue","The statue has a hidden mark.","main"],
+ ["Ritual Bowl","A bowl contains unusual residue.","support"],
+ ["Old Scroll","A scroll reveals a forgotten passage.","main"],
+ ["Secret Symbol","A symbol marks a hidden location.","secret"],
+ ["Temple Record","An old record explains the disappearance.","main"]
+ ],
+ bunker:[
+ ["Access Card","A restricted access card was found.","main"],
+ ["Red Button","The emergency control was activated.","support"],
+ ["Hidden Code","A code was scratched beneath the console.","secret"],
+ ["Power Record","The power log reveals a sudden shutdown.","main"],
+ ["Broken Radio","The radio was deliberately damaged.","support"],
+ ["Unknown Signal","A signal was recorded from inside the bunker.","main"],
+ ["Secret Panel","A hidden panel was found behind a cabinet.","secret"],
+ ["Fuel Record","A fuel record has been altered.","support"],
+ ["Map","The map shows an unknown tunnel.","main"],
+ ["Tool Mark","A tool mark appears near the door.","support"],
+ ["Hidden Storage","A concealed storage space was discovered.","secret"],
+ ["Commander Note","A note reveals the bunker incident.","main"]
+ ],
+ hospital:[
+ ["Patient File","A patient's record has been altered.","main"],
+ ["Empty Medicine","A medicine container was left behind.","support"],
+ ["Hidden Key","A key was hidden inside the bedside cabinet.","secret"],
+ ["Monitor Record","The monitor contains an unusual reading.","main"],
+ ["Medical Glove","A glove was found near the bed.","support"],
+ ["Syringe","A syringe was found in the treatment area.","main"],
+ ["Secret Drawer","A hidden drawer contains a medical report.","secret"],
+ ["Broken IV Tube","An IV tube was disconnected.","support"],
+ ["Ward Register","The ward register has a missing name.","main"],
+ ["Footprint","A footprint was found near the curtain.","support"],
+ ["Locked Medicine Box","A concealed medicine box was discovered.","secret"],
+ ["Doctor's Note","A note reveals the hospital mystery.","main"]
+ ],
+ prison:[
+ ["Bent Bar","A cell bar appears to have been bent.","main"],
+ ["Hidden Message","A message was scratched into the wall.","support"],
+ ["Secret Key","A key was hidden beneath the bed.","secret"],
+ ["Guard Log","The guard log has a missing entry.","main"],
+ ["Broken Spoon","A broken spoon was found near the cell.","support"],
+ ["Uniform Thread","A thread from a uniform was discovered.","main"],
+ ["Hidden Tool","A tool was concealed inside the wall.","secret"],
+ ["Footprint","A footprint leads towards the guard desk.","support"],
+ ["Cell Number","A cell number was scratched out.","main"],
+ ["Paper Note","A note was folded beneath the mattress.","support"],
+ ["Secret Tunnel","A concealed opening was found beneath the floor.","secret"],
+ ["Prison Diary","The diary reveals the escape plan.","main"]
+ ]
+};
+
+function createClueObject(index,data){
+ const group=new THREE.Group();
+ const gold=material(0xffcf69,.32,.5);
+ const dark=material(0x333b43);
+ const paper=material(0xd9c9a7);
+ const glass=material(0x91cbd2,.15,.4);
+
+ const type=index%6;
+
+ if(type===0){
+  box(group,0,.35,0,.65,.65,.55,dark);
+  box(group,0,.72,0,.45,.08,.4,gold);
+ }else if(type===1){
+  box(group,0,.38,0,.75,.08,.5,paper);
+  for(let i=0;i<3;i++){
+   box(group,0,.43,-.14+i*.12,.48,.012,.025,dark);
+  }
+ }else if(type===2){
+  cylinder(group,0,.4,0,.17,.17,.7,gold,12);
+  sphere(group,0,.8,0,.2,gold);
+ }else if(type===3){
+  box(group,0,.35,0,.65,.65,.08,glass);
+  box(group,0,.35,.06,.48,.42,.025,dark);
+  box(group,0,.35,.08,.32,.025,.02,gold);
+ }else if(type===4){
+  const ring=new THREE.Mesh(
+   new THREE.TorusGeometry(.22,.06,8,16),gold
+  );
+  ring.position.y=.5;
+  group.add(ring);
+  box(group,.25,.5,0,.5,.07,.07,gold);
+ }else{
+  cylinder(group,0,.4,0,.3,.3,.1,gold);
+  sphere(group,0,.65,0,.18,glass);
+ }
+
+ const marker=new THREE.Mesh(
+  new THREE.SphereGeometry(.09,12,10),
+  new THREE.MeshBasicMaterial({color:0xffd16d})
+ );
+ marker.position.y=1.05;
+ group.add(marker);
+
+ const halo=new THREE.Mesh(
+  new THREE.TorusGeometry(.4,.025,8,24),
+  new THREE.MeshBasicMaterial({color:0xffd16d})
+ );
+ halo.rotation.x=Math.PI/2;
+ halo.position.y=.08;
+ group.add(halo);
+
+ group.userData.clue={
+  id:LEVELS[selected].id+"_evidence_"+index,
+  name:data[0],
+  description:data[1],
+  category:data[2],
+  found:false
+ };
+ return group;
+}
+
+function addRoomClues(){
+ const data=CLUE_DATA[LEVELS[selected].id];
+ const positions=[
+  [-6,-5],[0,-5],[6,-5],
+  [-6,0],[0,0],[6,0],
+  [-6,5],[0,5],[6,5],
+  [-3,-7],[3,7],[0,7]
+ ];
+
+ data.forEach((item,index)=>{
+  const clue=createClueObject(index,item);
+  clue.position.set(
+   positions[index][0],
+   .12,
+   positions[index][1]
+  );
+  clueObjects.push(clue);
+  roomGroup.add(clue);
+ });
+}
+
+function createRoom(level){
+ clearRoom();
+ createShell(level);
+
+ switch(level.id){
+  case "museum":createMuseum();break;
+  case "mansion":createMansion();break;
+  case "train":createTrain();break;
+  case "laboratory":createLaboratory();break;
+  case "office":createOffice();break;
+  case "forest":createForest();break;
+  case "temple":createTemple();break;
+  case "bunker":createBunker();break;
+  case "hospital":createHospital();break;
+  case "prison":createPrison();break;
+ }
+ addRoomClues();
 }
 
 function escapeHTML(value){
@@ -611,98 +1017,123 @@ function escapeHTML(value){
 
 function updateEvidenceUI(){
  document.getElementById("stats").textContent=
-  "Evidence: "+collected.length+" / 6";
+  "Evidence: "+collected.length+" / 12";
 
  document.getElementById("evidenceList").innerHTML=
-  collected.length?collected.map(item=>
+  collected.length?
+  collected.map(item=>
    '<div class="evidence"><b>'+escapeHTML(item.name)+
-   '</b><br>'+escapeHTML(item.description)+'</div>'
+   '</b><br><span style="color:#d4bd91">'+
+   escapeHTML(item.category.toUpperCase())+
+   '</span><br>'+escapeHTML(item.description)+'</div>'
   ).join(""):"No evidence collected.";
-
- sendToStreamlit({
-  type:"evidence_update",
-  level:LEVELS[selected].id,
-  evidence:collected
- });
 }
 
 function inspectClue(){
  if(!running)return;
+
  const ray=new THREE.Raycaster();
  ray.setFromCamera(new THREE.Vector2(0,0),camera);
  const hits=ray.intersectObjects(clueObjects,true);
 
  if(!hits.length){
-  say("Aim at a glowing clue and inspect.");
+  say("Aim at a clue and press INSPECT.");
   return;
  }
+
  let target=hits[0].object;
- while(target&&!target.userData.clue)target=target.parent;
+ while(target&&!target.userData.clue){
+  target=target.parent;
+ }
  if(!target)return;
 
  if(camera.position.distanceTo(target.position)>5){
-  say("Move closer to inspect this clue.");
+  say("Move closer to inspect this evidence.");
   return;
  }
 
  const clue=target.userData.clue;
  if(clue.found){
-  say("Evidence already collected.");
+  say("This evidence is already collected.");
   return;
  }
 
  clue.found=true;
  target.visible=false;
+
  collected.push({
-  id:clue.id,name:clue.name,description:clue.description
+  id:clue.id,
+  name:clue.name,
+  description:clue.description,
+  category:clue.category
  });
+
  updateEvidenceUI();
  say("Evidence collected: "+clue.name);
+
+ if(collected.length===12){
+  say("All evidence collected. Investigation complete!");
+ }
 }
 
 function toggleEvidence(){
  const panel=document.getElementById("evidencePanel");
- panel.style.display=panel.style.display==="block"?"none":"block";
+ panel.style.display=
+  panel.style.display==="block"?"none":"block";
 }
 
 function createLevelButtons(){
  const list=document.getElementById("levelList");
  list.innerHTML="";
+
  LEVELS.forEach((level,index)=>{
   const button=document.createElement("button");
   button.className="level"+(index===selected?" active":"");
   button.textContent=level.name;
+
   button.onclick=()=>{
    selected=index;
    createLevelButtons();
-   document.getElementById("caseName").textContent=level.name.toUpperCase();
-   document.getElementById("location").textContent=level.place.toUpperCase();
+   document.getElementById("caseName").textContent=
+    level.name.toUpperCase();
+   document.getElementById("location").textContent=
+    level.place.toUpperCase();
   };
+
   list.appendChild(button);
  });
 }
 
 function loadLevel(){
  const level=LEVELS[selected];
+
  createRoom(level);
- document.getElementById("caseName").textContent=level.name.toUpperCase();
- document.getElementById("location").textContent=level.place.toUpperCase();
  camera.position.set(0,1.7,7);
- yaw=0;pitch=0;
+ yaw=0;
+ pitch=0;
+ camera.rotation.order="YXZ";
  camera.rotation.set(0,0,0);
  camera.lookAt(0,1.7,0);
+
+ document.getElementById("caseName").textContent=
+  level.name.toUpperCase();
+ document.getElementById("location").textContent=
+  level.place.toUpperCase();
+
  updateEvidenceUI();
 }
 
 function startGame(){
  if(!scene)initializeRenderer();
+
  loadLevel();
  running=true;
+
  document.getElementById("menu").style.display="none";
  document.getElementById("evidencePanel").style.display="none";
+
  clock.getDelta();
- say("Investigation started. Find all six clues.");
- sendToStreamlit({type:"investigation_started",level:LEVELS[selected].id});
+ say("Investigation started. Search the room for evidence.");
 }
 
 function showMenu(){
@@ -711,25 +1142,35 @@ function showMenu(){
  createLevelButtons();
 }
 
-function setKey(key,value){keys[key.toLowerCase()]=value;}
+function setKey(key,value){
+ keys[key.toLowerCase()]=value;
+}
 
 document.addEventListener("keydown",event=>{
  const key=event.key.toLowerCase();
+
  if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(key)){
-  event.preventDefault();setKey(key,true);
+  event.preventDefault();
+  setKey(key,true);
  }
+
  if(key==="e")inspectClue();
  if(key==="b")toggleEvidence();
  if(key==="escape"&&running)showMenu();
 });
 
-document.addEventListener("keyup",event=>setKey(event.key,false));
+document.addEventListener("keyup",event=>{
+ setKey(event.key,false);
+});
 
 document.querySelectorAll("[data-key]").forEach(button=>{
  const key=button.dataset.key;
+
  button.addEventListener("pointerdown",event=>{
-  event.preventDefault();setKey(key,true);
+  event.preventDefault();
+  setKey(key,true);
  });
+
  ["pointerup","pointerleave","pointercancel"].forEach(type=>{
   button.addEventListener(type,()=>setKey(key,false));
  });
@@ -738,36 +1179,67 @@ document.querySelectorAll("[data-key]").forEach(button=>{
 document.getElementById("inspect").onclick=inspectClue;
 document.getElementById("board").onclick=toggleEvidence;
 document.getElementById("pause").onclick=showMenu;
+document.getElementById("closeEvidence").onclick=toggleEvidence;
 document.getElementById("start").onclick=startGame;
 
 canvas.addEventListener("pointerdown",event=>{
  if(!running)return;
- lookPointer={id:event.pointerId,x:event.clientX,y:event.clientY};
- if(canvas.setPointerCapture)canvas.setPointerCapture(event.pointerId);
+
+ lookPointer={
+  id:event.pointerId,
+  x:event.clientX,
+  y:event.clientY
+ };
+
+ if(canvas.setPointerCapture){
+  canvas.setPointerCapture(event.pointerId);
+ }
 });
+
 canvas.addEventListener("pointermove",event=>{
  if(!lookPointer||lookPointer.id!==event.pointerId)return;
+
  const dx=event.clientX-lookPointer.x;
  const dy=event.clientY-lookPointer.y;
- yaw-=dx*0.004;
- pitch=THREE.MathUtils.clamp(pitch-dy*0.003,-1.15,1.15);
+
+ yaw-=dx*.004;
+ pitch=THREE.MathUtils.clamp(
+  pitch-dy*.003,-1.15,1.15
+ );
+
  lookPointer.x=event.clientX;
  lookPointer.y=event.clientY;
 });
+
 function releaseLook(event){
- if(lookPointer&&lookPointer.id===event.pointerId)lookPointer=null;
+ if(lookPointer&&lookPointer.id===event.pointerId){
+  lookPointer=null;
+ }
 }
+
 canvas.addEventListener("pointerup",releaseLook);
 canvas.addEventListener("pointercancel",releaseLook);
 
 function updateMovement(delta){
  if(!running)return;
- const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
- const side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
- const speed=5*delta;
 
- const direction=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
- const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+ const forward=
+  (keys.w||keys.arrowup?1:0)-
+  (keys.s||keys.arrowdown?1:0);
+
+ const side=
+  (keys.d||keys.arrowright?1:0)-
+  (keys.a||keys.arrowleft?1:0);
+
+ const speed=4.5*delta;
+
+ const direction=new THREE.Vector3(
+  -Math.sin(yaw),0,-Math.cos(yaw)
+ );
+
+ const right=new THREE.Vector3(
+  Math.cos(yaw),0,-Math.sin(yaw)
+ );
 
  camera.position.addScaledVector(direction,forward*speed);
  camera.position.addScaledVector(right,side*speed);
@@ -775,6 +1247,7 @@ function updateMovement(delta){
  camera.position.x=THREE.MathUtils.clamp(camera.position.x,-7.8,7.8);
  camera.position.z=THREE.MathUtils.clamp(camera.position.z,-7.8,7.8);
  camera.position.y=1.7;
+
  camera.rotation.order="YXZ";
  camera.rotation.y=yaw;
  camera.rotation.x=pitch;
@@ -782,23 +1255,32 @@ function updateMovement(delta){
 
 function animate(){
  requestAnimationFrame(animate);
+
  if(!renderer||!scene||!camera)return;
- const delta=Math.min(clock.getDelta(),0.05);
+
+ const delta=Math.min(clock.getDelta(),.05);
  updateMovement(delta);
 
  if(running){
-  const time=performance.now()*0.001;
+  const time=performance.now()*.001;
+
   clueObjects.forEach((clue,index)=>{
    if(!clue.visible)return;
+
    const marker=clue.children[clue.children.length-2];
-   if(marker)marker.position.y=1.05+Math.sin(time*2+index)*0.12;
+   if(marker){
+    marker.position.y=1.05+
+     Math.sin(time*2+index)*.12;
+   }
   });
  }
+
  renderer.render(scene,camera);
 }
 
 function bootGame(){
  createLevelButtons();
+
  try{
   initializeRenderer();
   createRoom(LEVELS[selected]);
@@ -811,6 +1293,7 @@ function bootGame(){
   console.error(error);
  }
 }
+
 bootGame();
 </script>
 </body>
