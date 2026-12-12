@@ -396,7 +396,7 @@
 
         // Window and door
         this.createWindow(5, 2.7, -10.65, 2.5, 2.2, 0x76513b);
-        this.createDoor(-6, 1.5, 8.75, 0x4c2929);
+        this.createDoor(-6, 8.75, 0x4c2929);
 
         // Clues
         this.addClue("mansion_key", "Old Key",
@@ -442,7 +442,7 @@
         this.light(0xffd18a, 1.7, -5, 4, -3, 9);
         this.light(0xffd18a, 1.7, 5, 4, -3, 9);
 
-        this.createDoor(-6, 1.5, 8.75, 0x8c7348);
+        this.createDoor(-6, 8.75, 0x4c2929);
 
         // Clues
         this.addClue("museum_glass", "Broken Glass",
