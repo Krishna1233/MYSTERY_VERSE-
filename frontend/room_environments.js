@@ -1,1323 +1,2153 @@
 
 (function (global) {
-"use strict";
+  "use strict";
 
-class MysteryRoomEnvironments {
+  // =========================================
+  // MYSTERYVERSE 3D ENVIRONMENT ENGINE
+  // =========================================
 
-  constructor(scene, THREE, camera, renderer) {
+  function MysteryEnvironmentSystem(scene, THREE) {
     this.scene = scene;
     this.THREE = THREE;
-    this.camera = camera;
-    this.renderer = renderer;
-
     this.group = null;
-    this.clues = [];
-    this.currentLevel = null;
-    this.clock = 0;
+    this.currentLevel = "";
+    this.interactables = [];
+    this.materials = {};
+    this.initializeMaterials();
+  }
 
-    this.themes = {
-      mansion: {
-        floor: 0x241915, wall: 0x38251f,
-        ceiling: 0x17100e, fog: 0x100908,
-        light: 0xc58a50
-      },
-      museum: {
-        floor: 0x292323, wall: 0x393235,
-        ceiling: 0x171417, fog: 0x100d11,
-        light: 0xd5b77e
-      },
-      train: {
-        floor: 0x29211c, wall: 0x37302b,
-        ceiling: 0x171615, fog: 0x0c0c10,
-        light: 0x91b5d0
-      },
-      laboratory: {
-        floor: 0x202b2b, wall: 0x293638,
-        ceiling: 0x111b1d, fog: 0x091314,
-        light: 0x72d0c7
-      },
-      office: {
-        floor: 0x252321, wall: 0x34302c,
-        ceiling: 0x171615, fog: 0x100e0c,
-        light: 0xd3a46a
-      },
-      forest: {
-        floor: 0x182018, wall: 0x253126,
-        ceiling: 0x101710, fog: 0x0a120b,
-        light: 0x9aaa70
-      },
-      temple: {
-        floor: 0x30271e, wall: 0x3c3025,
-        ceiling: 0x17110d, fog: 0x100c08,
-        light: 0xd0a15a
-      },
-      bunker: {
-        floor: 0x242829, wall: 0x303638,
-        ceiling: 0x171c1d, fog: 0x0a1012,
-        light: 0x91a4aa
-      },
-      hospital: {
-        floor: 0x30383a, wall: 0x394447,
-        ceiling: 0x1a2224, fog: 0x0c1214,
-        light: 0x9bcbd2
-      },
-      prison: {
-        floor: 0x282625, wall: 0x393432,
-        ceiling: 0x191615, fog: 0x100d0c,
-        light: 0xb18a61
-      }
-    };
+  // =========================================
+  // MATERIALS
+  // =========================================
+
+  MysteryEnvironmentSystem.prototype.initializeMaterials = function () {
+    const T = this.THREE;
+
+    function mat(color, roughness, metalness) {
+      return new T.MeshStandardMaterial({
+        color: color,
+        roughness: roughness === undefined ? 0.8 : roughness,
+        metalness: metalness || 0
+      });
+    }
 
     this.materials = {
-      floor: this.mat(0x29201b, 0.1, 0.85),
-      wall: this.mat(0x332522, 0, 0.9),
-      dark: this.mat(0x100d0c, 0.1, 0.9),
-      wood: this.mat(0x493025, 0.1, 0.75),
-      metal: this.mat(0x77716b, 0.8, 0.35),
-      gold: this.mat(0x98703b, 0.65, 0.35),
-      red: this.mat(0x76272b, 0.1, 0.65),
-      blue: this.mat(0x456b75, 0.1, 0.7),
-      stone: this.mat(0x74604a, 0.15, 0.9),
-      glass: new THREE.MeshStandardMaterial({
-        color: 0x78909b,
+      wall: mat(0xaaa08c),
+      darkWall: mat(0x292522),
+      wood: mat(0x70452b),
+      darkWood: mat(0x302019),
+      floor: mat(0x59402e),
+      marble: mat(0xb9b3a8, 0.35),
+      gold: mat(0xb58a43, 0.3, 0.7),
+      metal: mat(0x59636b, 0.35, 0.75),
+      black: mat(0x111417, 0.4),
+      glass: new T.MeshPhysicalMaterial({
+        color: 0x9dcbd8,
         transparent: true,
-        opacity: 0.3,
-        roughness: 0.12,
-        metalness: 0.4
+        opacity: 0.24,
+        roughness: 0.15,
+        metalness: 0.1,
+        depthWrite: false
       }),
-      light: new THREE.MeshStandardMaterial({
-        color: 0xd9a85b,
-        emissive: 0x9b4c16,
-        emissiveIntensity: 0.7
-      })
+      red: mat(0x761e19),
+      green: mat(0x28543b),
+      cream: mat(0xd8c7a6),
+      stone: mat(0x77736b),
+      white: mat(0xe5e1d8),
+      blue: mat(0x243e59)
     };
-  }
+  };
 
-  mat(color, metalness, roughness) {
-    return new this.THREE.MeshStandardMaterial({
-      color: color,
-      metalness: metalness,
-      roughness: roughness
-    });
-  }
+  // =========================================
+  // CLEAN OLD ROOM
+  // =========================================
 
-  addBox(x, y, z, w, h, d, material) {
-    const mesh = new this.THREE.Mesh(
-      new this.THREE.BoxGeometry(w, h, d),
-      material
-    );
-
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-
-    this.group.add(mesh);
-    return mesh;
-  }
-
-  addCylinder(
-    x, y, z,
-    radiusTop, radiusBottom,
-    height, material
-  ) {
-    const mesh = new this.THREE.Mesh(
-      new this.THREE.CylinderGeometry(
-        radiusTop,
-        radiusBottom,
-        height,
-        16
-      ),
-      material
-    );
-
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-
-    this.group.add(mesh);
-    return mesh;
-  }
-
-  addSphere(x, y, z, radius, material) {
-    const mesh = new this.THREE.Mesh(
-      new this.THREE.SphereGeometry(radius, 18, 14),
-      material
-    );
-
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-
-    this.group.add(mesh);
-    return mesh;
-  }
-
-  addPointLight(x, y, z, color, intensity, distance) {
-    const light = new this.THREE.PointLight(
-      color,
-      intensity,
-      distance
-    );
-
-    light.position.set(x, y, z);
-    this.group.add(light);
-    return light;
-  }
-
-  clear() {
+  MysteryEnvironmentSystem.prototype.clear = function () {
     if (!this.group) return;
 
     this.scene.remove(this.group);
 
-    this.group.traverse((object) => {
-      if (object.geometry) {
-        object.geometry.dispose();
-      }
+    this.group.traverse(function (obj) {
+      if (obj.geometry) obj.geometry.dispose();
     });
 
     this.group = null;
-    this.clues = [];
-  }
+    this.interactables = [];
+  };
 
-  createShell(theme) {
-    const floor = this.mat(theme.floor, 0.15, 0.8);
-    const wall = this.mat(theme.wall, 0, 0.9);
-    const ceiling = this.mat(theme.ceiling, 0, 0.95);
-    const trim = this.mat(0x71513a, 0.35, 0.55);
+  // =========================================
+  // BASIC BUILDERS
+  // =========================================
 
-    // Main floor
-    this.addBox(
-      0, -0.16, 0,
-      16, 0.3, 18,
-      floor
+  MysteryEnvironmentSystem.prototype.startRoom = function () {
+    this.group = new this.THREE.Group();
+    this.scene.add(this.group);
+  };
+
+  MysteryEnvironmentSystem.prototype.box = function (
+    x, y, z, sx, sy, sz, material
+  ) {
+    const T = this.THREE;
+
+    const mesh = new T.Mesh(
+      new T.BoxGeometry(sx, sy, sz),
+      material
     );
 
-    // Ceiling
-    this.addBox(
-      0, 4.1, 0,
-      16, 0.3, 18,
-      ceiling
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+
+    this.group.add(mesh);
+    return mesh;
+  };
+
+  MysteryEnvironmentSystem.prototype.cylinder = function (
+    x, y, z, rt, rb, h, material
+  ) {
+    const T = this.THREE;
+
+    const mesh = new T.Mesh(
+      new T.CylinderGeometry(rt, rb, h, 16),
+      material
     );
 
-    // Four walls
-    this.addBox(
-      0, 2, -9,
-      16, 4, 0.3,
-      wall
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+
+    this.group.add(mesh);
+    return mesh;
+  };
+
+  MysteryEnvironmentSystem.prototype.sphere = function (
+    x, y, z, radius, material
+  ) {
+    const T = this.THREE;
+
+    const mesh = new T.Mesh(
+      new T.SphereGeometry(radius, 16, 12),
+      material
     );
 
-    this.addBox(
-      -8, 2, 0,
-      0.3, 4, 18,
-      wall
+    mesh.position.set(x, y, z);
+    this.group.add(mesh);
+    return mesh;
+  };
+
+  // =========================================
+  // ROOM LIGHTING
+  // =========================================
+
+  MysteryEnvironmentSystem.prototype.lighting = function (
+    ambientColor, pointColor, power
+  ) {
+    const T = this.THREE;
+
+    const ambient = new T.AmbientLight(
+      ambientColor || 0xc0b5a0,
+      1.15
     );
 
-    this.addBox(
-      8, 2, 0,
-      0.3, 4, 18,
-      wall
+    this.group.add(ambient);
+
+    const main = new T.DirectionalLight(0xffd4a0, 1.7);
+    main.position.set(-5, 9, 6);
+    main.castShadow = true;
+    main.shadow.mapSize.set(512, 512);
+    main.shadow.camera.left = -12;
+    main.shadow.camera.right = 12;
+    main.shadow.camera.top = 12;
+    main.shadow.camera.bottom = -12;
+    this.group.add(main);
+
+    const lamp = new T.PointLight(
+      pointColor || 0xffad62,
+      power || 1.8,
+      22
     );
 
-    this.addBox(
-      0, 2, 9,
-      16, 4, 0.3,
-      wall
+    lamp.position.set(0, 3.4, -2);
+    this.group.add(lamp);
+  };
+
+  // =========================================
+  // INTERACTIVE OBJECT REGISTRATION
+  // =========================================
+
+  MysteryEnvironmentSystem.prototype.addClue = function (
+    mesh, clueName, clueDescription
+  ) {
+    mesh.userData.mysteryClue = true;
+    mesh.userData.clueName = clueName;
+    mesh.userData.clueDescription = clueDescription;
+
+    this.interactables.push(mesh);
+    return mesh;
+  };
+
+  // =========================================
+  // COMMON ROOM SHELL
+  // =========================================
+
+  MysteryEnvironmentSystem.prototype.roomShell = function (
+    wallMaterial, floorMaterial, ceilingMaterial
+  ) {
+    this.box(
+      0, -0.2, 0, 14, 0.4, 14,
+      floorMaterial || this.materials.floor
     );
 
-    // Wall borders
-    this.addBox(
-      0, 0.12, -8.78,
-      15.5, 0.12, 0.08,
-      trim
+    this.box(
+      -7, 2.5, 0, 0.3, 5, 14,
+      wallMaterial || this.materials.wall
     );
 
-    this.addBox(
-      0, 3.85, -8.78,
-      15.5, 0.12, 0.08,
-      trim
+    this.box(
+      7, 2.5, 0, 0.3, 5, 14,
+      wallMaterial || this.materials.wall
     );
 
-    this.addBox(
-      -7.78, 0.12, 0,
-      0.08, 0.12, 17.5,
-      trim
+    this.box(
+      0, 2.5, -7, 14, 5, 0.3,
+      wallMaterial || this.materials.wall
     );
 
-    this.addBox(
-      7.78, 0.12, 0,
-      0.08, 0.12, 17.5,
-      trim
+    this.box(
+      0, 5.1, 0, 14, 0.2, 14,
+      ceilingMaterial || this.materials.darkWood
+    );
+  };
+
+  // =========================================
+  // FURNITURE HELPERS
+  // =========================================
+
+  MysteryEnvironmentSystem.prototype.table = function (
+    x, z, width, depth, height, material
+  ) {
+    const m = material || this.materials.wood;
+
+    this.box(
+      x, height, z,
+      width, 0.18, depth, m
     );
 
-    // Main ceiling lamp
-    this.addPointLight(
-      0, 3.4, 0,
-      theme.light, 1.5, 20
+    const legX = width / 2 - 0.12;
+    const legZ = depth / 2 - 0.12;
+
+    this.box(x - legX, height / 2, z - legZ, 0.16, height, 0.16, m);
+    this.box(x + legX, height / 2, z - legZ, 0.16, height, 0.16, m);
+    this.box(x - legX, height / 2, z + legZ, 0.16, height, 0.16, m);
+    this.box(x + legX, height / 2, z + legZ, 0.16, height, 0.16, m);
+  };
+
+  MysteryEnvironmentSystem.prototype.chair = function (
+    x, z, material
+  ) {
+    const m = material || this.materials.darkWood;
+
+    this.box(x, 0.65, z, 0.9, 0.16, 0.85, m);
+    this.box(x, 1.2, z - 0.34, 0.9, 1.1, 0.14, m);
+
+    this.box(x - 0.34, 0.32, z - 0.3, 0.12, 0.65, 0.12, m);
+    this.box(x + 0.34, 0.32, z - 0.3, 0.12, 0.65, 0.12, m);
+    this.box(x - 0.34, 0.32, z + 0.3, 0.12, 0.65, 0.12, m);
+    this.box(x + 0.34, 0.32, z + 0.3, 0.12, 0.65, 0.12, m);
+  };
+
+  // =========================================
+  // ROOM 01: ABANDONED MANSION
+  // =========================================
+
+  MysteryEnvironmentSystem.prototype.createMansion = function () {
+    this.startRoom();
+
+    this.roomShell(
+      this.materials.darkWall,
+      this.materials.wood,
+      this.materials.darkWood
     );
 
-    // Side lights
-    this.addPointLight(
-      -5.5, 2.8, -5,
-      theme.light, 0.7, 10
+    this.lighting(0x8b7968, 0xffa34d, 2.2);
+
+    // Fireplace
+
+    this.box(-3.8, 1.5, -6.55, 3.2, 2.8, 0.55, this.materials.stone);
+    this.box(-3.8, 0.85, -6.15, 1.5, 1.2, 0.3, this.materials.black);
+    this.box(-3.8, 2.95, -6.1, 3.6, 0.22, 0.7, this.materials.wood);
+
+    // Fireplace flame decoration
+
+    const fire = this.sphere(
+      -3.8, 0.8, -5.95, 0.32, this.materials.red
     );
 
-    this.addPointLight(
-      5.5, 2.8, 4,
-      0x9b3434, 0.5, 9
+    fire.scale.set(1, 1.5, 0.6);
+
+    // Antique clock
+
+    this.box(4.8, 2.1, -6.55, 1.2, 3.9, 0.55, this.materials.darkWood);
+    this.cylinder(4.8, 3.1, -6.18, 0.42, 0.42, 0.08, this.materials.gold);
+
+    // Mansion dining table
+
+    this.table(
+      0, -1.2, 4.2, 1.7, 1.4,
+      this.materials.darkWood
     );
 
-    const lampMaterial = new this.THREE.MeshStandardMaterial({
-      color: theme.light,
-      emissive: theme.light,
-      emissiveIntensity: 0.8
-    });
+    this.chair(-2.1, -1.2, this.materials.wood);
+    this.chair(2.1, -1.2, this.materials.wood);
+    this.chair(0, 0.1, this.materials.wood);
 
-    this.addSphere(
-      0, 3.75, 0,
-      0.16, lampMaterial
-    );
+    // Chandelier
 
-    this.group.add(
-      new this.THREE.AmbientLight(0x77716d, 0.35)
-    );
-  }
-
-  createDoor(x, z, color) {
-    const doorMaterial = this.mat(color, 0.05, 0.85);
-    const frameMaterial = this.mat(0x191312, 0.1, 0.8);
-
-    this.addBox(
-      x, 1.45, z,
-      2.0, 2.9, 0.2,
-      frameMaterial
-    );
-
-    this.addBox(
-      x, 1.4, z - 0.13,
-      1.72, 2.65, 0.12,
-      doorMaterial
-    );
-
-    this.addSphere(
-      x + 0.62, 1.35, z - 0.25,
-      0.065,
+    this.cylinder(
+      0, 4.45, 0, 0.12, 0.12, 0.7,
       this.materials.gold
     );
-  }
 
-  createWindow(x, y, z, width, height) {
-    const frame = this.mat(0x241a17, 0.35, 0.7);
+    for (let i = 0; i < 5; i++) {
+      const angle = (Math.PI * 2 * i) / 5;
+      const x = Math.cos(angle) * 1.2;
+      const z = Math.sin(angle) * 1.2;
 
-    this.addBox(
-      x, y, z,
-      width + 0.2, height + 0.2, 0.18,
-      frame
+      this.cylinder(
+        x, 4.05, z, 0.07, 0.07, 0.7,
+        this.materials.gold
+      );
+
+      this.sphere(
+        x, 3.7, z, 0.15, this.materials.cream
+      );
+    }
+
+    // Rug
+
+    this.box(
+      0, 0.025, 0, 5.2, 0.05, 3.8,
+      this.materials.red
     );
 
-    this.addBox(
-      x, y, z - 0.11,
-      width, height, 0.04,
+    // Side cabinet
+
+    this.box(
+      -5.4, 1.1, 1.8, 1.4, 2.2, 1.2,
+      this.materials.darkWood
+    );
+
+    this.box(
+      -5.4, 1.1, 1.17, 1.1, 0.12, 0.08,
+      this.materials.gold
+    );
+
+    // Painting frame
+
+    this.box(
+      2.8, 3.2, -6.55, 2.1, 1.8, 0.18,
+      this.materials.gold
+    );
+
+    this.box(
+      2.8, 3.2, -6.43, 1.8, 1.5, 0.08,
+      this.materials.red
+    );
+
+    // Mansion clue objects
+
+    const diary = this.box(
+      -5.2, 2.3, 1.8, 0.55, 0.08, 0.7,
+      this.materials.green
+    );
+
+    this.addClue(
+      diary,
+      "Antique Diary",
+      "A dusty diary with a hidden handwritten message."
+    );
+
+    const clockClue = this.box(
+      4.8, 2.1, -6.05, 0.18, 0.18, 0.12,
+      this.materials.gold
+    );
+
+    this.addClue(
+      clockClue,
+      "Broken Clock",
+      "The clock stopped at a suspicious time."
+    );
+
+    const carpetClue = this.box(
+      0, 0.08, 1.2, 0.5, 0.04, 0.5,
+      this.materials.metal
+    );
+
+    this.addClue(
+      carpetClue,
+      "Hidden Floor Object",
+      "Something metallic is hidden near the carpet."
+    );
+
+    this.currentLevel = "mansion";
+  };
+
+  // =========================================
+  // ROOM 02: FORGOTTEN MUSEUM
+  // =========================================
+
+  MysteryEnvironmentSystem.prototype.createMuseum = function () {
+    this.startRoom();
+
+    this.roomShell(
+      this.materials.cream,
+      this.materials.marble,
+      this.materials.white
+    );
+
+    this.lighting(0xd6d1c5, 0xffd99b, 1.8);
+
+    // Central display platform
+
+    this.cylinder(
+      0, 0.25, 0, 2.1, 2.1, 0.5,
+      this.materials.white
+    );
+
+    this.cylinder(
+      0, 1.3, 0, 0.9, 0.9, 1.6,
+      this.materials.gold
+    );
+
+    // Glass display cover
+
+    const display = this.box(
+      0, 2.45, 0, 2.1, 2.1, 2.1,
       this.materials.glass
     );
 
-    this.addBox(
-      x, y, z - 0.15,
-      0.07, height, 0.08,
-      frame
+    // Museum statue
+
+    this.cylinder(
+      -4.5, 0.55, -3.8, 0.8, 1, 1.1,
+      this.materials.stone
     );
 
-    this.addBox(
-      x, y, z - 0.15,
-      width, 0.07, 0.08,
-      frame
-    );
-  }
-
-  createTable(x, z, width, depth, height) {
-    const wood = this.materials.wood;
-
-    this.addBox(
-      x, height, z,
-      width, 0.16, depth,
-      wood
+    this.sphere(
+      -4.5, 1.8, -3.8, 0.55,
+      this.materials.white
     );
 
-    const positions = [
-      [-width / 2 + 0.12, -depth / 2 + 0.12],
-      [width / 2 - 0.12, -depth / 2 + 0.12],
-      [-width / 2 + 0.12, depth / 2 - 0.12],
-      [width / 2 - 0.12, depth / 2 - 0.12]
-    ];
+    this.box(
+      -4.5, 2.5, -3.8, 0.25, 1.2, 0.25,
+      this.materials.white
+    );
 
-    positions.forEach((pos) => {
-      this.addBox(
-        x + pos[0],
-        height / 2,
-        z + pos[1],
-        0.13,
-        height,
-        0.13,
-        wood
+    // Painting gallery
+
+    for (let i = 0; i < 3; i++) {
+      const x = -4 + i * 4;
+
+      this.box(
+        x, 3.1, -6.55, 2.2, 1.9, 0.15,
+        this.materials.gold
       );
-    });
-  }
 
-  createShelf(x, z, width, height) {
-    this.addBox(
-      x, height / 2, z,
-      width, height, 0.22,
-      this.materials.dark
-    );
-
-    for (let i = 1; i <= 3; i++) {
-      this.addBox(
-        x, i * height / 4, z - 0.14,
-        width, 0.09, 0.38,
-        this.materials.wood
+      this.box(
+        x, 3.1, -6.42, 1.9, 1.6, 0.08,
+        i === 1 ? this.materials.blue : this.materials.red
       );
     }
 
-    const colors = [
-      0x5c2927,
-      0x31403b,
-      0x80613c,
-      0x38304a,
-      0x77705d
-    ];
+    // Security desk
 
-    for (let i = 0; i < 5; i++) {
-      this.addBox(
-        x - width / 2 + 0.3 + i * 0.32,
-        height * 0.27,
-        z - 0.22,
-        0.23,
-        0.55 + (i % 2) * 0.15,
-        0.16,
-        this.mat(colors[i], 0.05, 0.8)
+    this.table(
+      4.8, 3.8, 2.6, 1.2, 1.1,
+      this.materials.darkWood
+    );
+
+    // Security monitor
+
+    this.box(
+      4.8, 2.05, 3.35, 1.2, 0.8, 0.15,
+      this.materials.black
+    );
+
+    this.box(
+      4.8, 1.55, 3.35, 0.16, 0.3, 0.16,
+      this.materials.metal
+    );
+
+    // Display lights
+
+    for (let i = 0; i < 4; i++) {
+      const x = -4.5 + i * 3;
+
+      const spotlight = new this.THREE.SpotLight(
+        0xffe6b0,
+        2.2,
+        12,
+        Math.PI / 5,
+        0.4
       );
-    }
-  }
 
-  addClue(index, name, description, x, z, type) {
+      spotlight.position.set(x, 4.7, 1);
+      spotlight.target.position.set(x, 0, 0);
+
+      this.group.add(spotlight);
+      this.group.add(spotlight.target);
+    }
+
+    // Museum evidence
+
+    const footprint = this.box(
+      2.5, 0.06, 3.1, 0.65, 0.05, 0.35,
+      this.materials.darkWood
+    );
+
+    this.addClue(
+      footprint,
+      "Strange Footprint",
+      "A muddy footprint near the missing artifact display."
+    );
+
+    const sensor = this.box(
+      -5.8, 3.8, -6.15, 0.45, 0.2, 0.3,
+      this.materials.red
+    );
+
+    this.addClue(
+      sensor,
+      "Security Sensor",
+      "The security sensor shows an unusual interruption."
+    );
+
+    const windowClue = this.box(
+      6.82, 2.8, 1.2, 0.08, 1.8, 2.2,
+      this.materials.glass
+    );
+
+    this.addClue(
+      windowClue,
+      "Museum Window",
+      "A small mark is visible on the window frame."
+    );
+
+    this.addClue(
+      display,
+      "Empty Artifact Display",
+      "The artifact is missing. Inspect the glass cover carefully."
+    );
+
+    this.currentLevel = "museum";
+  };
+
+  // =========================================
+  //  ADD ROOMS 03, 04 AND 05
+  // =========================================
+
+  // =========================================
+  // ROOM 03: MIDNIGHT TRAIN
+  // =========================================
+
+  MysteryEnvironmentSystem.prototype.createTrain = function () {
+    this.startRoom();
+
     const T = this.THREE;
-    const clue = new T.Group();
 
-    const gold = this.materials.gold;
-    const red = this.materials.red;
-    const metal = this.materials.metal;
-    const wood = this.materials.wood;
+    // Long railway carriage
 
-    if (type === "paper") {
-      const paper = new T.Mesh(
-        new T.BoxGeometry(0.42, 0.025, 0.32),
-        this.mat(0xd0c2a3, 0, 0.9)
-      );
+    this.box(0, -0.2, 0, 8, 0.4, 18, this.materials.darkWood);
+    this.box(-4, 2.2, 0, 0.25, 4.4, 18, this.materials.blue);
+    this.box(4, 2.2, 0, 0.25, 4.4, 18, this.materials.blue);
+    this.box(0, 4.5, 0, 8, 0.2, 18, this.materials.darkWood);
 
-      paper.rotation.y = 0.2;
-      clue.add(paper);
+    this.lighting(0x7d8794, 0xffd18a, 1.5);
 
-      for (let i = 0; i < 3; i++) {
-        const line = new T.Mesh(
-          new T.BoxGeometry(0.28, 0.008, 0.009),
-          red
-        );
+    // Railway windows
 
-        line.position.set(
-          0, 0.02, -0.07 + i * 0.065
-        );
+    for (let i = -2; i <= 2; i++) {
+      const z = i * 3;
 
-        clue.add(line);
-      }
-
-    } else if (type === "key") {
-      const ring = new T.Mesh(
-        new T.TorusGeometry(0.12, 0.035, 8, 18),
-        gold
-      );
-
-      ring.rotation.x = Math.PI / 2;
-      clue.add(ring);
-
-      const shaft = new T.Mesh(
-        new T.BoxGeometry(0.32, 0.045, 0.045),
-        metal
-      );
-
-      shaft.position.x = 0.2;
-      clue.add(shaft);
-
-      const tooth = new T.Mesh(
-        new T.BoxGeometry(0.07, 0.1, 0.045),
-        metal
-      );
-
-      tooth.position.set(0.3, -0.05, 0);
-      clue.add(tooth);
-
-    } else if (type === "glass") {
-      const shard = new T.Mesh(
-        new T.OctahedronGeometry(0.18, 0),
-        this.mat(0x9ab4bd, 0.3, 0.12)
-      );
-
-      shard.scale.set(1.2, 0.5, 0.8);
-      clue.add(shard);
-
-    } else if (type === "file") {
-      const folder = new T.Mesh(
-        new T.BoxGeometry(0.34, 0.045, 0.42),
-        red
-      );
-
-      clue.add(folder);
-
-      const tab = new T.Mesh(
-        new T.BoxGeometry(0.13, 0.04, 0.09),
-        gold
-      );
-
-      tab.position.set(-0.1, 0.035, -0.2);
-      clue.add(tab);
-
-    } else if (type === "vial") {
-      const bottle = new T.Mesh(
-        new T.CylinderGeometry(0.09, 0.11, 0.32, 12),
+      this.box(
+        -3.85, 2.8, z,
+        0.12, 1.6, 1.9,
         this.materials.glass
       );
 
-      clue.add(bottle);
-
-      const cap = new T.Mesh(
-        new T.CylinderGeometry(0.055, 0.055, 0.07, 12),
-        red
+      this.box(
+        3.85, 2.8, z,
+        0.12, 1.6, 1.9,
+        this.materials.glass
       );
 
-      cap.position.y = 0.19;
-      clue.add(cap);
-
-    } else if (type === "metal") {
-      const object = new T.Mesh(
-        new T.BoxGeometry(0.34, 0.07, 0.25),
-        metal
+      this.box(
+        -3.72, 3.65, z,
+        0.18, 0.12, 2.1,
+        this.materials.gold
       );
 
-      clue.add(object);
-
-    } else {
-      const object = new T.Mesh(
-        new T.BoxGeometry(0.28, 0.18, 0.22),
-        wood
+      this.box(
+        3.72, 3.65, z,
+        0.18, 0.12, 2.1,
+        this.materials.gold
       );
-
-      clue.add(object);
-
-      const detail = new T.Mesh(
-        new T.BoxGeometry(0.12, 0.03, 0.025),
-        gold
-      );
-
-      detail.position.z = -0.12;
-      clue.add(detail);
     }
-
-    clue.position.set(x, 0.18, z);
-
-    clue.userData.isMysteryClue = true;
-    clue.userData.clueId = index;
-    clue.userData.clueName = name;
-    clue.userData.description = description;
-    clue.userData.inspected = false;
-
-    // Connection to existing evidence system
-    clue.userData.mysteryverse = {
-      interactive: true,
-      evidence: true,
-      evidenceId: "room_clue_" + index,
-      name: name,
-      description: description,
-      inspected: false
-    };
-
-    const glow = new T.PointLight(
-      0xc28c4c,
-      0.4,
-      2.2
-    );
-
-    glow.position.set(0, 0.45, 0);
-    clue.add(glow);
-
-    this.group.add(clue);
-    this.clues.push(clue);
-
-    return clue;
-  }
-
- 
-  createMansion() {
-    const wood = this.materials.wood;
-    const dark = this.materials.dark;
-    const red = this.materials.red;
-    const gold = this.materials.gold;
-
-    // Grand mansion entrance
-    this.createDoor(0, -8.7, 0x49251d);
-
-    // Large windows
-    this.createWindow(-5.2, 2.2, -8.72, 2.0, 1.8);
-    this.createWindow(5.2, 2.2, -8.72, 2.0, 1.8);
-
-    // Central carpet
-    this.addBox(
-      0, 0.015, 0,
-      5.5, 0.035, 8,
-      this.mat(0x682a2d, 0, 0.95)
-    );
-
-    // Decorative carpet border
-    this.addBox(0, 0.04, -3.85, 5.5, 0.025, 0.12, gold);
-    this.addBox(0, 0.04, 3.85, 5.5, 0.025, 0.12, gold);
-    this.addBox(-2.65, 0.04, 0, 0.12, 0.025, 7.7, gold);
-    this.addBox(2.65, 0.04, 0, 0.12, 0.025, 7.7, gold);
-
-    // Left antique sofa
-    this.addBox(-5.5, 0.65, 1, 2.8, 0.35, 1.2, wood);
-    this.addBox(-5.5, 1.05, 1.45, 2.8, 0.75, 0.2, red);
-    this.addBox(-6.8, 0.9, 1, 0.25, 0.7, 1.2, gold);
-    this.addBox(-4.2, 0.9, 1, 0.25, 0.7, 1.2, gold);
-
-    // Right sofa
-    this.addBox(5.5, 0.65, 1, 2.8, 0.35, 1.2, wood);
-    this.addBox(5.5, 1.05, 1.45, 2.8, 0.75, 0.2, red);
-    this.addBox(4.2, 0.9, 1, 0.25, 0.7, 1.2, gold);
-    this.addBox(6.8, 0.9, 1, 0.25, 0.7, 1.2, gold);
-
-    // Center table
-    this.createTable(0, 0, 2.2, 1.4, 0.8);
-
-    // Fireplace
-    this.addBox(0, 1.35, -8.45, 3.1, 2.7, 0.35, dark);
-    this.addBox(0, 0.65, -8.18, 1.7, 0.9, 0.1, red);
-    this.addBox(0, 1.85, -8.2, 2.2, 0.15, 0.15, gold);
-
-    // Fireplace glow
-    this.addPointLight(0, 1.2, -7.8, 0xff5427, 1.1, 5);
-
-    // Wall paintings
-    this.addBox(-7.7, 2.4, -2.5, 0.12, 1.5, 1.8, gold);
-    this.addBox(-7.61, 2.4, -2.5, 0.06, 1.25, 1.55, red);
-
-    this.addBox(7.7, 2.4, -2.5, 0.12, 1.5, 1.8, gold);
-    this.addBox(7.61, 2.4, -2.5, 0.06, 1.25, 1.55, dark);
-
-    // Side cabinets
-    this.addBox(-7, 0.75, 5.5, 1.5, 1.5, 1.0, wood);
-    this.addBox(7, 0.75, 5.5, 1.5, 1.5, 1.0, wood);
-
-    // Decorative pillars
-    [-6.8, 6.8].forEach((x) => {
-      this.addCylinder(x, 1.8, -6.5, 0.35, 0.45, 3.6, gold);
-      this.addCylinder(x, 3.65, -6.5, 0.55, 0.55, 0.18, wood);
-      this.addCylinder(x, 0.15, -6.5, 0.55, 0.55, 0.18, wood);
-    });
-
-    // Six investigation clues
-    this.addClue(0, "Torn Letter", "A torn personal letter lies near the sofa.", -5.5, 1, "paper");
-    this.addClue(1, "Old Key", "An old brass key is hidden near the fireplace.", 0, -7.5, "key");
-    this.addClue(2, "Broken Glass", "Broken glass suggests a struggle.", 5.5, 1, "glass");
-    this.addClue(3, "Secret File", "A confidential file is inside the cabinet area.", -7, 5.5, "file");
-    this.addClue(4, "Strange Vial", "A small vial was left beside the table.", 1.5, 0, "vial");
-    this.addClue(5, "Metal Fragment", "A damaged metal fragment is near the entrance.", 0, 7.2, "metal");
-  }
-
-  createMuseum() {
-    const stone = this.materials.stone;
-    const gold = this.materials.gold;
-    const dark = this.materials.dark;
-
-    // Museum entrance
-    this.createDoor(0, -8.7, 0x302a28);
-
-    // Exhibition carpet
-    this.addBox(
-      0, 0.02, 0,
-      4.5, 0.035, 12,
-      this.mat(0x292a30, 0, 0.95)
-    );
-
-    // Central painting display
-    this.addBox(0, 2.0, -7.1, 3.2, 2.6, 0.3, gold);
-    this.addBox(0, 2.0, -6.9, 2.8, 2.2, 0.08, dark);
-
-    // Display pedestal
-    this.addBox(0, 0.6, -4.2, 2.2, 1.2, 1.5, stone);
-    this.addBox(0, 1.25, -4.2, 2.4, 0.12, 1.7, gold);
-
-    // Side painting displays
-    [-5.8, 5.8].forEach((x) => {
-      this.addBox(x, 2.3, -5.8, 0.18, 2.2, 1.8, gold);
-      this.addBox(x, 2.3, -5.68, 0.08, 1.85, 1.45, dark);
-
-      this.addBox(x, 2.3, 0, 0.18, 2.2, 1.8, gold);
-      this.addBox(x, 2.3, 0.12, 0.08, 1.85, 1.45, stone);
-    });
-
-    // Glass display cases
-    [-4.5, 4.5].forEach((x) => {
-      this.addBox(x, 0.65, 3.8, 2.0, 0.18, 1.8, gold);
-      this.addBox(x, 1.4, 3.8, 1.85, 1.3, 1.65, this.materials.glass);
-      this.addBox(x, 2.1, 3.8, 1.9, 0.08, 1.7, gold);
-    });
-
-    // Museum information desk
-    this.createTable(0, 6, 3.8, 1.3, 1.0);
-
-    // Stone pillars
-    [-6.8, -2.4, 2.4, 6.8].forEach((x) => {
-      this.addBox(x, 1.8, -1.5, 0.5, 3.6, 0.5, stone);
-      this.addBox(x, 3.7, -1.5, 0.8, 0.2, 0.8, gold);
-    });
-
-    // Museum ceiling lights
-    [-5, 0, 5].forEach((x) => {
-      this.addBox(x, 3.85, -1, 1.3, 0.1, 0.5, gold);
-      this.addPointLight(x, 3.2, -1, 0xffd69b, 0.8, 7);
-    });
-
-    // Six investigation clues
-    this.addClue(0, "Display Dust", "The display pedestal has a disturbed dust pattern.", 0, -4.2, "paper");
-    this.addClue(1, "Security Key", "A security key was left near the information desk.", 0, 6, "key");
-    this.addClue(2, "Glass Fragment", "A small fragment lies beside a display case.", -4.5, 3.8, "glass");
-    this.addClue(3, "Visitor Record", "A visitor record contains a suspicious entry.", 4.5, 3.8, "file");
-    this.addClue(4, "Chemical Trace", "An unusual liquid was found near the painting.", 5.8, 0, "vial");
-    this.addClue(5, "Metal Clip", "A metal clip was found below the main display.", 0, 7.2, "metal");
-  }
-
-  createTrain() {
-    const metal = this.materials.metal;
-    const wood = this.materials.wood;
-    const blue = this.materials.blue;
-
-    // Train carriage floor
-    this.addBox(
-      0, 0.02, 0,
-      13.5, 0.06, 16,
-      this.mat(0x292b2c, 0.4, 0.65)
-    );
-
-    // Passenger windows
-    [-6, -2, 2, 6].forEach((z) => {
-      this.createWindow(-7.7, 2.3, z, 1.8, 1.3);
-      this.createWindow(7.7, 2.3, z, 1.8, 1.3);
-    });
-
-    // Luggage racks
-    this.addBox(-6.4, 3.15, 0, 1.1, 0.12, 12, metal);
-    this.addBox(6.4, 3.15, 0, 1.1, 0.12, 12, metal);
 
     // Passenger seats
-    for (let z = -5; z <= 5; z += 3.3) {
-      [-4.7, 4.7].forEach((x) => {
-        this.addBox(x, 0.55, z, 2.0, 0.25, 1.8, wood);
-        this.addBox(x, 1.15, z - 0.65, 2.0, 1.1, 0.25, blue);
-        this.addBox(x, 0.9, z, 1.8, 0.18, 1.5, blue);
-      });
-    }
 
-    // Central aisle
-    this.addBox(
-      0, 0.06, 0,
-      2.2, 0.04, 15,
-      this.mat(0x45413a, 0.2, 0.8)
-    );
+    for (let i = -2; i <= 2; i++) {
+      const z = i * 3;
 
-    // Overhead lights
-    for (let z = -6; z <= 6; z += 3) {
-      this.addBox(0, 3.8, z, 1.3, 0.1, 0.4, this.materials.light);
-      this.addPointLight(0, 3.3, z, 0xc3ddff, 0.8, 6);
-    }
-
-    // Luggage
-    this.addBox(-6.3, 3.5, -4, 1.0, 0.55, 1.0, this.materials.red);
-    this.addBox(6.3, 3.5, 4, 1.0, 0.55, 1.0, wood);
-
-    // Train doors
-    this.createDoor(-6.8, -8.7, 0x263c48);
-    this.createDoor(6.8, -8.7, 0x263c48);
-
-    // Six investigation clues
-    this.addClue(0, "Lost Ticket", "A passenger ticket was dropped beside a seat.", -4.7, -5, "paper");
-    this.addClue(1, "Compartment Key", "A compartment key was left in the aisle.", 0, 0, "key");
-    this.addClue(2, "Broken Window Glass", "A broken glass fragment is near the window.", 7.7, -2, "glass");
-    this.addClue(3, "Passenger File", "A confidential passenger file is missing pages.", 4.7, 3.3, "file");
-    this.addClue(4, "Medicine Bottle", "A medicine bottle was found under a seat.", -4.7, 1.6, "vial");
-    this.addClue(5, "Metal Latch", "A damaged luggage latch was found near the door.", 6.3, 7, "metal");
-  }
-
-  createLaboratory() {
-    const metal = this.materials.metal;
-    const glass = this.materials.glass;
-    const blue = this.materials.blue;
-
-    // Laboratory work benches
-    this.createTable(-5, -4, 3.2, 1.5, 1.0);
-    this.createTable(5, -4, 3.2, 1.5, 1.0);
-    this.createTable(-5, 4, 3.2, 1.5, 1.0);
-    this.createTable(5, 4, 3.2, 1.5, 1.0);
-
-    // Main central examination table
-    this.addBox(0, 0.85, 0, 4.0, 0.18, 2.4, metal);
-    this.addBox(0, 0.45, 0, 3.7, 0.7, 2.1, blue);
-
-    // Cabinets
-    this.addBox(-7, 1.25, -5.8, 1.4, 2.5, 1.2, metal);
-    this.addBox(7, 1.25, -5.8, 1.4, 2.5, 1.2, metal);
-
-    // Glass storage units
-    this.addBox(-7, 2.1, 0, 1.2, 2.7, 1.0, glass);
-    this.addBox(7, 2.1, 0, 1.2, 2.7, 1.0, glass);
-
-    // Scientific screens
-    [-5, 5].forEach((x) => {
-      this.addBox(x, 2.5, -5.1, 1.7, 1.1, 0.12, this.materials.dark);
-      this.addBox(x, 2.5, -5.0, 1.45, 0.85, 0.04, blue);
-    });
-
-    // Lab machines
-    this.addBox(-5, 1.2, 6.5, 1.5, 2.4, 1.4, metal);
-    this.addBox(5, 1.2, 6.5, 1.5, 2.4, 1.4, metal);
-
-    // Machine indicator lights
-    for (let i = 0; i < 3; i++) {
-      this.addSphere(
-        -5.35 + i * 0.35,
-        1.7,
-        5.75,
-        0.09,
-        this.materials.light
+      this.box(
+        -2.6, 0.7, z,
+        1.4, 0.5, 1.5,
+        this.materials.red
       );
 
-      this.addSphere(
-        4.65 + i * 0.35,
-        1.7,
-        5.75,
-        0.09,
+      this.box(
+        -2.6, 1.45, z - 0.55,
+        1.4, 1.1, 0.25,
+        this.materials.red
+      );
+
+      this.box(
+        2.6, 0.7, z,
+        1.4, 0.5, 1.5,
+        this.materials.green
+      );
+
+      this.box(
+        2.6, 1.45, z - 0.55,
+        1.4, 1.1, 0.25,
+        this.materials.green
+      );
+    }
+
+    // Luggage racks
+
+    this.box(
+      -2.5, 3.8, 0,
+      1.8, 0.12, 16,
+      this.materials.metal
+    );
+
+    this.box(
+      2.5, 3.8, 0,
+      1.8, 0.12, 16,
+      this.materials.metal
+    );
+
+    // Luggage bags
+
+    this.box(
+      -2.5, 4.15, -4,
+      1.1, 0.65, 0.8,
+      this.materials.darkWood
+    );
+
+    this.box(
+      2.5, 4.15, 4,
+      0.9, 0.65, 1.1,
+      this.materials.wood
+    );
+
+    // Compartment doors
+
+    this.box(
+      0, 2.1, -8.85,
+      3.5, 4.2, 0.18,
+      this.materials.darkWood
+    );
+
+    this.box(
+      0, 2.1, 8.85,
+      3.5, 4.2, 0.18,
+      this.materials.darkWood
+    );
+
+    // Ceiling lamps
+
+    for (let i = -2; i <= 2; i++) {
+      const lamp = new T.PointLight(0xffd49a, 1.1, 8);
+      lamp.position.set(0, 4.1, i * 3);
+      this.group.add(lamp);
+
+      this.box(
+        0, 4.35, i * 3,
+        1.1, 0.08, 0.5,
+        this.materials.cream
+      );
+    }
+
+    // Investigation clues
+
+    const ticket = this.box(
+      -2.6, 1.0, -3,
+      0.45, 0.05, 0.65,
+      this.materials.cream
+    );
+
+    this.addClue(
+      ticket,
+      "Passenger Ticket",
+      "A ticket with a suspiciously altered passenger name."
+    );
+
+    const briefcase = this.box(
+      2.6, 1.05, 3,
+      0.9, 0.7, 0.35,
+      this.materials.darkWood
+    );
+
+    this.addClue(
+      briefcase,
+      "Passenger Briefcase",
+      "The briefcase contains signs of forced opening."
+    );
+
+    const windowMark = this.box(
+      -3.75, 2.4, 0,
+      0.06, 0.25, 0.4,
+      this.materials.red
+    );
+
+    this.addClue(
+      windowMark,
+      "Window Mark",
+      "An unusual scratch appears beside the train window."
+    );
+
+    this.currentLevel = "train";
+  };
+
+
+  // =========================================
+  // ROOM 04: GLASS TOWER OFFICE
+  // =========================================
+
+  MysteryEnvironmentSystem.prototype.createOffice = function () {
+    this.startRoom();
+
+    this.roomShell(
+      this.materials.blue,
+      this.materials.marble,
+      this.materials.white
+    );
+
+    this.lighting(0xb7c7d8, 0x9dd9ff, 1.7);
+
+    // Glass office partitions
+
+    this.box(
+      -3, 2.1, -2,
+      0.12, 4.2, 7,
+      this.materials.glass
+    );
+
+    this.box(
+      3, 2.1, -2,
+      0.12, 4.2, 7,
+      this.materials.glass
+    );
+
+    this.box(
+      0, 2.1, 1.5,
+      6, 4.2, 0.12,
+      this.materials.glass
+    );
+
+    // Executive desk
+
+    this.table(
+      0, -3.2, 4.5, 2, 1.35,
+      this.materials.darkWood
+    );
+
+    // Executive chair
+
+    this.chair(0, -4.5, this.materials.black);
+
+    // Computer monitor
+
+    this.box(
+      0, 2.25, -2.4,
+      1.8, 1.1, 0.16,
+      this.materials.black
+    );
+
+    this.box(
+      0, 1.65, -2.4,
+      0.2, 0.45, 0.2,
+      this.materials.metal
+    );
+
+    // Keyboard
+
+    this.box(
+      0, 1.52, -1.4,
+      1.3, 0.08, 0.45,
+      this.materials.black
+    );
+
+    // Conference table
+
+    this.table(
+      0, 2.8, 4.8, 1.6, 1.1,
+      this.materials.wood
+    );
+
+    this.chair(-2.7, 2.8, this.materials.black);
+    this.chair(2.7, 2.8, this.materials.black);
+
+    // File cabinets
+
+    for (let i = 0; i < 3; i++) {
+      const z = -4 + i * 1.5;
+
+      this.box(
+        -5.8, 1.2, z,
+        1.2, 2.4, 1.2,
+        this.materials.metal
+      );
+
+      this.box(
+        -5.15, 1.2, z,
+        0.08, 0.12, 0.25,
+        this.materials.gold
+      );
+    }
+
+    // CCTV camera
+
+    this.box(
+      5.9, 4.2, -5.8,
+      0.6, 0.3, 0.45,
+      this.materials.black
+    );
+
+    this.cylinder(
+      5.9, 4.0, -5.8,
+      0.13, 0.13, 0.35,
+      this.materials.metal
+    );
+
+    // Window wall
+
+    this.box(
+      0, 2.6, 6.8,
+      12, 4.8, 0.15,
+      this.materials.glass
+    );
+
+    // Office lights
+
+    for (let i = -1; i <= 1; i++) {
+      const light = new T.PointLight(0xb9ddff, 1.0, 9);
+      light.position.set(i * 3, 4.3, 0);
+      this.group.add(light);
+    }
+
+    // Investigation clues
+
+    const document = this.box(
+      0.7, 1.55, -3.2,
+      0.75, 0.05, 0.9,
+      this.materials.cream
+    );
+
+    this.addClue(
+      document,
+      "Confidential Proposal",
+      "A confidential business proposal with a missing signature."
+    );
+
+    const usb = this.box(
+      -1.0, 1.58, -2.5,
+      0.35, 0.09, 0.15,
+      this.materials.gold
+    );
+
+    this.addClue(
+      usb,
+      "Unknown USB Drive",
+      "An unregistered USB drive found near the executive computer."
+    );
+
+    const cameraClue = this.box(
+      5.55, 4.15, -5.8,
+      0.15, 0.15, 0.15,
+      this.materials.red
+    );
+
+    this.addClue(
+      cameraClue,
+      "CCTV Indicator",
+      "The CCTV indicator suggests a possible recording interruption."
+    );
+
+    this.currentLevel = "office";
+  };
+
+
+  // =========================================
+  // ROOM 05: HIDDEN LABORATORY
+  // =========================================
+
+  MysteryEnvironmentSystem.prototype.createLaboratory = function () {
+    this.startRoom();
+
+    this.roomShell(
+      this.materials.blue,
+      this.materials.tile,
+      this.materials.darkWall
+    );
+
+    this.lighting(0x8ca8b7, 0x55dfff, 2.0);
+
+    // Lab work benches
+
+    this.table(
+      -3.5, -2.5, 3.8, 1.3, 1.2,
+      this.materials.metal
+    );
+
+    this.table(
+      3.5, -2.5, 3.8, 1.3, 1.2,
+      this.materials.metal
+    );
+
+    // Laboratory cabinets
+
+    for (let i = 0; i < 4; i++) {
+      const x = -5.5 + i * 3.6;
+
+      this.box(
+        x, 2.0, -6.5,
+        1.2, 3.8, 0.4,
+        this.materials.white
+      );
+
+      this.box(
+        x, 2.0, -6.25,
+        0.9, 3.2, 0.08,
+        this.materials.glass
+      );
+    }
+
+    // Test tubes
+
+    for (let i = 0; i < 5; i++) {
+      const x = -4.6 + i * 0.5;
+
+      this.cylinder(
+        x, 2.0, -2.5,
+        0.09, 0.09, 0.65,
+        this.materials.glass
+      );
+
+      this.cylinder(
+        x, 1.8, -2.5,
+        0.08, 0.08, 0.2,
+        this.materials.green
+      );
+    }
+
+    // Main control panel
+
+    this.box(
+      0, 2.2, -6.5,
+      3.5, 2.5, 0.5,
+      this.materials.black
+    );
+
+    // Control screen
+
+    this.box(
+      0, 2.5, -6.2,
+      2.6, 1.2, 0.08,
+      this.materials.blue
+    );
+
+    // Warning indicators
+
+    for (let i = 0; i < 3; i++) {
+      const color =
+        i === 0 ? this.materials.red :
+        i === 1 ? this.materials.green :
+        this.materials.gold;
+
+      this.sphere(
+        -0.6 + i * 0.6,
+        1.5,
+        -6.15,
+        0.12,
+        color
+      );
+    }
+
+    // Glass experiment chamber
+
+    this.box(
+      4.8, 2.0, 2.0,
+      2.2, 3.8, 2.2,
+      this.materials.glass
+    );
+
+    this.box(
+      4.8, 0.15, 2.0,
+      2.6, 0.3, 2.6,
+      this.materials.metal
+    );
+
+    // Ceiling pipes
+
+    for (let i = 0; i < 3; i++) {
+      this.cylinder(
+        -3 + i * 3, 4.5, 0,
+        0.08, 0.08, 12,
+        this.materials.metal
+      ).rotation.x = Math.PI / 2;
+    }
+
+    // Lab lighting panels
+
+    for (let i = -1; i <= 1; i++) {
+      this.box(
+        i * 3, 4.8, 1,
+        1.8, 0.08, 0.8,
+        this.materials.cream
+      );
+
+      const light = new T.PointLight(0x8ceaff, 1.4, 10);
+      light.position.set(i * 3, 4.1, 1);
+      this.group.add(light);
+    }
+
+    // Evidence
+
+    const sample = this.cylinder(
+      -3.5, 1.95, -2.5,
+      0.12, 0.12, 0.5,
+      this.materials.red
+    );
+
+    this.addClue(
+      sample,
+      "Unknown Chemical Sample",
+      "A sealed sample has an unusual color and label."
+    );
+
+    const accessCard = this.box(
+      0.7, 1.55, -6.0,
+      0.5, 0.06, 0.3,
+      this.materials.gold
+    );
+
+    this.addClue(
+      accessCard,
+      "Restricted Access Card",
+      "An access card was left beside the laboratory control panel."
+    );
+
+    const chamberClue = this.box(
+      4.8, 2.1, 0.85,
+      0.5, 0.5, 0.08,
+      this.materials.red
+    );
+
+    this.addClue(
+      chamberClue,
+      "Experiment Chamber",
+      "The chamber shows evidence of an unauthorized experiment."
+    );
+
+    this.currentLevel = "laboratory";
+  };
+
+  // =========================================
+  // ADD ROOM
+  // =========================================
+
+  // =========================================
+  // ROOM 06: ABANDONED HOSPITAL
+  // =========================================
+
+  MysteryEnvironmentSystem.prototype.createHospital = function () {
+    this.startRoom();
+
+    this.roomShell(
+      this.materials.white,
+      this.materials.tile,
+      this.materials.white
+    );
+
+    this.lighting(0xc5d4d9, 0xb8e5ff, 1.5);
+
+    // Hospital beds
+
+    for (let i = 0; i < 3; i++) {
+      const z = -4 + i * 4;
+
+      this.box(
+        -4.2, 0.65, z,
+        2.5, 0.25, 1.5,
+        this.materials.white
+      );
+
+      this.box(
+        -5.1, 1.1, z,
+        0.2, 1.1, 1.5,
+        this.materials.metal
+      );
+
+      this.box(
+        -4.2, 0.85, z,
+        2.0, 0.25, 1.25,
+        this.materials.cream
+      );
+
+      // Pillow
+
+      this.box(
+        -5.0, 1.05, z,
+        0.65, 0.25, 0.85,
+        this.materials.white
+      );
+
+      // Bed legs
+
+      this.box(
+        -5.2, 0.3, z - 0.6,
+        0.12, 0.6, 0.12,
+        this.materials.metal
+      );
+
+      this.box(
+        -3.2, 0.3, z + 0.6,
+        0.12, 0.6, 0.12,
+        this.materials.metal
+      );
+    }
+
+    // Medical trolley
+
+    this.table(
+      2.8, -2.5, 1.8, 1.0, 0.9,
+      this.materials.metal
+    );
+
+    this.cylinder(
+      2.1, 0.12, -2.9,
+      0.13, 0.13, 0.2,
+      this.materials.black
+    );
+
+    this.cylinder(
+      3.5, 0.12, -2.9,
+      0.13, 0.13, 0.2,
+      this.materials.black
+    );
+
+    // Medicine cabinets
+
+    this.box(
+      5.7, 2.0, -4.8,
+      1.5, 3.8, 1.0,
+      this.materials.white
+    );
+
+    this.box(
+      5.7, 2.0, -4.25,
+      1.2, 3.2, 0.08,
+      this.materials.glass
+    );
+
+    // Operation lamp
+
+    this.cylinder(
+      0, 4.6, 2,
+      0.1, 0.1, 0.7,
+      this.materials.metal
+    );
+
+    this.sphere(
+      0, 4.1, 2,
+      0.65,
+      this.materials.white
+    );
+
+    // IV stand
+
+    this.cylinder(
+      -1.2, 1.7, 3.4,
+      0.04, 0.04, 2.8,
+      this.materials.metal
+    );
+
+    this.box(
+      -1.2, 3.0, 3.4,
+      0.6, 0.75, 0.12,
+      this.materials.glass
+    );
+
+    // Hospital monitor
+
+    this.box(
+      3.8, 2.3, 3.0,
+      1.4, 1.1, 0.2,
+      this.materials.black
+    );
+
+    this.box(
+      3.8, 2.3, 2.88,
+      1.1, 0.7, 0.04,
+      this.materials.green
+    );
+
+    // Emergency light
+
+    this.box(
+      0, 4.4, -6.65,
+      1.6, 0.35, 0.18,
+      this.materials.red
+    );
+
+    // Evidence
+
+    const medicalFile = this.box(
+      5.7, 3.1, -4.1,
+      0.65, 0.08, 0.7,
+      this.materials.blue
+    );
+
+    this.addClue(
+      medicalFile,
+      "Patient Medical File",
+      "A patient file contains an unexplained alteration."
+    );
+
+    const syringe = this.cylinder(
+      2.8, 1.05, -2.5,
+      0.06, 0.06, 0.65,
+      this.materials.glass
+    );
+
+    syringe.rotation.z = Math.PI / 2;
+
+    this.addClue(
+      syringe,
+      "Unusual Syringe",
+      "A syringe was found away from the medical supplies."
+    );
+
+    const monitorClue = this.box(
+      3.8, 2.3, 2.72,
+      0.18, 0.18, 0.08,
+      this.materials.red
+    );
+
+    this.addClue(
+      monitorClue,
+      "Monitor Warning",
+      "The monitor contains a record of an unusual interruption."
+    );
+
+    this.currentLevel = "hospital";
+  };
+
+
+  // =========================================
+  // ROOM 07: POLICE INVESTIGATION HQ
+  // =========================================
+
+  MysteryEnvironmentSystem.prototype.createPoliceStation = function () {
+    this.startRoom();
+
+    this.roomShell(
+      this.materials.darkWall,
+      this.materials.wood,
+      this.materials.darkWood
+    );
+
+    this.lighting(0x9299a2, 0xffc47c, 1.8);
+
+    // Main detective desk
+
+    this.table(
+      0, -2.8, 3.5, 1.8, 1.3,
+      this.materials.darkWood
+    );
+
+    this.chair(0, -4.1, this.materials.black);
+
+    // Investigation evidence board
+
+    this.box(
+      0, 3.0, -6.55,
+      5.8, 2.6, 0.18,
+      this.materials.wood
+    );
+
+    this.box(
+      0, 3.0, -6.4,
+      5.4, 2.2, 0.06,
+      this.materials.cream
+    );
+
+    // Evidence photographs
+
+    for (let i = 0; i < 4; i++) {
+      const x = -1.9 + i * 1.25;
+
+      this.box(
+        x, 3.3, -6.25,
+        0.8, 0.75, 0.05,
+        i % 2 === 0 ? this.materials.red : this.materials.blue
+      );
+    }
+
+    // Connecting evidence strings
+
+    for (let i = 0; i < 3; i++) {
+      const line = this.box(
+        -0.6 + i * 1.1,
+        2.7,
+        -6.2,
+        1.1, 0.025, 0.025,
+        this.materials.red
+      );
+
+      line.rotation.z = i % 2 === 0 ? 0.3 : -0.3;
+    }
+
+    // Filing cabinets
+
+    for (let i = 0; i < 3; i++) {
+      const z = -3 + i * 2;
+
+      this.box(
+        -5.7, 1.5, z,
+        1.3, 3, 1.2,
+        this.materials.metal
+      );
+
+      for (let j = 0; j < 3; j++) {
+        this.box(
+          -5.0, 0.65 + j * 0.85, z,
+          0.08, 0.08, 0.35,
+          this.materials.gold
+        );
+      }
+    }
+
+    // Interrogation table
+
+    this.table(
+      3.8, 2.4, 2.8, 1.4, 1.1,
+      this.materials.wood
+    );
+
+    this.chair(3.8, 0.8, this.materials.black);
+    this.chair(3.8, 4.0, this.materials.black);
+
+    // Interrogation lamp
+
+    this.cylinder(
+      3.8, 2.0, 2.4,
+      0.06, 0.06, 0.8,
+      this.materials.metal
+    );
+
+    this.sphere(
+      3.8, 2.4, 2.4,
+      0.2,
+      this.materials.cream
+    );
+
+    // Desk computer
+
+    this.box(
+      -0.4, 2.0, -2.9,
+      1.3, 0.9, 0.15,
+      this.materials.black
+    );
+
+    this.box(
+      -0.4, 1.5, -2.9,
+      0.2, 0.4, 0.2,
+      this.materials.metal
+    );
+
+    // Police shield decoration
+
+    this.cylinder(
+      5.8, 3.2, -6.4,
+      0.65, 0.65, 0.12,
+      this.materials.gold
+    );
+
+    // Evidence clues
+
+    const fingerprint = this.box(
+      -0.4, 1.55, -2.1,
+      0.5, 0.04, 0.6,
+      this.materials.cream
+    );
+
+    this.addClue(
+      fingerprint,
+      "Fingerprint Report",
+      "A fingerprint report contains an unidentified print."
+    );
+
+    const caseFile = this.box(
+      0.9, 1.55, -2.6,
+      0.7, 0.06, 0.9,
+      this.materials.red
+    );
+
+    this.addClue(
+      caseFile,
+      "Confidential Case File",
+      "A restricted police file has a missing page."
+    );
+
+    const recorder = this.box(
+      3.8, 1.55, 2.4,
+      0.55, 0.15, 0.3,
+      this.materials.black
+    );
+
+    this.addClue(
+      recorder,
+      "Audio Recorder",
+      "An audio recorder contains a suspicious fragment."
+    );
+
+    this.currentLevel = "police";
+  };
+
+
+  // =========================================
+  // ROOM 08: MYSTERY YACHT
+  // =========================================
+
+  MysteryEnvironmentSystem.prototype.createYacht = function () {
+    this.startRoom();
+
+    // Yacht cabin architecture
+
+    this.roomShell(
+      this.materials.wood,
+      this.materials.darkWood,
+      this.materials.blue
+    );
+
+    this.lighting(0x9eb7c3, 0xffd49a, 1.8);
+
+    // Curved-style hull panels
+
+    this.box(
+      0, 0.1, 6.6,
+      12, 0.3, 0.5,
+      this.materials.white
+    );
+
+    this.box(
+      -6.7, 1.8, 0,
+      0.5, 3.4, 14,
+      this.materials.white
+    );
+
+    this.box(
+      6.7, 1.8, 0,
+      0.5, 3.4, 14,
+      this.materials.white
+    );
+
+    // Captain's navigation desk
+
+    this.table(
+      0, -4.2, 3.5, 1.6, 1.25,
+      this.materials.wood
+    );
+
+    // Navigation screen
+
+    this.box(
+      0, 2.5, -6.3,
+      3.2, 1.8, 0.2,
+      this.materials.black
+    );
+
+    this.box(
+      0, 2.5, -6.15,
+      2.8, 1.4, 0.05,
+      this.materials.green
+    );
+
+    // Steering wheel
+
+    const wheel = this.THREE;
+
+    const steering = new wheel.Mesh(
+      new wheel.TorusGeometry(0.55, 0.07, 8, 24),
+      this.materials.darkWood
+    );
+
+    steering.position.set(0, 1.9, -5.85);
+    this.group.add(steering);
+
+    // Navigation wheel center
+
+    this.cylinder(
+      0, 1.9, -5.85,
+      0.12, 0.12, 0.25,
+      this.materials.gold
+    );
+
+    // Porthole windows
+
+    for (let i = -1; i <= 1; i++) {
+      const x = i * 3;
+
+      this.cylinder(
+        x, 2.8, 6.5,
+        0.85, 0.85, 0.15,
+        this.materials.metal
+      );
+
+      this.cylinder(
+        x, 2.8, 6.38,
+        0.68, 0.68, 0.08,
+        this.materials.glass
+      );
+    }
+
+    // Cabin sofa
+
+    this.box(
+      -3.8, 0.65, 2.0,
+      2.5, 0.55, 1.2,
+      this.materials.blue
+    );
+
+    this.box(
+      -3.8, 1.35, 1.45,
+      2.5, 1.0, 0.25,
+      this.materials.blue
+    );
+
+    // Coffee table
+
+    this.table(
+      -3.8, 0.1, 1.0, 0.9, 0.55,
+      this.materials.darkWood
+    );
+
+    // Storage cabinet
+
+    this.box(
+      5.4, 1.5, -3.8,
+      1.5, 3.0, 1.2,
+      this.materials.darkWood
+    );
+
+    // Ceiling nautical lamps
+
+    for (let i = -1; i <= 1; i++) {
+      const light = new this.THREE.PointLight(
+        0xffd5a0,
+        1.1,
+        9
+      );
+
+      light.position.set(i * 3, 4.0, 0);
+      this.group.add(light);
+
+      this.sphere(
+        i * 3, 4.3, 0,
+        0.18,
+        this.materials.cream
+      );
+    }
+
+    // Yacht evidence
+
+    const logbook = this.box(
+      0.8, 1.55, -4.2,
+      0.75, 0.08, 0.9,
+      this.materials.green
+    );
+
+    this.addClue(
+      logbook,
+      "Captain's Logbook",
+      "The ship's logbook contains an unexplained time entry."
+    );
+
+    const key = this.box(
+      5.4, 1.9, -3.1,
+      0.55, 0.06, 0.15,
+      this.materials.gold
+    );
+
+    this.addClue(
+      key,
+      "Cabin Key",
+      "A cabin key was found outside its assigned storage."
+    );
+
+    const navigation = this.box(
+      0, 2.5, -6.0,
+      0.4, 0.4, 0.08,
+      this.materials.red
+    );
+
+    this.addClue(
+      navigation,
+      "Navigation Anomaly",
+      "The navigation system shows an unusual route change."
+    );
+
+    this.currentLevel = "yacht";
+  };
+
+  // =================================
+
+
+  // =========================================
+  // ROOM 09: ANCIENT CATACOMBS
+  // =========================================
+
+  MysteryEnvironmentSystem.prototype.createCatacombs = function () {
+    this.startRoom();
+
+    const T = this.THREE;
+
+    this.roomShell(
+      this.materials.stone,
+      this.materials.darkWood,
+      this.materials.darkWall
+    );
+
+    this.lighting(0x777064, 0xff9b42, 1.5);
+
+    // Ancient stone pillars
+
+    for (let i = -1; i <= 1; i++) {
+      const x = i * 4.5;
+
+      this.box(
+        x, 2.4, -4.5,
+        0.9, 4.8, 0.9,
+        this.materials.stone
+      );
+
+      this.box(
+        x, 2.4, 4.5,
+        0.9, 4.8, 0.9,
+        this.materials.stone
+      );
+
+      this.box(
+        x, 4.9, -4.5,
+        1.4, 0.25, 1.4,
+        this.materials.gold
+      );
+
+      this.box(
+        x, 4.9, 4.5,
+        1.4, 0.25, 1.4,
+        this.materials.gold
+      );
+    }
+
+    // Ancient sarcophagus
+
+    this.box(
+      0, 0.55, -2,
+      3.2, 1.1, 1.6,
+      this.materials.stone
+    );
+
+    this.box(
+      0, 1.2, -2,
+      3.5, 0.25, 1.8,
+      this.materials.gold
+    );
+
+    // Ancient statue
+
+    this.cylinder(
+      -4.5, 0.55, -5.8,
+      0.8, 1.0, 1.1,
+      this.materials.darkWood
+    );
+
+    this.sphere(
+      -4.5, 1.9, -5.8,
+      0.65,
+      this.materials.stone
+    );
+
+    // Wall torches
+
+    for (let i = -1; i <= 1; i++) {
+      const z = i * 4;
+
+      this.box(
+        -6.6, 2.8, z,
+        0.2, 0.8, 0.2,
+        this.materials.darkWood
+      );
+
+      const flame = new T.PointLight(
+        0xff8b35,
+        1.5,
+        8
+      );
+
+      flame.position.set(-6.1, 3.2, z);
+      this.group.add(flame);
+
+      this.sphere(
+        -6.1, 3.3, z,
+        0.16,
+        this.materials.red
+      );
+
+      this.box(
+        6.6, 2.8, z,
+        0.2, 0.8, 0.2,
+        this.materials.darkWood
+      );
+
+      const flame2 = new T.PointLight(
+        0xff8b35,
+        1.5,
+        8
+      );
+
+      flame2.position.set(6.1, 3.2, z);
+      this.group.add(flame2);
+
+      this.sphere(
+        6.1, 3.3, z,
+        0.16,
         this.materials.red
       );
     }
 
-    // Laboratory overhead lighting
-    [-5, 0, 5].forEach((x) => {
-      this.addBox(x, 3.85, 0, 1.6, 0.08, 0.5, blue);
-      this.addPointLight(x, 3.2, 0, 0x7ed9e8, 0.85, 8);
-    });
+    // Ancient floor symbols
 
-    // Emergency warning lamp
-    this.addBox(0, 3.6, -8.2, 0.8, 0.25, 0.25, this.materials.red);
-    this.addPointLight(0, 3.1, -7.8, 0xff3333, 0.7, 5);
+    for (let i = 0; i < 4; i++) {
+      this.cylinder(
+        -4.5 + i * 3,
+        0.035,
+        2.5,
+        0.55,
+        0.55,
+        0.07,
+        this.materials.gold
+      );
+    }
 
-    // Six investigation clues
-    this.addClue(0, "Chemical Sample", "An unidentified chemical sample was left on the bench.", -5, -4, "vial");
-    this.addClue(1, "Research Notes", "Research notes contain an altered experiment result.", 5, -4, "paper");
-    this.addClue(2, "Access Key", "A laboratory access key was found near the central table.", 0, 0, "key");
-    this.addClue(3, "Confidential Report", "A confidential laboratory report is hidden near storage.", -7, 0, "file");
-    this.addClue(4, "Broken Test Tube", "A broken test tube suggests a recent experiment.", 5, 4, "glass");
-    this.addClue(5, "Damaged Machine Part", "A metal component has been removed from a machine.", 5, 6.5, "metal");
-  }
+    // Secret stone altar
 
+    this.box(
+      4.5, 0.7, -2,
+      2.2, 1.4, 1.5,
+      this.materials.stone
+    );
 
-  createOffice() {
-    const wood = this.materials.wood;
-    const metal = this.materials.metal;
-    const glass = this.materials.glass;
-    const dark = this.materials.dark;
-
-    // Main executive desk
-    this.createTable(0, -4.5, 4.2, 2.0, 1.0);
-
-    // Executive chair
-    this.addBox(0, 0.65, -6.5, 1.1, 0.3, 1.0, dark);
-    this.addBox(0, 1.35, -6.9, 1.1, 1.2, 0.22, wood);
-
-    // Computer monitor
-    this.addBox(0, 1.7, -4.5, 1.3, 0.85, 0.12, dark);
-    this.addBox(0, 1.7, -4.42, 1.12, 0.66, 0.025, this.materials.blue);
-
-    // Keyboard
-    this.addBox(0, 1.12, -3.8, 0.9, 0.04, 0.3, metal);
-
-    // Side desks
-    this.createTable(-5.2, 1.5, 2.8, 1.5, 0.9);
-    this.createTable(5.2, 1.5, 2.8, 1.5, 0.9);
-
-    // Office chairs
-    [-5.2, 5.2].forEach((x) => {
-      this.addBox(x, 0.55, 3.1, 0.9, 0.2, 0.9, dark);
-      this.addBox(x, 1.05, 3.5, 0.9, 0.9, 0.2, wood);
-    });
-
-    // Glass meeting partition
-    this.addBox(-3.4, 1.8, -1.5, 0.08, 3.5, 6.5, glass);
-    this.addBox(3.4, 1.8, -1.5, 0.08, 3.5, 6.5, glass);
-
-    // Filing cabinets
-    [-6.5, 6.5].forEach((x) => {
-      this.addBox(x, 1.2, -5.8, 1.2, 2.4, 1.2, metal);
-
-      for (let y = 0.55; y <= 1.8; y += 0.62) {
-        this.addBox(x, y, -5.16, 0.95, 0.38, 0.08, dark);
-        this.addSphere(x + 0.35, y, -5.08, 0.045, this.materials.gold);
-      }
-    });
-
-    // Wall clock
-    this.addCylinder(
-      0, 2.8, -8.72,
-      0.55, 0.55, 0.12,
+    this.box(
+      4.5, 1.5, -2,
+      2.4, 0.2, 1.7,
       this.materials.gold
     );
 
-    this.addBox(0, 2.8, -8.62, 0.05, 0.36, 0.04, dark);
-    this.addBox(0.12, 2.8, -8.62, 0.25, 0.045, 0.04, dark);
+    // Evidence
 
-    // Office windows
-    this.createWindow(-7.7, 2.4, -2, 1.5, 1.8);
-    this.createWindow(7.7, 2.4, -2, 1.5, 1.8);
-
-    // Ceiling lights
-    [-5, 0, 5].forEach((x) => {
-      this.addBox(x, 3.85, 2, 1.4, 0.08, 0.4, this.materials.light);
-      this.addPointLight(x, 3.2, 2, 0xffd29a, 0.7, 7);
-    });
-
-    // Six investigation clues
-    this.addClue(0, "Confidential Proposal", "A confidential proposal was left on the executive desk.", 0, -4.5, "file");
-    this.addClue(1, "Access Card", "An office access card was found near the meeting area.", -5.2, 1.5, "key");
-    this.addClue(2, "Broken Glass", "A glass fragment lies near the partition.", 3.4, -1.5, "glass");
-    this.addClue(3, "Altered Document", "A document contains suspicious edits.", 6.5, -5.8, "paper");
-    this.addClue(4, "Unknown Chemical", "An unknown substance was found near a desk.", 5.2, 1.5, "vial");
-    this.addClue(5, "Damaged USB", "A damaged metal USB casing was found under the desk.", 0, -2.5, "metal");
-  }
-
-  createForest() {
-    const wood = this.materials.wood;
-    const stone = this.materials.stone;
-    const green = this.mat(0x253b25, 0, 0.95);
-
-    // Forest floor patches
-    for (let i = 0; i < 12; i++) {
-      const x = -6.5 + (i % 4) * 4.3;
-      const z = -7 + Math.floor(i / 4) * 6.5;
-
-      this.addCylinder(
-        x, 0.02, z,
-        1.4, 1.4, 0.04,
-        green
-      );
-    }
-
-    // Trees around the room
-    const treePositions = [
-      [-7, -6], [-7, 0], [-7, 6],
-      [7, -6], [7, 0], [7, 6],
-      [-4, -8], [4, -8],
-      [-4, 8], [4, 8]
-    ];
-
-    treePositions.forEach((pos, index) => {
-      this.addCylinder(
-        pos[0], 1.5, pos[1],
-        0.25, 0.45, 3,
-        wood
-      );
-
-      const crown = this.addSphere(
-        pos[0], 3.1, pos[1],
-        1.1,
-        green
-      );
-
-      crown.scale.set(1.2, 1.3, 1.2);
-
-      if (index % 2 === 0) {
-        this.addSphere(
-          pos[0] + 0.4, 2.7, pos[1],
-          0.65,
-          this.mat(0x314d2b, 0, 0.9)
-        );
-      }
-    });
-
-    // Small abandoned cabin
-    this.addBox(0, 1.35, -6.5, 4.5, 2.7, 3.5, wood);
-    this.createDoor(0, -4.72, 0x30201a);
-
-    // Cabin roof
-    this.addBox(-1.2, 3.0, -6.5, 2.5, 0.2, 4.0, darken(wood));
-    this.addBox(1.2, 3.0, -6.5, 2.5, 0.2, 4.0, darken(wood));
-
-    // Cabin window
-    this.createWindow(-1.5, 1.9, -4.72, 0.8, 0.8);
-
-    // Broken wooden bench
-    this.addBox(-4.5, 0.55, 2.5, 2.3, 0.15, 0.6, wood);
-    this.addBox(-4.5, 0.28, 2.5, 0.12, 0.6, 0.12, wood);
-    this.addBox(-3.7, 0.28, 2.5, 0.12, 0.6, 0.12, wood);
-
-    // Stone path
-    for (let i = 0; i < 5; i++) {
-      this.addBox(
-        0, 0.04, 1 + i * 1.25,
-        1.5, 0.08, 0.8,
-        stone
-      );
-    }
-
-    // Forest lanterns
-    [-5.5, 5.5].forEach((x) => {
-      this.addBox(x, 1.3, 0, 0.18, 2.6, 0.18, wood);
-      this.addSphere(x, 2.7, 0, 0.2, this.materials.light);
-      this.addPointLight(x, 2.6, 0, 0xffbd65, 0.7, 6);
-    });
-
-    // Six investigation clues
-    this.addClue(0, "Footprint", "Fresh footprints lead towards the cabin.", -1.5, 1.5, "metal");
-    this.addClue(1, "Cabin Note", "A handwritten note was found near the cabin.", 0, -6.5, "paper");
-    this.addClue(2, "Rusty Key", "A rusty key lies beside the broken bench.", -4.5, 2.5, "key");
-    this.addClue(3, "Broken Glass", "A glass fragment was found near the window.", -1.5, -4.7, "glass");
-    this.addClue(4, "Medicine Bottle", "A bottle was left beside the forest path.", 5.5, 0, "vial");
-    this.addClue(5, "Metal Badge", "A damaged badge was found near the trees.", 0, 7.2, "metal");
-  }
-
-  createTemple() {
-    const stone = this.materials.stone;
-    const gold = this.materials.gold;
-    const dark = this.materials.dark;
-
-    // Temple entrance
-    this.createDoor(0, -8.7, 0x493421);
-
-    // Central ceremonial carpet
-    this.addBox(
-      0, 0.025, 0,
-      3.2, 0.04, 12,
-      this.mat(0x593127, 0, 0.95)
+    const tablet = this.box(
+      4.5, 1.65, -2,
+      0.75, 0.12, 0.9,
+      this.materials.green
     );
 
-    // Stone pillars
-    [-6, -2.2, 2.2, 6].forEach((x) => {
-      [-5, 0, 5].forEach((z) => {
-        this.addCylinder(
-          x, 1.8, z,
-          0.38, 0.48, 3.6,
-          stone
-        );
-
-        this.addCylinder(
-          x, 3.65, z,
-          0.58, 0.58, 0.2,
-          gold
-        );
-
-        this.addCylinder(
-          x, 0.12, z,
-          0.58, 0.58, 0.2,
-          gold
-        );
-      });
-    });
-
-    // Main altar
-    this.addBox(0, 0.65, -5.5, 3.2, 1.3, 2.0, stone);
-    this.addBox(0, 1.35, -5.5, 3.5, 0.15, 2.2, gold);
-
-    // Sacred statue
-    this.addCylinder(
-      0, 2.1, -5.5,
-      0.45, 0.5, 1.3,
-      gold
+    this.addClue(
+      tablet,
+      "Ancient Stone Tablet",
+      "A tablet contains symbols that may reveal a hidden passage."
     );
 
-    this.addSphere(
-      0, 2.95, -5.5,
-      0.42,
-      gold
+    const ring = this.cylinder(
+      0, 1.45, -2,
+      0.24, 0.24, 0.1,
+      this.materials.gold
     );
 
-    // Wall carvings
-    [-7.7, 7.7].forEach((x) => {
-      for (let z = -5; z <= 5; z += 3) {
-        this.addBox(
-          x, 2, z,
-          0.12, 1.5, 1.1,
-          gold
-        );
-      }
-    });
+    this.addClue(
+      ring,
+      "Burial Ring",
+      "A ring was discovered near the ancient sarcophagus."
+    );
 
-    // Stone offering tables
-    this.addBox(-5, 0.6, 6, 1.8, 1.2, 1.2, stone);
-    this.addBox(5, 0.6, 6, 1.8, 1.2, 1.2, stone);
+    const symbol = this.box(
+      -4.5, 2.1, -5.25,
+      0.45, 0.45, 0.12,
+      this.materials.red
+    );
 
-    // Oil lamps
-    [-5.5, 5.5].forEach((x) => {
-      this.addSphere(
-        x, 1.35, 6,
-        0.18,
-        this.materials.light
-      );
+    this.addClue(
+      symbol,
+      "Wall Inscription",
+      "A strange inscription is carved into the stone wall."
+    );
 
-      this.addPointLight(
-        x, 1.5, 6,
-        0xffa63d, 0.8, 5
-      );
-    });
+    this.currentLevel = "catacombs";
+  };
 
-    // Hanging temple bells
-    [-3, 3].forEach((x) => {
-      this.addCylinder(
-        x, 3.2, -1,
-        0.22, 0.32, 0.45,
-        gold
-      );
 
-      this.addCylinder(
-        x, 2.85, -1,
-        0.06, 0.06, 0.3,
-        dark
-      );
-    });
+  // =========================================
+  // ROOM 10: SECRET UNDERGROUND BUNKER
+  // =========================================
 
-    // Six investigation clues
-    this.addClue(0, "Ancient Scroll", "An ancient scroll contains a hidden inscription.", 0, -5.5, "paper");
-    this.addClue(1, "Temple Key", "A ceremonial key was found beside the altar.", -5, 6, "key");
-    this.addClue(2, "Broken Relic", "A broken relic was found near the statue.", 0, -3, "glass");
-    this.addClue(3, "Priest Record", "A priest's record contains a missing passage.", 5, 6, "file");
-    this.addClue(4, "Sacred Oil", "A small vial of oil was left near a lamp.", -5.5, 6, "vial");
-    this.addClue(5, "Metal Ornament", "A metal ornament appears to have been removed.", 3, -1, "metal");
-  }
+  MysteryEnvironmentSystem.prototype.createBunker = function () {
+    this.startRoom();
 
-  createBunker() {
-    this.createShell("bunker");
+    const T = this.THREE;
 
-    const metal = this.materials.dark;
-    const steel = this.materials.wall;
-    const red = new this.THREE.MeshStandardMaterial({
-      color: 0x8b2525,
-      metalness: 0.55,
-      roughness: 0.45
-    });
+    this.roomShell(
+      this.materials.darkWall,
+      this.materials.metal,
+      this.materials.black
+    );
 
-    this.addBox(0, 0.2, 0, 10, 0.4, 12, metal);
-    this.addBox(0, 5.2, 0, 16, 0.35, 18, metal);
+    this.lighting(0x687786, 0x4ab9ff, 1.8);
+
+    // Heavy blast door
+
+    this.box(
+      0, 2.2, -6.65,
+      4.5, 4.4, 0.35,
+      this.materials.metal
+    );
+
+    // Door reinforcement
 
     for (let i = -1; i <= 1; i++) {
-      this.addBox(i * 4, 2.5, -8.7, 0.25, 4.5, 0.3, steel);
-      this.addBox(i * 4, 2.5, 8.7, 0.25, 4.5, 0.3, steel);
+      this.box(
+        i * 1.3, 2.2, -6.4,
+        0.12, 4.0, 0.12,
+        this.materials.gold
+      );
     }
 
-    this.addDoor(0, -8.65, red);
-    this.addBox(-6.8, 2.5, 0, 0.3, 4.5, 17, steel);
-    this.addBox(6.8, 2.5, 0, 0.3, 4.5, 17, steel);
+    // Door control wheel
 
-    this.addBox(0, 1.1, -3, 4, 1.6, 1.8, metal);
-    this.addBox(0, 2.05, -3, 3.5, 0.08, 1.4, red);
+    const wheel = new T.Mesh(
+      new T.TorusGeometry(0.55, 0.07, 8, 24),
+      this.materials.gold
+    );
 
-    this.addBox(-4.5, 1.4, 2, 1.6, 2.4, 1.2, steel);
-    this.addBox(4.5, 1.4, 2, 1.6, 2.4, 1.2, steel);
+    wheel.position.set(0, 2.2, -6.1);
+    this.group.add(wheel);
 
-    this.addBox(-3.5, 3.2, -6, 2.5, 0.12, 0.5, red);
-    this.addBox(3.5, 3.2, -6, 2.5, 0.12, 0.5, red);
+    // Radar control station
 
-    this.addPointLight(0xff3333, 1.2, -4, 3.8, -5);
-    this.addPointLight(0x66aaff, 0.8, 4, 3.8, 4);
+    this.table(
+      -3.7, -2.7, 3.5, 1.5, 1.2,
+      this.materials.metal
+    );
 
-    this.addClue(0, "Emergency Log", "An emergency entry was recorded in the bunker log.", -3, -5, "paper");
-    this.addClue(1, "Damaged Keycard", "A damaged access card was left near the control desk.", 2, -3, "card");
-    this.addClue(2, "Power Cable", "A disconnected cable suggests the power was interrupted.", -4, 1, "tool");
-    this.addClue(3, "Security Recording", "A security recording contains an unexplained gap.", 4, 2, "screen");
-    this.addClue(4, "Medical Kit", "The medical kit has been opened recently.", 0, 5, "box");
-    this.addClue(5, "Hidden Compartment", "A concealed compartment contains a suspicious object.", 0, -7, "box");
-  }
+    // Radar screens
 
-  createHospital() {
-    this.createShell("hospital");
+    this.box(
+      -3.7, 2.5, -4.8,
+      2.6, 1.7, 0.2,
+      this.materials.black
+    );
 
-    const white = new this.THREE.MeshStandardMaterial({
-      color: 0xdce8e9,
-      roughness: 0.8
-    });
-    const blue = new this.THREE.MeshStandardMaterial({
-      color: 0x4b9aa8,
-      roughness: 0.65
-    });
-    const grey = this.materials.dark;
+    this.box(
+      -3.7, 2.5, -4.65,
+      2.2, 1.3, 0.05,
+      this.materials.green
+    );
 
-    this.addBox(0, 0.15, 0, 12, 0.3, 14, white);
-    this.addBox(0, 5.1, 0, 16, 0.3, 18, white);
+    // Radar center
 
-    this.addDoor(0, -8.65, blue);
+    this.cylinder(
+      -3.7, 2.5, -4.55,
+      0.48, 0.48, 0.04,
+      this.materials.green
+    );
 
-    this.addBox(-6.8, 2.5, 0, 0.3, 4.5, 17, white);
-    this.addBox(6.8, 2.5, 0, 0.3, 4.5, 17, white);
+    // Radar lines
+
+    for (let i = 0; i < 4; i++) {
+      const line = this.box(
+        -3.7, 2.5, -4.5,
+        0.9, 0.025, 0.025,
+        this.materials.cream
+      );
+
+      line.rotation.z = i * Math.PI / 4;
+    }
+
+    // Server racks
 
     for (let i = 0; i < 3; i++) {
-      const z = -5 + i * 5;
+      const x = 4.2 + i * 0.9;
 
-      this.addBox(-4.2, 0.9, z, 2.8, 0.25, 3.2, grey);
-      this.addBox(-4.2, 1.25, z, 2.6, 0.5, 3, white);
-      this.addBox(-4.2, 1.65, z, 2.4, 0.15, 2.8, blue);
+      this.box(
+        x, 2.0, -4.8,
+        0.75, 3.8, 1.0,
+        this.materials.black
+      );
 
-      this.addBox(4.2, 1.1, z, 2.5, 2.1, 0.5, white);
-      this.addBox(4.2, 2.25, z, 2.4, 0.08, 0.4, blue);
+      for (let j = 0; j < 4; j++) {
+        this.box(
+          x, 0.7 + j * 0.85, -4.25,
+          0.5, 0.08, 0.05,
+          j % 2 === 0
+            ? this.materials.green
+            : this.materials.red
+        );
+      }
     }
 
-    this.addBox(0, 1.1, -2, 2.5, 1.5, 1.5, blue);
-    this.addBox(0, 1.9, -2, 2.2, 0.08, 1.2, white);
+    // Tactical command table
 
-    this.addBox(-6.4, 2.5, -5, 0.12, 3.5, 0.12, blue);
-    this.addBox(6.4, 2.5, -5, 0.12, 3.5, 0.12, blue);
+    this.table(
+      0, 2.5, 3.5, 1.6, 1.0,
+      this.materials.darkWood
+    );
 
-    this.addPointLight(0xc9f4ff, 1.1, 0, 4.5, 0);
-    this.addPointLight(0xffffff, 0.7, -4, 3.8, -5);
-    this.addPointLight(0xffffff, 0.7, 4, 3.8, 5);
+    // Wall monitors
 
-    this.addClue(0, "Patient File", "A patient file contains an unusual handwritten note.", -4, -5, "paper");
-    this.addClue(1, "Broken Syringe Case", "The case was opened and left beside the bed.", 4, -5, "box");
-    this.addClue(2, "Medicine Bottle", "The medicine label does not match the patient record.", -4, 0, "bottle");
-    this.addClue(3, "Nurse Schedule", "A handwritten change appears on the duty schedule.", 4, 0, "paper");
-    this.addClue(4, "Lost ID Card", "An identity card was found beneath the counter.", 0, -2, "card");
-    this.addClue(5, "Blood Report", "A report contains a suspiciously altered result.", 0, 5, "paper");
-  }
+    for (let i = 0; i < 3; i++) {
+      this.box(
+        -3 + i * 3, 3.9, -6.45,
+        1.6, 1.0, 0.12,
+        this.materials.black
+      );
 
-  createPrison() {
-    this.createShell("prison");
+      this.box(
+        -3 + i * 3, 3.9, -6.35,
+        1.35, 0.75, 0.05,
+        this.materials.blue
+      );
+    }
 
-    const bars = new this.THREE.MeshStandardMaterial({
-      color: 0x65727b,
-      metalness: 0.85,
-      roughness: 0.3
-    });
+    // Ceiling pipes
 
-    const concrete = this.materials.wall;
-    const dark = this.materials.dark;
+    for (let i = 0; i < 3; i++) {
+      this.cylinder(
+        -4 + i * 4, 4.6, 0,
+        0.1, 0.1, 12,
+        this.materials.metal
+      ).rotation.x = Math.PI / 2;
+    }
 
-    this.addBox(0, 0.15, 0, 12, 0.3, 14, dark);
-    this.addBox(0, 5.1, 0, 16, 0.3, 18, concrete);
-
-    this.addDoor(0, -8.65, bars);
-
-    this.addBox(-6.8, 2.5, 0, 0.3, 4.5, 17, concrete);
-    this.addBox(6.8, 2.5, 0, 0.3, 4.5, 17, concrete);
+    // Emergency lighting
 
     for (let i = -1; i <= 1; i++) {
-      const z = i * 5;
+      const emergency = new T.PointLight(
+        0xff3535,
+        0.8,
+        8
+      );
 
-      this.addBox(-4.5, 2.5, z, 0.18, 4.5, 0.18, bars);
-      this.addBox(-2.2, 2.5, z, 0.18, 4.5, 0.18, bars);
-      this.addBox(2.2, 2.5, z, 0.18, 4.5, 0.18, bars);
-      this.addBox(4.5, 2.5, z, 0.18, 4.5, 0.18, bars);
+      emergency.position.set(i * 4, 3.8, 5);
+      this.group.add(emergency);
     }
 
-    for (let i = 0; i < 9; i++) {
-      this.addBox(-4.5 + i * 1.12, 2.5, -7.8, 0.08, 4.5, 0.08, bars);
+    // Bunker clues
+
+    const access = this.box(
+      0, 2.2, -5.95,
+      0.45, 0.55, 0.12,
+      this.materials.red
+    );
+
+    this.addClue(
+      access,
+      "Blast Door Access Panel",
+      "The door access panel records an unauthorized entry attempt."
+    );
+
+    const data = this.box(
+      4.2, 1.2, -4.0,
+      0.3, 0.12, 0.25,
+      this.materials.gold
+    );
+
+    this.addClue(
+      data,
+      "Encrypted Data Drive",
+      "A data drive contains an encrypted security record."
+    );
+
+    const radarClue = this.box(
+      -3.7, 2.5, -4.45,
+      0.18, 0.18, 0.08,
+      this.materials.red
+    );
+
+    this.addClue(
+      radarClue,
+      "Radar Anomaly",
+      "An unknown signal appears in the bunker radar history."
+    );
+
+    this.currentLevel = "bunker";
+  };
+
+
+  // =========================================
+  // LEVEL NAME NORMALIZATION
+  // =========================================
+
+  MysteryEnvironmentSystem.prototype.normalizeLevel = function (level) {
+    const name = String(level || "").toLowerCase();
+
+    if (name.includes("mansion") || name.includes("locked room")) {
+      return "mansion";
     }
 
-    this.addBox(-4.2, 0.8, -3, 2.2, 1.2, 3.5, dark);
-    this.addBox(4.2, 0.8, 3, 2.2, 1.2, 3.5, dark);
+    if (name.includes("museum") || name.includes("painting")) {
+      return "museum";
+    }
 
-    this.addBox(0, 1.3, 4, 3.5, 0.25, 1.5, bars);
-    this.addBox(0, 2.2, 4, 3.5, 0.12, 0.12, bars);
+    if (name.includes("train") || name.includes("railway")) {
+      return "train";
+    }
 
-    this.addPointLight(0xffd18a, 0.9, 0, 4, -4);
-    this.addPointLight(0x9bb8d0, 0.6, 0, 3.8, 5);
+    if (name.includes("office") || name.includes("corporate") ||
+        name.includes("glass tower")) {
+      return "office";
+    }
 
-    this.addClue(0, "Prison Register", "The register contains an entry written in a different hand.", -4, -5, "paper");
-    this.addClue(1, "Bent Cell Bar", "One of the bars has been recently damaged.", 4, -5, "tool");
-    this.addClue(2, "Hidden Note", "A folded note was concealed near the sleeping area.", -4, 1, "paper");
-    this.addClue(3, "Guard Key", "A guard key was left in an unusual location.", 4, 1, "key");
-    this.addClue(4, "Scratched Wall", "The wall contains a sequence of marks.", 0, 5, "tool");
-    this.addClue(5, "Escape Map", "A rough map suggests a hidden route.", 0, -7, "paper");
-  }
+    if (name.includes("laboratory") || name.includes("lab")) {
+      return "laboratory";
+    }
 
-  setLevel(levelId) {
+    if (name.includes("hospital")) {
+      return "hospital";
+    }
+
+    if (name.includes("police") || name.includes("investigation")) {
+      return "police";
+    }
+
+    if (name.includes("yacht") || name.includes("ship")) {
+      return "yacht";
+    }
+
+    if (name.includes("catacomb") || name.includes("crypt")) {
+      return "catacombs";
+    }
+
+    if (name.includes("bunker") || name.includes("military")) {
+      return "bunker";
+    }
+
+    return "museum";
+  };
+
+
+  // =========================================
+  // LOAD SELECTED LEVEL
+  // =========================================
+
+  MysteryEnvironmentSystem.prototype.setLevel = function (level) {
     this.clear();
 
-    const creators = {
-      mansion: this.createMansion,
-      museum: this.createMuseum,
-      train: this.createTrain,
-      laboratory: this.createLaboratory,
-      office: this.createOffice,
-      forest: this.createForest,
-      temple: this.createTemple,
-      bunker: this.createBunker,
-      hospital: this.createHospital,
-      prison: this.createPrison
+    const selected = this.normalizeLevel(level);
+
+    switch (selected) {
+      case "mansion":
+        this.createMansion();
+        break;
+
+      case "museum":
+        this.createMuseum();
+        break;
+
+      case "train":
+        this.createTrain();
+        break;
+
+      case "office":
+        this.createOffice();
+        break;
+
+      case "laboratory":
+        this.createLaboratory();
+        break;
+
+      case "hospital":
+        this.createHospital();
+        break;
+
+      case "police":
+        this.createPoliceStation();
+        break;
+
+      case "yacht":
+        this.createYacht();
+        break;
+
+      case "catacombs":
+        this.createCatacombs();
+        break;
+
+      case "bunker":
+        this.createBunker();
+        break;
+
+      default:
+        this.createMuseum();
+    }
+
+    this.currentLevel = selected;
+
+    return {
+      level: selected,
+      clues: this.interactables.length,
+      success: true
     };
+  };
 
-    const create = creators[levelId] || this.createMansion;
-    create.call(this);
 
-    this.currentLevel = levelId;
-    this.createRoomAtmosphere();
-    this.update(0);
+  // =========================================
+  // GET INTERACTIVE OBJECTS
+  // =========================================
 
-    return true;
-  }
+  MysteryEnvironmentSystem.prototype.getInteractables = function () {
+    return this.interactables;
+  };
 
-  createRoomAtmosphere() {
-    const THREE = this.THREE;
 
-    this.scene.background = new THREE.Color(0x111722);
+  // =========================================
+  // COMPATIBILITY HELPERS
+  // =========================================
 
-    if (this.scene.fog) {
-      this.scene.fog.density = 0.018;
-    } else {
-      this.scene.fog = new THREE.FogExp2(0x111722, 0.018);
-    }
+  MysteryEnvironmentSystem.prototype.loadLevel =
+    MysteryEnvironmentSystem.prototype.setLevel;
 
-    if (this.renderer) {
-      this.renderer.setClearColor(0x111722, 1);
-      this.renderer.shadowMap.enabled = true;
-      this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    }
+  MysteryEnvironmentSystem.prototype.loadRoom =
+    MysteryEnvironmentSystem.prototype.setLevel;
 
-    if (this.camera) {
-      this.camera.position.set(0, 2.2, 7);
-      this.camera.lookAt(0, 1.4, 0);
-    }
-  }
 
-  update(delta) {
-    if (!this.clues) return;
+  // =========================================
+  // GLOBAL EXPORT
+  // =========================================
 
-    const time = Date.now() * 0.001;
-
-    this.clues.forEach((clue, index) => {
-      if (!clue || !clue.visible) return;
-
-      const pulse = 1 + Math.sin(time * 2.2 + index) * 0.035;
-      clue.scale.set(pulse, pulse, pulse);
-
-      if (clue.userData && clue.userData.mysteryverse) {
-        clue.userData.mysteryverse.pulse = pulse;
-      }
-    });
-  }
-
-  getClues() {
-    return this.clues || [];
-  }
-
-  dispose() {
-    this.clear();
-  }
-}
-
-function darken(material) {
-  return material;
-}
-
-global.MysteryRoomEnvironments = MysteryRoomEnvironments;
+  global.MysteryEnvironmentSystem = MysteryEnvironmentSystem;
 
 })(window);
+  
+ 
