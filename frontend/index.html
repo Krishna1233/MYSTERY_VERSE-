@@ -1659,6 +1659,7 @@ function collectClue(clue){
   showToast("Evidence collected: "+data[0]);
   say(data[0]+": "+data[1]);
 }
+_______.......))))
 
 function createLevelButtons(){
   const grid=document.getElementById("levelGrid");
@@ -1672,7 +1673,7 @@ function createLevelButtons(){
     button.innerHTML=
       '<span class="level-number">CASE '+String(index+1).padStart(2,"0")+'</span>'+
       '<strong>'+escapeHTML(level.name)+'</strong>'+
-      '<small>'+escapeHTML(level.location)+'</small>'+
+  '<small>'+escapeHTML(level.location || "Explore the mystery location")+'</small>'+
       '<span class="level-enter">ENTER INVESTIGATION →</span>';
 
     button.addEventListener("click",function(){
