@@ -6,6 +6,7 @@ import inspect
 from pathlib import Path
 from datetime import datetime, timezone
 from scenes.case_01_scene import render_case_01_scene
+
 # PAGE CONFIG
 
 st.set_page_config(
@@ -1369,7 +1370,20 @@ if st.session_state.current_case is not None:
             st.error("3D Game Component Error")
             st.code(str(error))
 
+    # --------------------------------------------------------
+    # CASE 01 - SPECIAL INVESTIGATION SCENE
 
+    case_title = str(
+        case_data.get("title", "")
+    ).strip().lower()
+
+    if "forgotten museum" in case_title:
+
+        st.divider()
+
+        render_case_01_scene()
+
+        st.divider()
     # --------------------------------------------------------
     # INVESTIGATION PROGRESS
     # --------------------------------------------------------
