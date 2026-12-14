@@ -2082,6 +2082,20 @@ function bootGame(){
     }
 
     clock=new THREE.Clock();
+// MYSTERYVERSE ENVIRONMENT SYSTEM
+window.mysteryEnvironment = new MysteryEnvironmentSystem(scene, THREE);
+
+// Load selected room
+function loadMysteryEnvironment(levelName) {
+    const result = window.mysteryEnvironment.setLevel(levelName);
+
+    if (result && result.success) {
+        console.log("Environment Loaded:", result.level);
+        console.log("Available Clues:", result.clues);
+    } else {
+        console.error("Environment loading failed:", levelName);
+    }
+}
 
     setupMobileControls();
     setupKeyboard();
