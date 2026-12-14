@@ -676,8 +676,6 @@ function createMuseum(){
 
 }
 
-    
-
 function createMansion(){
  const wood=material(0x4b3025),leather=material(0x51312e);
  const gold=material(0xb18b4b,.35,.55);
@@ -1356,19 +1354,6 @@ function createLevelButtons(){
  const list=document.getElementById("levelList");
  list.innerHTML="";
 
- const descriptions={
-  museum:"Explore an ancient museum filled with forgotten artifacts and hidden evidence.",
-  mansion:"Investigate a mysterious locked room inside an abandoned mansion.",
-  train:"Search a midnight railway coach for a missing confidential briefcase.",
-  laboratory:"Uncover secret experiments inside an underground research facility.",
-  office:"Investigate a missing corporate proposal inside a glass tower office.",
-  forest:"Explore a forgotten forest cabin and uncover its hidden secrets.",
-  temple:"Discover an ancient relic hidden inside a mysterious temple.",
-  bunker:"Investigate a secret underground military bunker.",
-  hospital:"Explore an abandoned hospital and uncover the silent ward mystery.",
-  prison:"Investigate an old prison and discover the escape file."
- };
-
  LEVELS.forEach((level,index)=>{
   const card=document.createElement("button");
 
@@ -1380,6 +1365,19 @@ function createLevelButtons(){
   card.style.marginBottom="10px";
   card.style.whiteSpace="normal";
 
+  const descriptions={
+   museum:"Explore forgotten artifacts and hidden museum evidence.",
+   mansion:"Investigate a mysterious locked room.",
+   train:"Search a midnight railway coach for a missing briefcase.",
+   laboratory:"Uncover secret underground experiments.",
+   office:"Investigate a missing corporate proposal.",
+   forest:"Explore a forgotten forest cabin.",
+   temple:"Discover an ancient temple relic.",
+   bunker:"Investigate a secret underground bunker.",
+   hospital:"Explore an abandoned hospital ward.",
+   prison:"Discover the secrets behind an escape file."
+  };
+
   card.innerHTML=`
    <div style="font-size:16px;font-weight:800">
     ${level.name}
@@ -1388,7 +1386,7 @@ function createLevelButtons(){
     LOCATION: ${level.place}
    </div>
    <div style="font-size:12px;color:#b9b9b9;margin-top:7px;line-height:1.5">
-    ${descriptions[level.id] || "Explore this mysterious location and collect evidence."}
+    ${descriptions[level.id]}
    </div>
    <div style="font-size:10px;color:#d6b77b;margin-top:8px">
     ${index===selected?"✓ SELECTED":"TAP TO SELECT"}
@@ -1397,17 +1395,18 @@ function createLevelButtons(){
 
   card.onclick=()=>{
    selected=index;
-   createLevelButtons();
-
-   document.getElementById("caseName").textContent=
+ document.getElementById("caseName").textContent=
     level.name.toUpperCase();
-
    document.getElementById("location").textContent=
     level.place.toUpperCase();
+
+   createLevelButtons();
   };
 
   list.appendChild(card);
  });
+
+ updateLevelPreview();
 }
 
 function loadLevel(){
@@ -1420,7 +1419,6 @@ function loadLevel(){
  camera.rotation.order="YXZ";
  camera.rotation.set(0,0,0);
  camera.lookAt(0,1.7,0);
-
  document.getElementById("caseName").textContent=
   level.name.toUpperCase();
  document.getElementById("location").textContent=
@@ -1434,7 +1432,6 @@ function startGame(){
 
  loadLevel();
  running=true;
-
  document.getElementById("menu").style.display="none";
  document.getElementById("evidencePanel").style.display="none";
 
@@ -1454,7 +1451,6 @@ function setKey(key,value){
 
 document.addEventListener("keydown",event=>{
  const key=event.key.toLowerCase();
-
  if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(key)){
   event.preventDefault();
   setKey(key,true);
@@ -1476,7 +1472,6 @@ document.querySelectorAll("[data-key]").forEach(button=>{
   event.preventDefault();
   setKey(key,true);
  });
-
  ["pointerup","pointerleave","pointercancel"].forEach(type=>{
   button.addEventListener(type,()=>setKey(key,false));
  });
@@ -1546,7 +1541,6 @@ function updateMovement(delta){
  const right=new THREE.Vector3(
   Math.cos(yaw),0,-Math.sin(yaw)
  );
-
  camera.position.addScaledVector(direction,forward*speed);
  camera.position.addScaledVector(right,side*speed);
 
