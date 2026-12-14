@@ -5,7 +5,7 @@ import uuid
 import inspect
 from pathlib import Path
 from datetime import datetime, timezone
-
+from scenes.case_01_scene import render_case_01_scene
 # PAGE CONFIG
 
 st.set_page_config(
@@ -623,15 +623,6 @@ def initialize_backend():
 
         return None
 
-
- 
-# ============================================================
-# MYSTERYVERSE - ADVANCED HYBRID MYSTERY GAME
-# APP.PY - PART 2 OF 2
-# ============================================================
-
-
-# ============================================================
 # CASE CREATION
 # ============================================================
 
