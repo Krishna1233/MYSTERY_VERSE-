@@ -1721,6 +1721,28 @@ if(document.readyState==="loading"){
 
   
 
+<script>
+const grid = document.getElementById("levelGrid");
+
+if (grid) {
+  grid.innerHTML = "";
+
+  const report = document.createElement("pre");
+  report.style.cssText =
+    "color:white;background:#263b4b;padding:15px;white-space:pre-wrap;";
+
+  report.textContent =
+    "CASE DATA CHECK\n\n" +
+    "Count: " + LEVELS.length + "\n" +
+    "First case:\n" +
+    JSON.stringify(LEVELS[0], null, 2);
+
+  grid.appendChild(report);
+}
+</script>
+</body>
+</html>
+
 </body>
 </html>
 
