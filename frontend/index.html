@@ -4297,11 +4297,31 @@ function bootGame(){
 // FINAL EVENT CONNECTIONS
 // ==========================================
 
-document.addEventListener("DOMContentLoaded",function(){
+
+function startMysteryverse(){
+
+ if(window.__mvBooted) return;
+
+ window.__mvBooted=true;
 
  bootGame();
 
-});
+}
+
+if(document.readyState==="loading"){
+
+ document.addEventListener(
+  "DOMContentLoaded",
+  startMysteryverse,
+  {once:true}
+ );
+
+}else{
+
+ startMysteryverse();
+
+}
+
 
 // ==========================================
 // MYSTERYVERSE FINAL BUILD COMPLETE
