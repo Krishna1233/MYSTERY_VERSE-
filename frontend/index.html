@@ -1,675 +1,958 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#080b12">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#080d16">
+<title>MYSTERYVERSE | 3D Investigation</title>
 
-<title>MYSTERYVERSE | 3D Mystery Investigation</title>
-
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23080b12'/%3E%3Cpath d='M50 8L88 30V70L50 92L12 70V30Z' fill='none' stroke='%23e7c27b' stroke-width='5'/%3E%3Ccircle cx='50' cy='48' r='19' fill='none' stroke='%23d96b75' stroke-width='6'/%3E%3Ccircle cx='50' cy='48' r='6' fill='%23e7c27b'/%3E%3C/svg%3E">
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/three.min.js"></script>
 
 <style>
-:root{
- --gold:#e7c27b;
- --red:#d96b75;
- --dark:#080b12;
- --panel:#111927;
- --white:#f5f1e8;
- --line:rgba(231,194,123,.4);
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
 }
 
-*{
- box-sizing:border-box;
+:root{
+  --gold:#d8b56b;
+  --gold2:#f4d99a;
+  --bg:#080d16;
+  --panel:rgba(13,21,34,.94);
+  --muted:#9aa9ba;
+  --border:rgba(216,181,107,.25);
 }
 
 html,body{
- margin:0;
- width:100%;
- height:100%;
- overflow:hidden;
- background:var(--dark);
- color:var(--white);
- font-family:Arial,Helvetica,sans-serif;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:var(--bg);
+  color:#fff;
+  font-family:Arial,Helvetica,sans-serif;
+  touch-action:none;
 }
 
 button{
- font-family:inherit;
- cursor:pointer;
+  font-family:inherit;
+  cursor:pointer;
+  color:white;
+}
+
+#game{
+  position:fixed;
+  inset:0;
+  overflow:hidden;
+  background:#080d16;
 }
 
 #world{
- position:fixed;
- inset:0;
- z-index:1;
- background:#080b12;
+  position:absolute;
+  inset:0;
+  z-index:1;
 }
 
 #world canvas{
- display:block;
- width:100%;
- height:100%;
- touch-action:none;
+  display:block;
+  width:100%;
+  height:100%;
+  touch-action:none;
 }
 
-#shade{
- position:fixed;
- inset:0;
- z-index:2;
- pointer-events:none;
- background:radial-gradient(
- ellipse at center,
- transparent 35%,
- rgba(0,0,0,.48) 100%
- );
+#vignette{
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at center,
+    transparent 35%,
+    rgba(0,0,0,.25) 75%,
+    rgba(0,0,0,.7) 100%);
 }
 
-.panel{
- background:rgba(8,14,24,.93);
- border:1px solid var(--line);
- border-radius:12px;
- box-shadow:0 8px 25px #0008;
- backdrop-filter:blur(8px);
+#topbar{
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  z-index:5;
+  min-height:65px;
+  padding:12px 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:linear-gradient(
+    to bottom,
+    rgba(4,8,15,.95),
+    rgba(4,8,15,.35)
+  );
+  border-bottom:1px solid rgba(255,255,255,.07);
 }
 
-#hud{
- position:fixed;
- z-index:5;
- top:9px;
- left:9px;
- right:9px;
- display:flex;
- justify-content:space-between;
- gap:7px;
- pointer-events:none;
+.brand{
+  font-size:18px;
+  font-weight:900;
+  letter-spacing:3px;
+  color:var(--gold2);
+}
+
+.brand small{
+  display:block;
+  font-size:8px;
+  letter-spacing:3px;
+  color:#9ba8b8;
+  margin-top:4px;
+}
+
+.top-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.hud-button{
+  padding:9px 13px;
+  border:1px solid var(--border);
+  border-radius:7px;
+  background:rgba(20,29,43,.9);
+  font-size:11px;
+  font-weight:bold;
+}
+
+.hud-button:active{
+  background:#69532d;
 }
 
 #caseHud{
- padding:10px;
- max-width:70%;
-}
-
-#brand{
- color:var(--gold);
- font-size:9px;
- letter-spacing:2px;
-}
-
-#caseName{
- font-size:14px;
- font-weight:bold;
- margin-top:5px;
-}
-
-#mission{
- font-size:10px;
- line-height:1.4;
- color:#c6cbd2;
- margin-top:5px;
-}
-
-#stats{
- padding:9px;
- text-align:right;
- font-size:10px;
- line-height:1.8;
- color:var(--gold);
- white-space:nowrap;
-}
-
-#inventory{
- position:fixed;
- z-index:6;
- right:9px;
- top:90px;
- width:min(180px,43vw);
- max-height:32vh;
- overflow:auto;
- padding:9px;
-}
-
-#inventory h3{
- color:var(--gold);
- font-size:10px;
- letter-spacing:1px;
- margin:0 0 7px;
-}
-
-.evidence{
- padding:7px;
- margin:5px 0;
- border:1px solid #ffffff20;
- border-radius:7px;
- background:#ffffff09;
- font-size:10px;
- line-height:1.4;
-}
-
-#hint{
- position:fixed;
- z-index:7;
- left:50%;
- bottom:105px;
- transform:translateX(-50%);
- max-width:90%;
- padding:9px 13px;
- border:1px solid var(--line);
- border-radius:20px;
- background:#080e19ed;
- color:white;
- font-size:11px;
- text-align:center;
-}
-
-#cross{
- position:fixed;
- z-index:4;
- left:50%;
- top:50%;
- width:9px;
- height:9px;
- border:1px solid var(--gold);
- border-radius:50%;
- transform:translate(-50%,-50%);
- pointer-events:none;
-}
-
-#controls{
- position:fixed;
- z-index:8;
- left:10px;
- right:10px;
- bottom:10px;
- display:flex;
- justify-content:space-between;
- align-items:end;
- pointer-events:none;
-}
-
-.pad{
- display:grid;
- grid-template-columns:42px 42px 42px;
- grid-template-rows:42px 42px;
- gap:4px;
- pointer-events:auto;
-}
-
-.ctrl,.act{
- background:#101a2bea;
- color:white;
- border:1px solid var(--line);
- border-radius:10px;
- touch-action:none;
-}
-
-.ctrl{
- font-size:17px;
-}
-
-#up{
- grid-column:2;
-}
-
-#left{
- grid-column:1;
- grid-row:2;
-}
-
-#down{
- grid-column:2;
- grid-row:2;
-}
-
-#right{
- grid-column:3;
- grid-row:2;
-}
-
-.actions{
- display:flex;
- flex-direction:column;
- gap:6px;
- pointer-events:auto;
-}
-
-.act{
- padding:10px 12px;
- font-size:10px;
- color:var(--gold);
- font-weight:bold;
-}
-
-#menu{
- position:fixed;
- z-index:20;
- inset:0;
- overflow-y:auto;
- overscroll-behavior:contain;
- -webkit-overflow-scrolling:touch;
- padding:24px 14px 35px;
- background:
- radial-gradient(circle at 50% 10%,#283044 0%,transparent 45%),
- linear-gradient(145deg,#090c14,#12101a 65%,#080b12);
-}
-
-.wrap{
- max-width:850px;
- margin:auto;
-}
-
-.brandIcon{
- width:76px;
- height:76px;
- margin:5px auto 12px;
- border:2px solid var(--gold);
- border-radius:22px;
- display:flex;
- align-items:center;
- justify-content:center;
- font-size:40px;
- color:var(--red);
- box-shadow:0 0 25px #e7c27b22;
-}
-
-h1{
- text-align:center;
- color:var(--red);
- font-family:Georgia,serif;
- font-size:clamp(29px,8vw,46px);
- letter-spacing:3px;
- margin:8px 0;
+  position:absolute;
+  top:85px;
+  left:18px;
+  z-index:4;
+  width:min(300px,calc(100% - 36px));
+  padding:13px 15px;
+  background:rgba(7,13,23,.78);
+  border:1px solid var(--border);
+  border-radius:9px;
+  backdrop-filter:blur(10px);
+  pointer-events:none;
 }
 
 .eyebrow{
- text-align:center;
- color:var(--gold);
- font-size:10px;
- letter-spacing:4px;
- margin:10px 0;
+  color:var(--gold);
+  font-size:9px;
+  letter-spacing:2px;
+  font-weight:bold;
+  margin-bottom:7px;
 }
 
-.subtitle{
- text-align:center;
- color:#c7c3bb;
- font-size:13px;
- line-height:1.6;
- max-width:550px;
- margin:12px auto 22px;
+#caseName{
+  font-size:17px;
+  font-weight:bold;
+  margin-bottom:6px;
 }
 
-.menuTitle{
- color:var(--gold);
- text-align:center;
- font-size:14px;
- letter-spacing:2px;
- margin:20px 0 12px;
+#mission{
+  color:#bac5d1;
+  font-size:11px;
+  line-height:1.5;
 }
 
-#levelGrid{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:10px;
+.hud-stats{
+  display:flex;
+  gap:18px;
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid rgba(255,255,255,.1);
 }
 
-.level{
- width:100%;
- min-height:115px;
- padding:13px;
- text-align:left;
- color:white;
- border:1px solid #8d805b88;
- border-radius:12px;
- background:linear-gradient(145deg,#202b3c,#101722);
- touch-action:pan-y;
+.hud-stat{
+  font-size:10px;
+  color:#b5c0ce;
 }
 
-.level:active{
- background:#354052;
- border-color:var(--gold);
+.hud-stat b{
+  display:block;
+  font-size:16px;
+  color:var(--gold2);
+  margin-bottom:3px;
 }
 
-.level .num{
- display:block;
- color:var(--gold);
- font-size:10px;
- letter-spacing:2px;
+#hint{
+  position:absolute;
+  z-index:4;
+  left:50%;
+  bottom:105px;
+  transform:translateX(-50%);
+  padding:10px 15px;
+  border:1px solid rgba(216,181,107,.25);
+  border-radius:30px;
+  background:rgba(4,9,17,.8);
+  color:#eee1c2;
+  font-size:11px;
+  text-align:center;
+  white-space:nowrap;
+  pointer-events:none;
 }
 
-.level strong{
- display:block;
- font-size:14px;
- margin:8px 0;
+#crosshair{
+  position:absolute;
+  z-index:3;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:15px;
+  height:15px;
+  pointer-events:none;
 }
 
-.level small{
- display:block;
- color:#c5ccd5;
- font-size:11px;
- line-height:1.45;
+#crosshair:before,
+#crosshair:after{
+  content:"";
+  position:absolute;
+  background:rgba(255,226,166,.85);
 }
 
-.level .enter{
- display:block;
- color:#e4b96c;
- font-size:9px;
- letter-spacing:1px;
- margin-top:10px;
+#crosshair:before{
+  width:1px;
+  height:15px;
+  left:7px;
 }
 
-#modal{
- display:none;
- position:fixed;
- inset:0;
- z-index:30;
- background:#000c;
- align-items:center;
- justify-content:center;
- padding:15px;
+#crosshair:after{
+  width:15px;
+  height:1px;
+  top:7px;
 }
 
-.modalCard{
- width:min(480px,100%);
- max-height:82vh;
- overflow:auto;
- padding:18px;
- background:linear-gradient(145deg,#202b3d,#090f18);
- border:1px solid var(--line);
- border-radius:15px;
+#inventory{
+  position:absolute;
+  z-index:5;
+  top:160px;
+  right:15px;
+  width:min(245px,45vw);
+  max-height:42vh;
+  overflow:auto;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:rgba(8,14,24,.9);
+  display:none;
+  pointer-events:auto;
 }
 
-.modalCard h2{
- color:var(--gold);
- font-size:19px;
+.panel-heading{
+  color:var(--gold2);
+  font-size:11px;
+  font-weight:bold;
+  letter-spacing:2px;
+  margin-bottom:10px;
 }
 
-.modalCard p{
- color:#e3e5e8;
- font-size:13px;
- line-height:1.6;
- white-space:pre-wrap;
+.evidence-item{
+  padding:9px 0;
+  border-top:1px solid rgba(255,255,255,.08);
 }
 
-.modalCard button{
- padding:11px 14px;
- border:1px solid var(--line);
- border-radius:8px;
- background:#27374c;
- color:white;
- margin:5px;
+.evidence-item b{
+  display:block;
+  font-size:11px;
+  color:#f0dfb9;
+}
+
+.evidence-item small{
+  display:block;
+  color:#9caabb;
+  font-size:10px;
+  line-height:1.45;
+  margin-top:4px;
+}
+
+#controls{
+  position:absolute;
+  z-index:6;
+  bottom:17px;
+  left:15px;
+  display:none;
+  width:150px;
+  height:135px;
+  pointer-events:none;
+}
+
+.move-btn{
+  position:absolute;
+  width:43px;
+  height:43px;
+  border:1px solid rgba(216,181,107,.5);
+  border-radius:10px;
+  background:rgba(9,17,29,.82);
+  color:var(--gold2);
+  font-size:19px;
+  font-weight:bold;
+  pointer-events:auto;
+  touch-action:none;
+  user-select:none;
+}
+
+#up{left:53px;top:0}
+#down{left:53px;bottom:0}
+#left{left:5px;top:45px}
+#right{right:5px;top:45px}
+
+#actionControls{
+  position:absolute;
+  z-index:6;
+  right:15px;
+  bottom:22px;
+  display:none;
+  flex-direction:column;
+  gap:9px;
+  align-items:center;
+}
+
+.action-btn{
+  width:65px;
+  height:55px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:rgba(9,17,29,.9);
+  color:var(--gold2);
+  font-size:10px;
+  font-weight:bold;
+}
+
+.action-btn.primary{
+  background:rgba(112,83,35,.9);
+  border-color:var(--gold);
 }
 
 #toast{
- display:none;
- position:fixed;
- z-index:40;
- left:50%;
- top:50%;
- transform:translate(-50%,-50%);
- padding:13px 18px;
- border:1px solid var(--gold);
- border-radius:10px;
- background:#101b2b;
- color:white;
- text-align:center;
- font-size:12px;
+  position:absolute;
+  z-index:15;
+  left:50%;
+  top:24%;
+  transform:translate(-50%,-10px);
+  opacity:0;
+  padding:12px 18px;
+  max-width:85%;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:rgba(9,16,27,.96);
+  color:var(--gold2);
+  font-size:12px;
+  text-align:center;
+  transition:.25s;
+  pointer-events:none;
 }
 
-@media(max-width:480px){
- #levelGrid{
-  grid-template-columns:1fr;
- }
- .level{
-  min-height:100px;
- }
- #inventory{
-  width:135px;
- }
- #mission{
-  max-width:150px;
- }
+#toast.show{
+  opacity:1;
+  transform:translate(-50%,0);
 }
 
-@media(min-width:700px){
- #levelGrid{
+#menu{
+  position:absolute;
+  inset:0;
+  z-index:20;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  overflow:auto;
+  padding:35px 18px;
+  background:
+    linear-gradient(rgba(4,8,15,.86),rgba(4,8,15,.96)),
+    radial-gradient(circle at 50% 25%,#26364a,#080d16 65%);
+}
+
+.menu-logo{
+  margin-top:20px;
+  text-align:center;
+}
+
+.menu-logo h1{
+  font-size:clamp(35px,8vw,65px);
+  letter-spacing:7px;
+  color:var(--gold2);
+  text-shadow:0 0 30px rgba(216,181,107,.2);
+}
+
+.menu-logo p{
+  margin-top:12px;
+  color:#9caabb;
+  letter-spacing:4px;
+  font-size:10px;
+}
+
+.menu-line{
+  width:100px;
+  height:2px;
+  background:var(--gold);
+  margin:20px auto 30px;
+}
+
+.section-title{
+  width:min(100%,1050px);
+  margin:0 auto 15px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.section-title h2{
+  color:#f0dfb9;
+  font-size:15px;
+  letter-spacing:2px;
+}
+
+.section-title span{
+  color:#8594a6;
+  font-size:10px;
+}
+
+#levelGrid{
+  width:min(100%,1050px);
+  display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
- }
+  gap:12px;
+  margin-bottom:25px;
+}
+
+.level-card{
+  min-height:130px;
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  text-align:left;
+  border:1px solid rgba(216,181,107,.23);
+  border-radius:9px;
+  background:linear-gradient(
+    135deg,
+    rgba(27,39,55,.94),
+    rgba(9,15,25,.96)
+  );
+  transition:.2s;
+}
+
+.level-card:active{
+  transform:scale(.98);
+  border-color:var(--gold);
+}
+
+.level-number{
+  color:var(--gold);
+  font-size:9px;
+  letter-spacing:2px;
+  margin-bottom:12px;
+}
+
+.level-card strong{
+  font-size:14px;
+  color:#f3ead9;
+  margin-bottom:7px;
+}
+
+.level-card small{
+  color:#9caabb;
+  font-size:10px;
+  line-height:1.4;
+}
+
+.level-enter{
+  margin-top:auto;
+  padding-top:12px;
+  color:var(--gold2);
+  font-size:9px;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+
+.menu-footer{
+  color:#69798d;
+  font-size:9px;
+  letter-spacing:2px;
+  text-align:center;
+  padding:12px;
+}
+
+#modal{
+  position:absolute;
+  inset:0;
+  z-index:30;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(0,0,0,.78);
+}
+
+.modal-box{
+  width:min(450px,100%);
+  max-height:80vh;
+  overflow:auto;
+  padding:23px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:#111b2a;
+  box-shadow:0 20px 80px rgba(0,0,0,.5);
+}
+
+#modalTitle{
+  color:var(--gold2);
+  font-size:17px;
+  letter-spacing:2px;
+  margin-bottom:15px;
+}
+
+#modalText{
+  color:#c4ceda;
+  font-size:12px;
+  line-height:1.8;
+  white-space:pre-wrap;
+}
+
+#modalClose{
+  width:100%;
+  margin-top:20px;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:7px;
+  background:#70542d;
+  font-weight:bold;
+  font-size:11px;
+}
+
+@media(max-width:600px){
+  #topbar{
+    min-height:58px;
+    padding:9px 11px;
+  }
+
+  .brand{
+    font-size:14px;
+    letter-spacing:2px;
+  }
+
+  .brand small{
+    font-size:7px;
+  }
+
+  .hud-button{
+    padding:8px 9px;
+    font-size:9px;
+  }
+
+  #caseHud{
+    top:72px;
+    left:10px;
+    padding:10px;
+  }
+
+  #caseName{
+    font-size:14px;
+  }
+
+  #inventory{
+    top:150px;
+    right:8px;
+    width:43vw;
+    max-height:35vh;
+  }
+
+  #levelGrid{
+    grid-template-columns:1fr;
+  }
+
+  .level-card{
+    min-height:112px;
+  }
+
+  #hint{
+    bottom:165px;
+    font-size:9px;
+    max-width:90%;
+    white-space:normal;
+  }
+}
+
+@media(min-width:850px){
+  #levelGrid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
 }
 </style>
 </head>
 
 <body>
+<div id="game">
 
-<div id="world"></div>
-<div id="shade"></div>
+  <div id="world"></div>
+  <div id="vignette"></div>
 
-<div id="hud">
- <div id="caseHud" class="panel">
-  <div id="brand">MYSTERYVERSE • INVESTIGATION</div>
-  <div id="caseName">Select a Mystery</div>
-  <div id="mission">Choose a level to begin.</div>
- </div>
+  <header id="topbar">
+    <div class="brand">
+      MYSTERYVERSE
+      <small>3D INVESTIGATION SYSTEM</small>
+    </div>
 
- <div id="stats" class="panel">
-  EVIDENCE <span id="evCount">0/12</span><br>
-  ROOM <span id="roomName">—</span><br>
-  <span id="gameState">LEVEL SELECT</span>
- </div>
-</div>
+    <div class="top-actions">
+      <button class="hud-button" id="board">EVIDENCE</button>
+      <button class="hud-button" id="pause">MENU</button>
+    </div>
+  </header>
 
-<div id="inventory" class="panel">
- <h3>COLLECTED EVIDENCE</h3>
- <div id="evidenceList">
-  <div class="evidence">No evidence collected yet.</div>
- </div>
-</div>
+  <section id="caseHud">
+    <div class="eyebrow">ACTIVE INVESTIGATION</div>
+    <div id="caseName">Select a Case</div>
+    <div id="mission">Enter an investigation to begin.</div>
 
-<div id="hint">Explore the room and find evidence.</div>
-<div id="cross"></div>
+    <div class="hud-stats">
+      <div class="hud-stat">
+        <b id="evCount">0/12</b>
+        EVIDENCE
+      </div>
+      <div class="hud-stat">
+        <b id="gameState">READY</b>
+        STATUS
+      </div>
+    </div>
+  </section>
 
-<div id="controls">
- <div class="pad">
-  <button class="ctrl" id="up" data-key="w">▲</button>
-  <button class="ctrl" id="left" data-key="a">◀</button>
-  <button class="ctrl" id="down" data-key="s">▼</button>
-  <button class="ctrl" id="right" data-key="d">▶</button>
- </div>
+  <div id="crosshair"></div>
 
- <div class="actions">
-  <button class="act" id="inspect">INSPECT</button>
-  <button class="act" id="board">EVIDENCE</button>
-  <button class="act" id="pause">MENU</button>
- </div>
-</div>
+  <div id="hint">
+    MOVE AROUND • LOOK CAREFULLY • INSPECT SUSPICIOUS OBJECTS
+  </div>
 
-<div id="menu">
- <div class="wrap">
-  <div class="brandIcon">◉</div>
-  <h1>MYSTERYVERSE</h1>
-  <div class="eyebrow">DARK MYSTERY INVESTIGATION</div>
+  <aside id="inventory">
+    <div class="panel-heading">COLLECTED EVIDENCE</div>
+    <div id="evidenceList"></div>
+  </aside>
 
-  <p class="subtitle">
-   Explore mysterious locations, discover hidden clues,
-   collect evidence and solve the truth behind every case.
-  </p>
+  <div id="controls">
+    <button class="move-btn" id="up">▲</button>
+    <button class="move-btn" id="down">▼</button>
+    <button class="move-btn" id="left">◀</button>
+    <button class="move-btn" id="right">▶</button>
+  </div>
 
-  <div class="menuTitle">CHOOSE YOUR INVESTIGATION</div>
-  <div id="levelGrid"></div>
- </div>
-</div>
+  <div id="actionControls">
+    <button class="action-btn primary" id="inspect">INSPECT</button>
+  </div>
 
-<div id="modal">
- <div class="modalCard">
-  <h2 id="modalTitle">Investigation</h2>
-  <p id="modalText"></p>
-  <button id="modalClose">CLOSE</button>
- </div>
-</div>
+  <div id="toast"></div>
 
-<div id="toast"></div>
+  <section id="menu">
+    <div class="menu-logo">
+      <h1>MYSTERYVERSE</h1>
+      <p>EVERY CLUE HAS A STORY</p>
+      <div class="menu-line"></div>
+    </div>
+
+    <div class="section-title">
+      <h2>CHOOSE YOUR INVESTIGATION</h2>
+      <span>10 CASES AVAILABLE</span>
+    </div>
+
+    <div id="levelGrid"></div>
+
+    <div class="menu-footer">
+      EXPLORE • INVESTIGATE • DISCOVER THE TRUTH
+    </div>
+  </section>
+
+  <section id="modal">
+    <div class="modal-box">
+      <h2 id="modalTitle">INVESTIGATION</h2>
+      <div id="modalText"></div>
+      <button id="modalClose">CLOSE</button>
+    </div>
+  </section>
+
 
 <script>
 "use strict";
 
-/* =============== LEVEL DATA =============== */
+/* ==========================================
+   MYSTERYVERSE CASE DATABASE
+========================================== */
 
-const LEVELS=[
+const LEVELS = [
  {
   id:"museum",
   name:"The Missing Artifact",
-  place:"Forgotten Museum",
-  mission:"A priceless ancient artifact has vanished from a locked display case.",
-  wall:0x51443b,
-  floor:0x34271f,
-  trim:0xc29a5a,
-  light:0xffd2a0
+  location:"Forgotten Museum",
+  mission:"Investigate the disappearance of an ancient royal artifact.",
+  atmosphere:"museum"
  },
  {
   id:"mansion",
   name:"The Locked Room",
-  place:"Abandoned Mansion",
-  mission:"A mysterious incident occurred inside a room locked from within.",
-  wall:0x40343b,
-  floor:0x281e25,
-  trim:0xa98250,
-  light:0xffbd80
+  location:"Blackwood Mansion",
+  mission:"Discover how a locked study became the scene of a mystery.",
+  atmosphere:"mansion"
  },
  {
   id:"train",
   name:"The Midnight Train",
-  place:"Old Railway Coach",
-  mission:"A passenger's confidential briefcase disappeared during a midnight journey.",
-  wall:0x344756,
-  floor:0x252a30,
-  trim:0xb08b58,
-  light:0xb8dfff
+  location:"Midnight Express",
+  mission:"Find the missing confidential briefcase.",
+  atmosphere:"train"
  },
  {
   id:"laboratory",
   name:"The Hidden Laboratory",
-  place:"Underground Research Lab",
-  mission:"A secret experiment record has disappeared from a restricted laboratory.",
-  wall:0x3a555b,
-  floor:0x202c31,
-  trim:0x69b7c4,
-  light:0x9ceaff
+  location:"Underground Research Facility",
+  mission:"Investigate an unauthorized scientific experiment.",
+  atmosphere:"laboratory"
  },
  {
   id:"office",
   name:"The Corporate Secret",
-  place:"Glass Tower Office",
-  mission:"A confidential business proposal vanished before an important meeting.",
-  wall:0x394550,
-  floor:0x252e39,
-  trim:0xb6c5d2,
-  light:0xd5e8ff
+  location:"Glass Tower Office",
+  mission:"Recover the confidential proposal before the board meeting.",
+  atmosphere:"office"
  },
  {
   id:"forest",
   name:"The Forest Mystery",
-  place:"Forgotten Forest Cabin",
-  mission:"Strange evidence has appeared inside an isolated forest cabin.",
-  wall:0x354333,
-  floor:0x20291f,
-  trim:0x8b7046,
-  light:0xc5e6a0
+  location:"Forgotten Forest Cabin",
+  mission:"Investigate the disappearance of a missing explorer.",
+  atmosphere:"forest"
  },
  {
   id:"temple",
   name:"The Lost Relic",
-  place:"Ancient Temple",
-  mission:"An ancient relic has disappeared from a sealed temple chamber.",
-  wall:0x5b4932,
-  floor:0x30271d,
-  trim:0xd1a75f,
-  light:0xffd58a
+  location:"Ancient Temple",
+  mission:"Discover who entered the sealed relic chamber.",
+  atmosphere:"temple"
  },
  {
   id:"bunker",
   name:"The Secret Bunker",
-  place:"Underground Bunker",
-  mission:"An unauthorized system override has compromised a hidden bunker.",
-  wall:0x343e43,
-  floor:0x20272b,
-  trim:0x89959b,
-  light:0xff7770
+  location:"Underground Bunker",
+  mission:"Find the source of a mysterious emergency transmission.",
+  atmosphere:"bunker"
  },
  {
   id:"hospital",
   name:"The Silent Ward",
-  place:"Abandoned Hospital",
-  mission:"A confidential medical record has disappeared from an empty ward.",
-  wall:0x53696b,
-  floor:0x28383a,
-  trim:0xa7d2d0,
-  light:0xd5ffff
+  location:"Abandoned Hospital",
+  mission:"Investigate a missing patient and altered medical records.",
+  atmosphere:"hospital"
  },
  {
   id:"prison",
   name:"The Escape File",
-  place:"Old Prison",
-  mission:"A suspicious escape attempt has left evidence throughout an old prison.",
-  wall:0x3c4147,
-  floor:0x25292d,
-  trim:0x9b9b8c,
-  light:0xffd49a
+  location:"Old Prison",
+  mission:"Reconstruct the truth behind a mysterious prison escape.",
+  atmosphere:"prison"
  }
 ];
 
-/* =============== GAME VARIABLES =============== */
+/* ==========================================
+   CASE EVIDENCE
+   Each clue has its own location and meaning.
+========================================== */
 
-let selected=0;
-let scene=null;
-let camera=null;
-let renderer=null;
-let clock=null;
-let roomGroup=null;
+const CLUE_DATA = {
 
-let clueObjects=[];
-let collected=[];
-let keys={};
+museum:[
+ ["Broken Display Lock","The display lock was damaged from the inside.","lock"],
+ ["Dusty Footprints","Two different shoe patterns lead to the eastern gallery.","foot"],
+ ["Security Note","A guard recorded an unregistered visitor.","paper"],
+ ["Glass Fragment","The glass lies inside the display rather than outside.","glass"],
+ ["Missing Inventory","The artifact number was edited before closing.","paper"],
+ ["Hidden Key","A cabinet key was concealed behind the display wall.","key"],
+ ["Camera Cable","The gallery camera was disconnected manually.","tool"],
+ ["Display Fingerprint","A partial print remains near the broken lock.","print"],
+ ["Staff Schedule","The night shift was changed without authorization.","paper"],
+ ["Storage Tag","The tag points to a restricted storage room.","tag"],
+ ["Paint Scrape","Fresh paint covers a narrow panel seam.","tool"],
+ ["Visitor Record","The final visitor entry has no matching exit record.","paper"]
+],
 
-let running=false;
-let yaw=0;
-let pitch=0;
-let animationStarted=false;
+mansion:[
+ ["Torn Letter","A letter refers to a meeting in the locked study.","paper"],
+ ["Old Key","Fresh scratches suggest the key was recently used.","key"],
+ ["Broken Clock","The clock stopped after the power was interrupted.","clock"],
+ ["Wine Glass","Two different drink marks are visible on the glass.","glass"],
+ ["Mud Trail","Wet mud leads from the garden to the study.","foot"],
+ ["Hidden Photograph","A photograph shows an unknown guest.","paper"],
+ ["Fireplace Ash","The ashes contain a piece of a burned document.","tool"],
+ ["Cabinet Scratch","The cabinet lock has fresh tool marks.","lock"],
+ ["Guest Register","One guest signed with an unfamiliar name.","paper"],
+ ["Curtain Thread","A torn fabric thread is caught on the window latch.","tag"],
+ ["Loose Floorboard","A loose board conceals a small metal object.","tool"],
+ ["Servant Note","The note describes a passage behind the library.","paper"]
+],
 
-const world=document.getElementById("world");
-const hintBox=document.getElementById("hint");
-const toastBox=document.getElementById("toast");
+train:[
+ ["Ticket Stub","The ticket belongs to a passenger missing from the manifest.","paper"],
+ ["Briefcase Mark","A scrape on the floor shows where a heavy case was dragged.","tool"],
+ ["Window Latch","The window latch has been opened recently.","lock"],
+ ["Seat Receipt","A dining receipt places a passenger in another coach.","paper"],
+ ["Platform Schedule","The departure record contains a handwritten alteration.","paper"],
+ ["Lost Glove","A glove was found beside the luggage rack.","tag"],
+ ["Luggage Tag","The tag number belongs to a different passenger.","tag"],
+ ["Dining Bill","A late-night order was charged to an empty compartment.","paper"],
+ ["Conductor Log","The coach inspection record has a missing entry.","paper"],
+ ["Broken Watch","The watch stopped before the reported disappearance.","clock"],
+ ["Door Scratches","Fresh marks surround the compartment lock.","tool"],
+ ["Platform Message","A message refers to a planned luggage exchange.","paper"]
+],
 
-/* =============== BASIC HELPERS =============== */
+laboratory:[
+ ["Sample Vial","The sample label does not match its contents.","glass"],
+ ["Access Card","A restricted laboratory card was used after hours.","key"],
+ ["Research Notes","The notes describe an experiment never approved.","paper"],
+ ["Broken Sensor","The chamber sensor was deliberately disconnected.","tool"],
+ ["Chemical Stain","A chemical stain leads toward the workstation.","glass"],
+ ["Server Log","The server records an unexplained data transfer.","paper"],
+ ["Glove Print","A gloved handprint remains on the chamber glass.","print"],
+ ["Power Switch","The power system was manually overridden.","tool"],
+ ["Storage Label","A storage label was replaced recently.","tag"],
+ ["Lab Schedule","An unauthorized experiment was added to the schedule.","paper"],
+ ["Broken Seal","A sealed cabinet was opened without authorization.","lock"],
+ ["Backup Drive","A backup drive contains a missing experiment file.","tool"]
+],
 
-function say(message){
- if(hintBox) hintBox.textContent=message;
-}
+office:[
+ ["Draft Proposal","The draft contains a paragraph absent from the final copy.","paper"],
+ ["USB Drive","The USB drive contains an encrypted proposal backup.","tool"],
+ ["Meeting Schedule","The board meeting was moved without approval.","paper"],
+ ["Desk Fingerprint","A partial print remains beside the document tray.","print"],
+ ["Access Record","An employee entered the office after working hours.","paper"],
+ ["Printer History","A confidential document was printed and removed.","paper"],
+ ["Broken Seal","The cabinet seal was damaged before the meeting.","lock"],
+ ["Email Note","A printed email contains a misleading instruction.","paper"],
+ ["Conference Key","The meeting-room key was found near the executive desk.","key"],
+ ["Camera Blind Spot","The office camera was turned away from the entrance.","tool"],
+ ["Financial Sheet","A financial entry was changed shortly before the meeting.","paper"],
+ ["Visitor Register","A visitor signed in under another person's identity.","paper"]
+],
 
-function showToast(message){
- if(!toastBox) return;
+forest:[
+ ["Broken Branch","The branch was broken recently and points toward the cabin.","tool"],
+ ["Boot Prints","Heavy boot prints lead from the trail to the cabin.","foot"],
+ ["Old Map","A hand-drawn map marks a location behind the cabin.","paper"],
+ ["Campfire Ash","The fire was used more recently than expected.","tool"],
+ ["Rusty Key","A rusty key fits the old storage box.","key"],
+ ["Bottle Label","The label identifies a local supply store.","tag"],
+ ["Cabin Note","A note warns someone to avoid the cellar.","paper"],
+ ["Torn Fabric","A fabric piece is caught on a wooden nail.","tag"],
+ ["Hidden Compass","The compass points toward a second trail.","tool"],
+ ["Tool Marks","Fresh marks appear around the cellar entrance.","tool"],
+ ["Trail Record","The visitor register has a missing page.","paper"],
+ ["Photograph","The photograph shows an unknown figure near the cabin.","paper"]
+],
 
- toastBox.textContent=message;
- toastBox.style.display="block";
+temple:[
+ ["Stone Inscription","The inscription describes a concealed chamber.","paper"],
+ ["Broken Idol","The idol was damaged from its hidden inner side.","tool"],
+ ["Ancient Key","The carved key fits a stone mechanism.","key"],
+ ["Dust Pattern","The dust shows that a heavy object was moved.","foot"],
+ ["Offering Bowl","A recently placed token lies inside the bowl.","tag"],
+ ["Wall Symbol","One symbol is different from the surrounding carvings.","paper"],
+ ["Rope Fiber","A rope fiber is caught beside the altar.","tag"],
+ ["Hidden Compartment","A small compartment is concealed in the stone wall.","lock"],
+ ["Ceremonial Record","The record mentions an unauthorized visitor.","paper"],
+ ["Chisel Mark","Fresh chisel marks reveal recent activity.","tool"],
+ ["Relic Dust","The dust on the pedestal has been disturbed.","tool"],
+ ["Temple Sketch","A sketch shows another entrance to the chamber.","paper"]
+],
 
- setTimeout(()=>{
-  toastBox.style.display="none";
- },1800);
-}
+bunker:[
+ ["Radio Message","A recording mentions an unknown access code.","tool"],
+ ["Control Key","The control-room key was used recently.","key"],
+ ["Power Log","The power system was switched manually.","paper"],
+ ["Supply List","The supply count does not match the storage crates.","paper"],
+ ["Broken Antenna","The radio antenna has fresh damage.","tool"],
+ ["Map Fragment","A map fragment marks an unlisted exit.","paper"],
+ ["Access Code","A code was written beneath the console.","tag"],
+ ["Boot Print","A fresh boot print appears near the command table.","foot"],
+ ["Sealed Box","A storage box has a broken seal.","lock"],
+ ["Medical Record","A medical record has a missing signature.","paper"],
+ ["Radio Frequency","An unusual radio frequency was selected.","tool"],
+ ["Emergency Plan","The emergency plan contains an additional route.","paper"]
+],
 
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,char=>{
-  const entities={
-   "&":"&amp;",
-   "<":"&lt;",
-   ">":"&gt;",
-   '"':"&quot;",
-   "'":"&#39;"
-  };
-  return entities[char];
- });
-}
+hospital:[
+ ["Patient Chart","A patient's chart contains an unexplained change.","paper"],
+ ["Medicine Bottle","The bottle label does not match its contents.","glass"],
+ ["Nurse Log","The night-shift record has a missing signature.","paper"],
+ ["Broken Monitor","The monitor cable was disconnected manually.","tool"],
+ ["Room Key","A restricted room key was left behind.","key"],
+ ["Footprints","Footprints lead toward the medicine storage room.","foot"],
+ ["Medical Note","A note mentions an unregistered visitor.","paper"],
+ ["Cabinet Lock","The medicine cabinet lock has been damaged.","lock"],
+ ["Visitor Slip","A visitor used an incorrect room number.","paper"],
+ ["Glove","A glove was found beside the patient's bed.","tag"],
+ ["Power Record","The power supply was interrupted manually.","paper"],
+ ["Hidden File","A file was concealed behind the monitor.","paper"]
+],
 
-function mvMat(color,roughness=0.7,metalness=0.05){
+prison:[
+ ["Cell Key","A cell key was copied without authorization.","key"],
+ ["Guard Log","The guard shift record has a missing entry.","paper"],
+ ["Wall Scratch","Fresh scratches form a repeated pattern.","tool"],
+ ["Torn Uniform","A piece of uniform was found near the bars.","tag"],
+ ["Hidden Note","The note describes an escape route.","paper"],
+ ["Broken Lock","The cell lock shows signs of tampering.","lock"],
+ ["Footprints","Footprints lead toward the guard desk.","foot"],
+ ["Watch Record","The watch log does not match the wall clock.","clock"],
+ ["Storage Tag","The storage tag belongs to another cell.","tag"],
+ ["Tool Fragment","A metal tool fragment was found beneath the bed.","tool"],
+ ["Visitor Register","A visitor signed in under a false identity.","paper"],
+ ["Gate Mechanism","The gate mechanism was recently tampered with.","tool"]
+]
+};
+
+/* ==========================================
+   GAME STATE
+========================================== */
+
+let selected = 0;
+let scene = null;
+let camera = null;
+let renderer = null;
+let clock = null;
+
+let roomGroup = null;
+let clueObjects = [];
+let collected = [];
+let keys = {};
+
+let running = false;
+let gamePaused = false;
+let animationStarted = false;
+
+let yaw = 0;
+let pitch = 0;
+
+let moveForward = false;
+let moveBackward = false;
+let moveLeft = false;
+let moveRight = false;
+
+let dragging = false;
+let lastPointerX = 0;
+let lastPointerY = 0;
+
+let raycaster = null;
+let pointer = null;
+
+let toastTimer = null;
+
+/* ==========================================
+   MATERIAL AND GEOMETRY HELPERS
+========================================== */
+
+function mvMat(color,roughness=0.85,metalness=0){
  return new THREE.MeshStandardMaterial({
   color:color,
   roughness:roughness,
@@ -677,104 +960,696 @@ function mvMat(color,roughness=0.7,metalness=0.05){
  });
 }
 
-function box(parent,x,y,z,w,h,d,color,roughness=0.75){
- const mesh=new THREE.Mesh(
+function addBox(parent,x,y,z,w,h,d,color,roughness=0.85){
+ const mesh = new THREE.Mesh(
   new THREE.BoxGeometry(w,h,d),
   mvMat(color,roughness)
  );
-
  mesh.position.set(x,y,z);
  mesh.castShadow=true;
  mesh.receiveShadow=true;
  parent.add(mesh);
-
  return mesh;
 }
 
-function sphere(parent,x,y,z,r,color){
- const mesh=new THREE.Mesh(
+function addCylinder(parent,x,y,z,rTop,rBottom,height,color){
+ const mesh = new THREE.Mesh(
+  new THREE.CylinderGeometry(rTop,rBottom,height,16),
+  mvMat(color)
+ );
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ parent.add(mesh);
+ return mesh;
+}
+
+function addSphere(parent,x,y,z,r,color){
+ const mesh = new THREE.Mesh(
   new THREE.SphereGeometry(r,16,12),
   mvMat(color)
  );
-
  mesh.position.set(x,y,z);
  mesh.castShadow=true;
  parent.add(mesh);
-
  return mesh;
 }
 
-function cylinder(parent,x,y,z,r1,r2,height,color){
- const mesh=new THREE.Mesh(
-  new THREE.CylinderGeometry(r1,r2,height,16),
-  mvMat(color)
- );
-
- mesh.position.set(x,y,z);
- mesh.castShadow=true;
- parent.add(mesh);
-
- return mesh;
-}
-
-function pointLight(parent,x,y,z,color,intensity,distance){
- const light=new THREE.PointLight(
-  color,
-  intensity,
-  distance
- );
-
+function addLight(parent,x,y,z,color,intensity,range){
+ const light = new THREE.PointLight(color,intensity,range);
  light.position.set(x,y,z);
  parent.add(light);
  return light;
 }
 
-/* =============== RENDERER SETUP =============== */
+function addTexturedPanel(parent,x,y,z,w,h,color){
+ const panel=addBox(parent,x,y,z,w,h,0.12,color);
+ return panel;
+}
 
-function initializeRenderer(){
- if(renderer) return;
+/* ==========================================
+   ROOM FOUNDATION
+========================================== */
 
- if(typeof THREE==="undefined"){
-  throw new Error("Three.js failed to load.");
+function makeRoomShell(group,wall,floor,ceiling){
+ addBox(group,0,-0.18,0,18,0.35,18,floor);
+ addBox(group,0,4.7,0,18,0.25,18,ceiling);
+
+ addBox(group,0,2.25,-9,18,4.5,0.3,wall);
+ addBox(group,0,2.25,9,18,4.5,0.3,wall);
+ addBox(group,-9,2.25,0,0.3,4.5,18,wall);
+ addBox(group,9,2.25,0,0.3,4.5,18,wall);
+}
+
+function addDoorFrame(group,x,z,color){
+ addBox(group,x-1.1,1.5,z,0.18,3,0.22,color);
+ addBox(group,x+1.1,1.5,z,0.18,3,0.22,color);
+ addBox(group,x,3,z,2.35,0.18,0.22,color);
+}
+
+function addWindowFrame(group,x,y,z,w,h,color){
+ addBox(group,x,y,z,w,h,0.12,color);
+ addBox(group,x,y,z-0.08,w-0.12,h-0.12,0.04,"#263b4d");
+ addBox(group,x,y,z-0.12,0.06,h,0.05,color);
+ addBox(group,x,y,z-0.12,w,0.06,0.05,color);
+}
+
+function addTable(group,x,y,z,w,d,color){
+ addBox(group,x,y,z,w,0.18,d,color);
+
+ const legX=w/2-0.12;
+ const legZ=d/2-0.12;
+
+ [-1,1].forEach(function(a){
+  [-1,1].forEach(function(b){
+   addBox(group,
+    x+a*legX,y-0.5,z+b*legZ,
+    0.12,1,0.12,color
+   );
+  });
+ });
+}
+
+function addShelf(group,x,y,z,color){
+ addBox(group,x,y,z,1.7,2.4,0.3,color);
+
+ for(let i=0;i<4;i++){
+  addBox(group,x,y-0.85+i*0.55,z-0.18,1.65,0.07,0.42,"#8b6848");
+ }
+}
+
+function addPillar(group,x,z,color){
+ addBox(group,x,2.1,z,0.65,4.2,0.65,color);
+ addBox(group,x,4.25,z,0.9,0.15,0.9,color);
+ addBox(group,x,0.05,z,0.9,0.15,0.9,color);
+}
+
+function addCeilingLamp(group,x,z,color){
+ addCylinder(group,x,4.35,z,0.3,0.3,0.12,"#343a40");
+ addLight(group,x,4.0,z,color,1.5,9);
+}
+
+/* ==========================================
+   CLUE OBJECT VISUALS
+========================================== */
+
+function createClueVisual(type){
+ const group=new THREE.Group();
+
+ const gold=mvMat("#d4b16a",0.35,0.55);
+ const dark=mvMat("#4a5661",0.55,0.25);
+ const paper=mvMat("#d4c6a5",0.9);
+
+ if(type==="key"){
+  const ring=new THREE.Mesh(
+   new THREE.TorusGeometry(0.18,0.045,8,16),
+   gold
+  );
+  group.add(ring);
+
+  const stem=new THREE.Mesh(
+   new THREE.BoxGeometry(0.52,0.07,0.07),
+   gold
+  );
+  stem.position.x=0.32;
+  group.add(stem);
+
+  const tooth=new THREE.Mesh(
+   new THREE.BoxGeometry(0.08,0.19,0.07),
+   gold
+  );
+  tooth.position.set(0.48,-0.08,0);
+  group.add(tooth);
+ }
+ else if(type==="paper"){
+  const sheet=new THREE.Mesh(
+   new THREE.BoxGeometry(0.65,0.04,0.82),
+   paper
+  );
+  group.add(sheet);
+
+  for(let i=0;i<3;i++){
+   const line=new THREE.Mesh(
+    new THREE.BoxGeometry(0.4,0.015,0.025),
+    dark
+   );
+   line.position.set(0,0.03,-0.2+i*0.17);
+   group.add(line);
+  }
+ }
+ else if(type==="glass"){
+  const glass=new THREE.Mesh(
+   new THREE.CylinderGeometry(0.16,0.12,0.48,12),
+   new THREE.MeshStandardMaterial({
+    color:"#83c7d1",
+    transparent:true,
+    opacity:0.72,
+    roughness:0.12,
+    metalness:0.1
+   })
+  );
+  group.add(glass);
+ }
+ else if(type==="foot"){
+  const foot=new THREE.Mesh(
+   new THREE.BoxGeometry(0.28,0.07,0.55),
+   dark
+  );
+  group.add(foot);
+ }
+ else if(type==="clock"){
+  const face=new THREE.Mesh(
+   new THREE.CylinderGeometry(0.3,0.3,0.1,20),
+   gold
+  );
+  group.add(face);
+ }
+ else if(type==="lock"){
+  const body=new THREE.Mesh(
+   new THREE.BoxGeometry(0.38,0.34,0.18),
+   gold
+  );
+  group.add(body);
+
+  const ring=new THREE.Mesh(
+   new THREE.TorusGeometry(0.15,0.045,8,16,Math.PI),
+   gold
+  );
+  ring.position.y=0.22;
+  group.add(ring);
+ }
+ else if(type==="print"){
+  const print=new THREE.Mesh(
+   new THREE.SphereGeometry(0.2,12,8),
+   gold
+  );
+  print.scale.set(1,0.12,1);
+  group.add(print);
+ }
+ else{
+  const object=new THREE.Mesh(
+   new THREE.BoxGeometry(0.4,0.3,0.4),
+   dark
+  );
+  group.add(object);
  }
 
+ return group;
+}
+
+/* ==========================================
+   CLUE POSITIONS AND INTERACTION DATA
+========================================== */
+
+const CLUE_POSITIONS=[
+ [-6,0.32,-5],
+ [-3,0.32,-3],
+ [0,0.32,-5],
+ [4,0.32,-3],
+ [6,0.32,1],
+ [-5,0.32,4],
+ [0,0.32,5],
+ [4,0.32,5],
+ [-7,0.32,0],
+ [7,0.32,-5],
+ [0,0.32,1],
+ [-3,0.32,7]
+];
+
+function createCluesForLevel(){
+ const level=LEVELS[selected];
+ const data=CLUE_DATA[level.id];
+
+ collected=[];
+ clueObjects=[];
+
+ data.forEach(function(item,index){
+  const pos=CLUE_POSITIONS[index];
+
+  const visual=createClueVisual(item[2]);
+
+  visual.position.set(pos[0],pos[1],pos[2]);
+  visual.userData.clueIndex=index;
+  visual.userData.clueName=item[0];
+  visual.userData.description=item[1];
+  visual.userData.found=false;
+
+  roomGroup.add(visual);
+
+  const marker=new THREE.Mesh(
+   new THREE.SphereGeometry(0.055,8,8),
+   new THREE.MeshBasicMaterial({color:"#ffe28a"})
+  );
+
+  marker.position.set(0,0.42,0);
+  visual.add(marker);
+
+  clueObjects.push(visual);
+ });
+
+ updateEvidenceUI();
+}
+
+/* ==========================================
+   ENVIRONMENT BUILDERS
+   Each case has a different room layout.
+========================================== */
+
+function buildMuseum(group){
+ makeRoomShell(group,"#756d60","#403b35","#37342f");
+
+ addWindowFrame(group,-4,2.7,-8.78,2.5,2.1,"#9c845e");
+ addWindowFrame(group,4,2.7,-8.78,2.5,2.1,"#9c845e");
+
+ addBox(group,0,1.25,-4,3.2,2.5,1.2,"#67533a");
+ addBox(group,0,2.55,-4,2.8,0.12,0.9,"#c1a36d");
+
+ addPillar(group,-7,-5,"#82745d");
+ addPillar(group,7,-5,"#82745d");
+ addPillar(group,-7,5,"#82745d");
+ addPillar(group,7,5,"#82745d");
+
+ addShelf(group,-6,1.3,2,"#584634");
+ addShelf(group,6,1.3,2,"#584634");
+
+ addTable(group,-3,1,3,2,1,"#5b4936");
+ addTable(group,3,1,3,2,1,"#5b4936");
+
+ addCeilingLamp(group,0,0,"#ffcf86");
+ addCeilingLamp(group,-5,0,"#ffe1a4");
+ addCeilingLamp(group,5,0,"#ffe1a4");
+}
+
+function buildMansion(group){
+ makeRoomShell(group,"#352c2c","#211b1a","#241e20");
+
+ addBox(group,0,0.12,0,17.5,0.15,17.5,"#5a4433");
+
+ addBox(group,0,1.5,-5.7,5,3.1,0.25,"#281f20");
+ addBox(group,0,3.15,-5.7,5.2,0.2,0.35,"#98734d");
+
+ addBox(group,-5,1.4,-2,0.5,2.8,3,"#4b3025");
+ addBox(group,5,1.4,-2,0.5,2.8,3,"#4b3025");
+
+ addTable(group,0,1,1,3.5,2,"#51362a");
+ addTable(group,-5,0.9,5,2,1,"#39271f");
+
+ addShelf(group,6,1.2,4,"#392923");
+
+ addBox(group,-3,2.5,-8.75,2.5,1.7,0.1,"#9a7045");
+ addBox(group,3,2.5,-8.75,2.5,1.7,0.1,"#755039");
+
+ addCeilingLamp(group,0,0,"#e4a95d");
+ addCeilingLamp(group,-5,3,"#f1bb76");
+ addCeilingLamp(group,5,3,"#f1bb76");
+}
+
+function buildTrain(group){
+ makeRoomShell(group,"#34444b","#292b2d","#202b30");
+
+ addBox(group,0,2.1,-8.75,17,4,0.18,"#273b45");
+
+ for(let i=0;i<4;i++){
+  const z=-6+i*4;
+
+  addBox(group,-5,1.1,z,3,1.2,2.5,"#644b3a");
+  addBox(group,5,1.1,z,3,1.2,2.5,"#644b3a");
+
+  addBox(group,-5,2,z,3,0.16,2.5,"#a17a55");
+  addBox(group,5,2,z,3,0.16,2.5,"#a17a55");
+
+  addWindowFrame(group,-5,3,z,2,1.3,"#8cabb5");
+  addWindowFrame(group,5,3,z,2,1.3,"#8cabb5");
+ }
+
+ addBox(group,0,2.5,0,1.3,4,17,"#43535b");
+
+ 
+  for(let i=0;i<5;i++){
+   addCeilingLamp(group,0,-6+i*3,"#f3d4a0");
+  }
+}
+
+function buildLaboratory(group){
+ makeRoomShell(group,"#33464c","#202d33","#26363d");
+
+ addBox(group,0,0.08,0,17.5,0.1,17.5,"#41606a");
+
+ addBox(group,0,2.1,-8.7,7,3.5,0.2,"#52737a");
+ addBox(group,0,2.1,-8.55,6.5,2.8,0.08,"#152e38");
+
+ addTable(group,-5,1,0,2.5,1.5,"#455c64");
+ addTable(group,5,1,0,2.5,1.5,"#455c64");
+ addTable(group,0,1,5,3.5,1.5,"#52676b");
+
+ for(let i=0;i<3;i++){
+  addCylinder(group,-5+i*5,1.7,-4,0.35,0.35,1.4,"#8ab6ba");
+  addLight(group,-5+i*5,3,-4,"#57d6e4",1.2,4);
+ }
+
+ for(let i=0;i<4;i++){
+  addBox(group,-7+i*4,3.9,-2,0.15,0.15,10,"#82969a");
+ }
+
+ addCeilingLamp(group,0,0,"#7de6e1");
+ addCeilingLamp(group,-5,5,"#a2e9e6");
+ addCeilingLamp(group,5,-5,"#a2e9e6");
+}
+
+function buildOffice(group){
+ makeRoomShell(group,"#42505d","#303840","#293540");
+
+ addWindowFrame(group,0,2.7,-8.78,12,3.3,"#78a5bd");
+
+ addBox(group,0,1.5,-3,5,3,0.3,"#344c5d");
+ addBox(group,0,1.2,-2.78,4.5,0.12,0.2,"#d2b77f");
+
+ addTable(group,-4,1,1,3,1.5,"#614b36");
+ addTable(group,4,1,1,3,1.5,"#614b36");
+
+ addChair(group,-4,0.8,3,"#292f35");
+ addChair(group,4,0.8,3,"#292f35");
+
+ addShelf(group,-7,1,5,"#514438");
+ addShelf(group,7,1,5,"#514438");
+
+ addBox(group,0,1.4,5,5,0.3,2,"#283844");
+
+ addCeilingLamp(group,0,0,"#f4dbad");
+ addCeilingLamp(group,-5,0,"#d3e8f4");
+ addCeilingLamp(group,5,0,"#d3e8f4");
+}
+
+function addChair(group,x,y,z,color){
+ addBox(group,x,y,z,0.8,0.12,0.8,color);
+ addBox(group,x,y+0.55,z+0.32,0.8,1.1,0.12,color);
+
+ [-1,1].forEach(function(a){
+  [-1,1].forEach(function(b){
+   addBox(group,x+a*0.3,y-0.35,z+b*0.3,0.09,0.7,0.09,color);
+  });
+ });
+}
+
+function buildForest(group){
+ makeRoomShell(group,"#3b4a37","#3c3024","#28372b");
+
+ addBox(group,0,0.15,0,17.5,0.2,17.5,"#56402b");
+
+ for(let i=0;i<7;i++){
+  const x=-8+i*2.6;
+  addCylinder(group,x,2.2,-7,0.15,0.3,4.4,"#523a27");
+  addSphere(group,x,4.5,-7,1.5,"#294b32");
+ }
+
+ addBox(group,-4,1.5,-3,5,3,4,"#62452e");
+ addBox(group,-4,3.1,-3,5.6,0.25,4.5,"#453021");
+ addBox(group,-4,1.2,-0.9,1.4,2.4,0.15,"#30241d");
+
+ addBox(group,4,0.6,2,3,1.2,2,"#60442c");
+ addTable(group,3,0.9,-4,2,1.2,"#57402c");
+
+ addCeilingLamp(group,-4,0,"#f1c078");
+ addLight(group,4,3,4,"#8bbd6b",1.2,7);
+}
+
+function buildTemple(group){
+ makeRoomShell(group,"#736047","#51412f","#403427");
+
+ for(let i=-1;i<=1;i++){
+  addPillar(group,i*5,-6,"#9b8059");
+  addPillar(group,i*5,6,"#9b8059");
+ }
+
+ addBox(group,0,0.45,-3,5,0.9,3,"#8b714a");
+ addBox(group,0,1.1,-3,3,0.35,2,"#c0a16b");
+ addBox(group,0,2,-3,1.3,1.4,1.3,"#9b8053");
+
+ addBox(group,-5,2.5,-8.7,2,2,0.15,"#b19769");
+ addBox(group,5,2.5,-8.7,2,2,0.15,"#b19769");
+
+ addCylinder(group,0,0.15,4,2.7,2.7,0.3,"#766044");
+
+ addCeilingLamp(group,-5,0,"#ffb75b");
+ addCeilingLamp(group,5,0,"#ffb75b");
+ addCeilingLamp(group,0,5,"#ffb75b");
+}
+
+function buildBunker(group){
+ makeRoomShell(group,"#42494c","#303638","#252d31");
+
+ addBox(group,0,2.1,-8.7,9,3.8,0.25,"#56666b");
+ addBox(group,0,1.3,-8.5,3.5,2.4,0.15,"#15232a");
+
+ for(let i=0;i<4;i++){
+  addBox(group,-3+i*2,2.3,-8.35,0.5,0.5,0.15,"#8ac3ba");
+ }
+
+ addTable(group,0,1,-2,4,2,"#51585a");
+ addBox(group,-6,1.4,2,1.6,2.8,1.3,"#454c4f");
+ addBox(group,6,1.4,2,1.6,2.8,1.3,"#454c4f");
+
+ for(let i=0;i<3;i++){
+  addBox(group,-6+i*6,3.9,4,0.12,0.12,8,"#77858a");
+ }
+
+ addCeilingLamp(group,0,0,"#a8c8bd");
+ addCeilingLamp(group,-5,5,"#e6b77a");
+ addCeilingLamp(group,5,-5,"#e6b77a");
+}
+
+function buildHospital(group){
+ makeRoomShell(group,"#9ba6a5","#646f70","#586667");
+
+ addBox(group,0,2.2,-8.7,17,4,0.2,"#d1d4c9");
+
+ for(let i=0;i<3;i++){
+  const x=-5+i*5;
+
+  addBox(group,x,0.8,-3,2.8,0.25,4,"#d0d6d1");
+  addBox(group,x,1.35,-4.3,2.8,0.85,0.25,"#b8c4c2");
+  addBox(group,x,1.55,-3,0.9,0.2,0.7,"#eef0e6");
+
+  addTable(group,x,0.9,3,1.5,1,"#aebbb6");
+ }
+
+ addBox(group,-7,2.1,0,0.2,4,8,"#d7dbd2");
+ addBox(group,7,2.1,0,0.2,4,8,"#d7dbd2");
+
+ addCeilingLamp(group,0,0,"#e5f1dc");
+ addCeilingLamp(group,-5,5,"#d4e6e2");
+ addCeilingLamp(group,5,-5,"#d4e6e2");
+}
+
+function buildPrison(group){
+ makeRoomShell(group,"#555b5c","#35393b","#2c3335");
+
+ addBox(group,0,2,-8.65,17,3.8,0.25,"#4b5355");
+
+ for(let i=0;i<5;i++){
+  const x=-7+i*3.5;
+
+  addBox(group,x,1.5,-5,2.8,3,0.3,"#303a3d");
+
+  for(let j=0;j<5;j++){
+   addCylinder(group,x-1.1+j*0.55,1.5,-4.78,0.045,0.045,3,"#a2a9a7");
+  }
+
+  addBox(group,x,0.5,-2.9,2.4,0.12,0.8,"#66645b");
+ }
+
+ addTable(group,0,1,3,3,1.5,"#4b4e4c");
+
+ addBox(group,0,2.1,8.6,7,3.8,0.3,"#3d4547");
+
+ addCeilingLamp(group,0,0,"#d6c18d");
+ addCeilingLamp(group,-5,5,"#d6c18d");
+ addCeilingLamp(group,5,-5,"#d6c18d");
+}
+
+/* ==========================================
+   BUILD SELECTED ROOM
+========================================== */
+
+function createRoom(level){
+ if(roomGroup){
+  scene.remove(roomGroup);
+
+  roomGroup.traverse(function(object){
+   if(object.geometry) object.geometry.dispose();
+
+   if(object.material){
+    if(Array.isArray(object.material)){
+     object.material.forEach(function(m){m.dispose();});
+    }else{
+     object.material.dispose();
+    }
+   }
+  });
+ }
+
+ roomGroup=new THREE.Group();
+ scene.add(roomGroup);
+
+ const builders={
+  museum:buildMuseum,
+  mansion:buildMansion,
+  train:buildTrain,
+  laboratory:buildLaboratory,
+  office:buildOffice,
+  forest:buildForest,
+  temple:buildTemple,
+  bunker:buildBunker,
+  hospital:buildHospital,
+  prison:buildPrison
+ };
+
+ const builder=builders[level.id] || buildMuseum;
+ builder(roomGroup);
+}
+
+
+</script>
+
+
+<script>
+// ==========================================
+// MYSTERYVERSE - PART 3
+// 3D ENGINE + LIGHTING + PLAYER MOVEMENT
+// ==========================================
+
+function initializeRenderer(){
+
+ const container=document.getElementById("world");
+
+ if(!container) throw new Error("World container missing");
+
  scene=new THREE.Scene();
- scene.background=new THREE.Color(0x090d14);
- scene.fog=new THREE.FogExp2(0x090d14,0.025);
+
+ scene.background=new THREE.Color("#101820");
+ scene.fog=new THREE.Fog("#101820",12, thirtyDistance());
 
  camera=new THREE.PerspectiveCamera(
-  70,
+  75,
   window.innerWidth/window.innerHeight,
   0.1,
   100
  );
 
- camera.position.set(0,1.7,6.8);
+ camera.position.set(0,1.7,7);
+ camera.rotation.order="YXZ";
 
  renderer=new THREE.WebGLRenderer({
   antialias:true,
+  alpha:false,
   powerPreference:"high-performance"
  });
 
- renderer.setPixelRatio(
-  Math.min(window.devicePixelRatio||1,1.5)
- );
-
- renderer.setSize(
-  window.innerWidth,
-  window.innerHeight
- );
-
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.7));
+ renderer.setSize(window.innerWidth,window.innerHeight);
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 
- world.innerHTML="";
- world.appendChild(renderer.domElement);
+ if("outputEncoding" in renderer){
+  renderer.outputEncoding=THREE.sRGBEncoding;
+ }
+
+ container.innerHTML="";
+ container.appendChild(renderer.domElement);
+
+ raycaster=new THREE.Raycaster();
+ pointer=new THREE.Vector2();
 
  clock=new THREE.Clock();
+
+ setupWorldLighting();
+
+ window.addEventListener("resize",resizeGame);
+
 }
 
+function thirtyDistance(){
+ return 32;
+}
+
+// ==========================================
+// WORLD LIGHTING
+// ==========================================
+
+function setupWorldLighting(){
+
+ const ambient=new THREE.HemisphereLight(
+  0xc4d8e8,
+  0x17120e,
+  0.65
+ );
+
+ scene.add(ambient);
+
+ const mainLight=new THREE.DirectionalLight(
+  0xffe4bd,
+  1.15
+ );
+
+ mainLight.position.set(5,9,6);
+ mainLight.castShadow=true;
+
+ mainLight.shadow.mapSize.width=1024;
+ mainLight.shadow.mapSize.height=1024;
+
+ mainLight.shadow.camera.left=-15;
+ mainLight.shadow.camera.right=15;
+ mainLight.shadow.camera.top=15;
+ mainLight.shadow.camera.bottom=-15;
+
+ scene.add(mainLight);
+
+ const blueFill=new THREE.PointLight(
+  0x477da5,
+  0.55,
+  18
+ );
+
+ blueFill.position.set(-6,3,-3);
+ scene.add(blueFill);
+
+ const warmFill=new THREE.PointLight(
+  0xffbd75,
+  0.35,
+  15
+ );
+
+ warmFill.position.set(6,2,5);
+ scene.add(warmFill);
+
+}
+
+// ==========================================
+// RESIZE
+// ==========================================
+
 function resizeGame(){
+
  if(!camera || !renderer) return;
 
  camera.aspect=window.innerWidth/window.innerHeight;
@@ -784,1357 +1659,2653 @@ function resizeGame(){
   window.innerWidth,
   window.innerHeight
  );
+
+ renderer.setPixelRatio(
+  Math.min(window.devicePixelRatio,1.7)
+ );
+
 }
 
-window.addEventListener("resize",resizeGame);
-
-function clearRoom(){
-  if(roomGroup){
-    scene.remove(roomGroup);
-    roomGroup.traverse(function(obj){
-      if(obj.geometry) obj.geometry.dispose();
-      if(obj.material){
-        if(Array.isArray(obj.material)){
-          obj.material.forEach(function(m){m.dispose();});
-        }else{
-          obj.material.dispose();
-        }
-      }
-    });
-  }
-  roomGroup = new THREE.Group();
-  scene.add(roomGroup);
-  clueObjects = [];
-}
-
-function roomBox(x,y,z,w,h,d,color,roughness=0.85){
-  return box(
-    roomGroup,x,y,z,w,h,d,
-    mvMat(color,roughness)
-  );
-}
-
-function roomSphere(x,y,z,r,color){
-  return sphere(
-    roomGroup,x,y,z,r,
-    mvMat(color)
-  );
-}
-
-function roomCylinder(x,y,z,rt,rb,h,color,segments=16){
-  return cylinder(
-    roomGroup,x,y,z,rt,rb,h,
-    mvMat(color),segments
-  );
-}
-
-function roomLight(x,y,z,color,intensity=1.5,distance=18){
-  pointLight(roomGroup,x,y,z,color,intensity,distance);
-}
-
-function createShell(level){
-  const wall = level.wall || "#777777";
-  const floor = level.floor || "#444444";
-  const trim = level.trim || "#292929";
-
-  // Floor
-  roomBox(0,-0.18,0,18,0.35,18,floor);
-
-  // Ceiling
-  roomBox(0,5.1,0,18,0.25,18,trim);
-
-  // Four walls
-  roomBox(0,2.5,-8.9,18,5,0.3,wall);
-  roomBox(0,2.5,8.9,18,5,0.3,wall);
-  roomBox(-8.9,2.5,0,0.3,5,18,wall);
-  roomBox(8.9,2.5,0,0.3,5,18,wall);
-
-  // Floor borders
-  roomBox(0,0.03,-8.55,17.5,0.12,0.18,trim);
-  roomBox(0,0.03,8.55,17.5,0.12,0.18,trim);
-  roomBox(-8.55,0.03,0,0.18,0.12,17.2,trim);
-  roomBox(8.55,0.03,0,0.18,0.12,17.2,trim);
-
-  // Main ceiling lights
-  roomLight(0,4.2,0,"#fff0c2",2.2,22);
-  roomLight(-5,3.8,-5,"#d5e8ff",0.8,12);
-  roomLight(5,3.8,5,"#ffe0b0",0.7,12);
-
-  // Structural beams
-  for(let x=-6;x<=6;x+=6){
-    roomBox(x,4.65,-8.2,0.18,0.2,16.2,trim);
-  }
-
-  // Ceiling panels
-  for(let x=-6;x<=6;x+=4){
-    roomBox(x,4.92,0,2.5,0.05,0.18,"#55504a");
-  }
-}
-
-// Common detailed furniture
-function addCabinet(x,y,z,color="#49372c"){
-  roomBox(x,y+0.8,z,2.2,1.6,0.8,color);
-  roomBox(x,y+1.65,z,2.3,0.12,0.9,"#765a3d");
-  roomBox(x,y+0.65,z+0.43,0.06,0.8,0.04,"#c2a36b");
-  roomBox(x+0.9,y+0.65,z+0.43,0.06,0.8,0.04,"#c2a36b");
-}
-
-function addDesk(x,y,z,color="#533e2c"){
-  roomBox(x,y+0.9,z,2.5,0.16,1.2,color);
-  for(let dx of [-1,1]){
-    for(let dz of [-0.45,0.45]){
-      roomBox(x+dx,y+0.43,z+dz,0.12,0.85,0.12,"#29231e");
-    }
-  }
-  roomBox(x,y+1.05,z-0.25,0.75,0.04,0.45,"#d6c7a6");
-}
-
-function addChair(x,y,z,color="#353535"){
-  roomBox(x,y+0.65,z,0.75,0.15,0.7,color);
-  roomBox(x,y+1.15,z+0.3,0.75,1,0.12,color);
-  for(let dx of [-0.27,0.27]){
-    for(let dz of [-0.25,0.25]){
-      roomBox(x+dx,y+0.3,z+dz,0.08,0.6,0.08,"#222222");
-    }
-  }
-}
-
-function addWindow(x,y,z,color="#6ca6bd"){
-  roomBox(x,y,z,2.6,1.9,0.12,"#302c2a");
-  roomBox(x,y,z+0.08,2.35,1.65,0.04,color);
-  roomBox(x,y,z+0.12,0.09,1.7,0.08,"#b7a88a");
-  roomBox(x,y,z+0.12,2.3,0.08,0.08,"#b7a88a");
-}
-
-function addRug(x,z,color="#754b36"){
-  roomBox(x,0.035,z,4.5,0.06,3.2,color);
-  roomBox(x,0.07,z,4.15,0.025,2.85,"#9a7050");
-}
-
-function addPainting(x,y,z,color="#9a7845"){
-  roomBox(x,y,z,1.7,1.5,0.14,"#4a3020");
-  roomBox(x,y,z+0.09,1.45,1.25,0.04,color);
-}
-
-function addBookshelf(x,y,z){
-  roomBox(x,y+1.4,z,1.7,2.8,0.55,"#503321");
-  for(let i=0;i<4;i++){
-    roomBox(x,y+0.55+i*0.65,z+0.3,1.6,0.08,0.08,"#a17a4e");
-    for(let j=0;j<4;j++){
-      roomBox(
-        x-0.55+j*0.35,
-        y+0.85+i*0.65,
-        z+0.08,
-        0.22,0.45,0.32,
-        ["#9a4739","#416b73","#c29b53","#526b43"][j]
-      );
-    }
-  }
-}
-
-function addPipe(x,y,z,length=5,axis="x",color="#707a7c"){
-  if(axis==="x"){
-    roomBox(x,y,z,length,0.12,0.12,color);
-  }else if(axis==="z"){
-    roomBox(x,y,z,0.12,0.12,length,color);
-  }else{
-    roomBox(x,y,z,0.12,length,0.12,color);
-  }
-}
-
-function addPillar(x,z,color="#71604b"){
-  roomBox(x,2.2,z,0.65,4.4,0.65,color);
-  roomBox(x,4.35,z,0.95,0.18,0.95,"#a58a64");
-  roomBox(x,0.12,z,0.95,0.2,0.95,"#a58a64");
-}
-
-// 1. FORGOTTEN MUSEUM
-function buildMuseum(){
-  addRug(0,0,"#49352d");
-
-  for(let x of [-6,6]){
-    addPillar(x,-4,"#85745c");
-    addPillar(x,4,"#85745c");
-  }
-
-  addPainting(-5,2.6,-8.65,"#8b673d");
-  addPainting(0,2.6,-8.65,"#654b35");
-  addPainting(5,2.6,-8.65,"#8a7048");
-
-  addCabinet(-5,0,-3);
-  addCabinet(5,0,-3);
-
-  roomBox(0,0.65,0,2.5,1.3,1.6,"#6a5947");
-  roomBox(0,1.35,0,2.2,0.12,1.4,"#b49b72");
-
-  addBookshelf(-7,0,3);
-  addBookshelf(7,0,3);
-
-  addWindow(-3,2.8,8.65,"#314d5a");
-  addWindow(3,2.8,8.65,"#314d5a");
-
-  roomLight(0,4,-2,"#ffe0a0",2.8,10);
-}
-
-// 2. ABANDONED MANSION
-function buildMansion(){
-  addRug(0,0,"#5d2528");
-
-  roomBox(0,0.1,0,5,0.1,4,"#392b27");
-
-  addCabinet(-6,0,-5,"#392b27");
-  addCabinet(6,0,-5,"#392b27");
-
-  addPainting(-5,2.7,-8.65,"#653d32");
-  addPainting(0,2.7,-8.65,"#8d704b");
-  addPainting(5,2.7,-8.65,"#563d33");
-
-  // Old fireplace
-  roomBox(0,1.3,-8.55,3.2,2.5,0.35,"#332722");
-  roomBox(0,0.65,-8.3,1.8,0.8,0.12,"#171514");
-  roomLight(0,1.2,-7.9,"#ff772e",1.5,5);
-
-  // Chandelier
-  roomCylinder(0,4.25,0,0.08,0.08,0.9,"#8b754f");
-  for(let x of [-1.2,0,1.2]){
-    roomSphere(x,3.65,0,0.18,"#ffcb75");
-  }
-
-  addChair(-3,0,3,"#38231e");
-  addChair(3,0,3,"#38231e");
-
-  addBookshelf(7,0,2);
-  addWindow(-5,2.8,8.65,"#263b48");
-}
-
-// 3. MIDNIGHT TRAIN
-function buildTrain(){
-  // Train windows
-  for(let x of [-6,-3,0,3,6]){
-    roomBox(x,2.8,-8.65,2.1,1.5,0.1,"#222b35");
-    roomBox(x,2.8,-8.56,1.85,1.25,0.04,"#101d31");
-    roomBox(x,2.8,-8.5,0.06,1.25,0.05,"#8e9695");
-  }
-
-  // Seats in rows
-  for(let z of [-5,-1,3,6]){
-    for(let x of [-3.5,3.5]){
-      roomBox(x,0.75,z,2.1,0.9,1.2,"#253e54");
-      roomBox(x,1.4,z-0.35,2.1,1.1,0.35,"#344f68");
-      roomBox(x,0.2,z,0.12,0.4,0.12,"#a4a4a4");
-    }
-  }
-
-  // Central aisle
-  roomBox(0,0.02,0,1.8,0.05,15,"#4a4541");
-
-  // Luggage racks
-  roomBox(-6,3.7,0,1.1,0.16,15,"#777d82");
-  roomBox(6,3.7,0,1.1,0.16,15,"#777d82");
-
-  for(let z of [-5,0,5]){
-    roomBox(-6,3.95,z,1.3,0.35,1.2,"#3e3025");
-    roomBox(6,3.95,z,1.3,0.35,1.2,"#3e3025");
-  }
-
-  // Ceiling strip lights
-  for(let z of [-6,0,6]){
-    roomBox(0,4.7,z,1.2,0.08,1.5,"#e4d8a9");
-    roomLight(0,4.4,z,"#b5d9ff",1.2,9);
-  }
-
-  roomBox(0,0.8,-8.4,2.5,1.6,0.3,"#252d33");
-  roomBox(0,1.6,-8.2,1.2,0.4,0.08,"#9caaad");
-}
-
-// 4. UNDERGROUND LABORATORY
-function buildLaboratory(){
-  // Metallic workstations
-  for(let x of [-5,0,5]){
-    addDesk(x,0,-5,"#39474b");
-    addChair(x,0,-3,"#25343b");
-  }
-
-  // Glass experiment chambers
-  for(let x of [-5,0,5]){
-    roomBox(x,1.5,2,1.6,3,1.5,"#526d73");
-    roomBox(x,1.5,2,1.35,2.7,1.25,"#8fc6c5");
-    roomBox(x,0.15,2,1.8,0.25,1.7,"#323f42");
-    roomLight(x,2.5,2,"#69e2dd",1.4,5);
-  }
-
-  // Wall screens
-  for(let x of [-5,0,5]){
-    roomBox(x,3.1,-8.55,2.4,1.4,0.12,"#18272e");
-    roomBox(x,3.1,-8.45,2.15,1.15,0.04,"#16444c");
-  }
-
-  // Pipes
-  addPipe(0,4.2,-6,12,"x","#77878a");
-  addPipe(-7,3.8,0,12,"z","#68777b");
-  addPipe(7,3.8,0,12,"z","#68777b");
-
-  // Hazard marking
-  for(let z=-6;z<=6;z+=2){
-    roomBox(8.55,0.04,z,0.08,0.08,0.9,"#d8a52e");
-  }
-
-  roomLight(0,3.5,0,"#6ad6df",1.2,16);
-}
-
-// 5. GLASS TOWER OFFICE
-function buildOffice(){
-  // Executive desk
-  addDesk(0,0,-4,"#4a3025");
-  addChair(0,0,-2,"#171b20");
-
-  // Side workstations
-  addDesk(-5,0,2,"#454b4d");
-  addDesk(5,0,2,"#454b4d");
-
-  addChair(-5,0,4,"#30383b");
-  addChair(5,0,4,"#30383b");
-
-  // Large city windows
-  for(let x of [-6,-2,2,6]){
-    addWindow(x,2.8,-8.65,"#315b72");
-  }
-
-  // Filing cabinets
-  addCabinet(-7,0,-2,"#343a40");
-  addCabinet(7,0,-2,"#343a40");
-
-  // Conference display
-  roomBox(0,2.8,8.65,5,2.5,0.15,"#242b32");
-  roomBox(0,2.8,8.53,4.7,2.2,0.04,"#263e50");
-
-  // Ceiling lights
-  for(let x of [-5,0,5]){
-    roomBox(x,4.85,0,2.4,0.06,0.5,"#d9e4e8");
-    roomLight(x,4.3,0,"#d8ecff",1.1,9);
-  }
-
-  addRug(0,-3,"#293a45");
-}
-
-// 6. FORGOTTEN FOREST CABIN
-function buildForest(){
-  // Wooden floor boards
-  for(let z=-7;z<=7;z+=0.55){
-    roomBox(0,0.025,z,16,0.05,0.035,"#5c402b");
-  }
-
-  // Wooden beams
-  for(let x of [-8,8]){
-    roomBox(x,2.5,0,0.3,5,18,"#3e2a1c");
-  }
-
-  for(let z of [-7,0,7]){
-    roomBox(0,4.6,z,16,0.25,0.3,"#51351f");
-  }
-
-  // Wooden table
-  addDesk(0,0,-2,"#68452b");
-  addChair(-2,0,0,"#49311e");
-  addChair(2,0,0,"#49311e");
-
-  // Bed
-  roomBox(-5,0.45,5,3,0.8,4,"#513a2b");
-  roomBox(-5,0.9,5,2.8,0.2,3.8,"#d1c3a5");
-
-  // Fireplace
-  roomBox(6,1.3,-8.55,2.5,2.6,0.3,"#45342a");
-  roomBox(6,0.6,-8.3,1.3,0.8,0.1,"#17120f");
-  roomLight(6,1.1,-7.9,"#ff772e",1.8,6);
-
-  // Shelves and crates
-  addBookshelf(7,0,4);
-  roomBox(-7,0.6,-4,1.5,1.2,1.4,"#68472d");
-  roomBox(-6.8,0.6,-4,1.1,0.9,1.1,"#795432");
-
-  addWindow(0,2.8,8.65,"#1d3540");
-  roomLight(0,4,0,"#f6d6a1",1.4,15);
-}
-
-// 7. ANCIENT TEMPLE
-function buildTemple(){
-  addRug(0,0,"#7b5d36");
-
-  // Temple pillars
-  for(let x of [-6,6]){
-    for(let z of [-6,0,6]){
-      addPillar(x,z,"#8d795b");
-    }
-  }
-
-  // Central altar
-  roomBox(0,0.7,0,3.2,1.4,2.8,"#8a7656");
-  roomBox(0,1.5,0,2.5,0.18,2.2,"#c0a16a");
-  roomLight(0,2.2,0,"#ffd27a",2.2,8);
-
-  // Ancient wall panels
-  for(let x of [-5,0,5]){
-    roomBox(x,2.5,-8.65,2.2,2.4,0.15,"#5d4935");
-    roomBox(x,2.5,-8.53,1.8,2,0.04,"#a58a5e");
-  }
-
-  // Stone steps
-  for(let i=0;i<4;i++){
-    roomBox(0,0.15+i*0.25,6-i*0.5,4-i*0.5,0.3,1,"#9a8667");
-  }
-
-  // Torches
-  for(let x of [-7,7]){
-    roomBox(x,1.5,-4,0.18,2,0.18,"#49301d");
-    roomSphere(x,2.6,-4,0.25,"#ff9d37");
-    roomLight(x,2.7,-4,"#ff8a2e",1.7,7);
-  }
-}
-
-// 8. UNDERGROUND BUNKER
-function buildBunker(){
-  // Heavy steel walls and support beams
-  for(let x of [-6,0,6]){
-    roomBox(x,2.5,-8.65,0.25,5,0.25,"#303b40");
-    roomBox(x,2.5,8.65,0.25,5,0.25,"#303b40");
-  }
-
-  // Command table
-  roomBox(0,0.9,0,4.5,0.25,2.2,"#374349");
-  for(let x of [-1.7,1.7]){
-    roomBox(x,0.45,0,0.12,0.8,0.12,"#20282d");
-  }
-
-  // Control panels
-  for(let x of [-6,0,6]){
-    roomBox(x,2.2,-8.55,2.8,2.2,0.2,"#202c32");
-    for(let j=0;j<3;j++){
-      roomSphere(x-0.7+j*0.7,2.4,-8.35,0.12,
-        ["#c94b3e","#56aa80","#d3a94c"][j]);
-    }
-  }
-
-  // Storage crates
-  for(let x of [-6,6]){
-    for(let z of [-4,4]){
-      roomBox(x,0.8,z,1.8,1.6,1.8,"#515b5d");
-      roomBox(x,1.65,z,1.9,0.12,1.9,"#737d7e");
-    }
-  }
-
-  // Pipes and warning lights
-  addPipe(0,4.2,0,14,"x","#626c70");
-  roomLight(-7,3.5,0,"#ff493e",0.8,8);
-  roomLight(7,3.5,0,"#ff493e",0.8,8);
-}
-
-// 9. ABANDONED HOSPITAL
-function buildHospital(){
-  // Patient beds
-  for(let x of [-5,0,5]){
-    roomBox(x,0.45,-4,2.4,0.65,3.8,"#b7bfc0");
-    roomBox(x,0.85,-4,2.2,0.15,3.4,"#d8dddd");
-    roomBox(x,1.05,-5,2.1,0.25,1.1,"#e5e2d9");
-    roomBox(x,0.15,-4,0.12,0.3,0.12,"#555d60");
-  }
-
-  // Medical storage
-  addCabinet(-7,0,3,"#c3c9c8");
-  addCabinet(7,0,3,"#c3c9c8");
-
-  // Medicine shelf
-  addBookshelf(0,0,6);
-
-  // Medical monitor
-  roomBox(0,1.9,-8.55,2,1.6,0.18,"#222b2f");
-  roomBox(0,2,-8.43,1.7,1.25,0.04,"#274b48");
-  roomLight(0,2,-8.1,"#59e3a0",0.7,5);
-
-  // Cold overhead lights
-  for(let x of [-5,0,5]){
-    roomBox(x,4.85,0,2.2,0.08,0.6,"#e5f0ee");
-    roomLight(x,4.3,0,"#c7e7ed",1.3,10);
-  }
-
-  addWindow(5,2.8,8.65,"#354951");
-}
-
-// 10. OLD PRISON
-function buildPrison(){
-  // Cell bars
-  for(let x of [-6,-3,0,3,6]){
-    roomBox(x,2.3,-5,0.1,4.6,0.1,"#777e80");
-    roomBox(x,2.3,-5,0.1,4.6,0.1,"#777e80");
-  }
-
-  // Cell partition
-  roomBox(0,2.2,-5,7,0.12,0.12,"#6e7778");
-
-  // Bunk beds
-  for(let x of [-5,5]){
-    roomBox(x,0.8,-2,2.2,0.12,3,"#555e61");
-    roomBox(x,1.8,-2,2.2,0.12,3,"#555e61");
-    roomBox(x,1.05,-2,2,0.2,2.7,"#777f7c");
-    roomBox(x,2.05,-2,2,0.2,2.7,"#777f7c");
-  }
-
-  // Guard desk
-  addDesk(0,0,4,"#493a2e");
-  addChair(0,0,6,"#30383b");
-
-  // Wall clock
-  roomCylinder(0,3.5,-8.55,0.55,0.55,0.12,"#c7b58e");
-  roomBox(0,3.5,-8.42,0.04,0.65,0.04,"#242424");
-
-  // Ceiling bars
-  for(let x=-7;x<=7;x+=2){
-    roomBox(x,4.7,0,0.08,0.15,17,"#3e4446");
-  }
-
-  roomLight(0,4,0,"#e3d6a9",1.4,18);
-}
-
-// Main room builder
-function createRoom(level){
-  clearRoom();
-
-  createShell(level);
-
-  switch(level.id){
-    case "museum":
-      buildMuseum();
-      break;
-    case "mansion":
-      buildMansion();
-      break;
-    case "train":
-      buildTrain();
-      break;
-    case "laboratory":
-      buildLaboratory();
-      break;
-    case "office":
-      buildOffice();
-      break;
-    case "forest":
-      buildForest();
-      break;
-    case "temple":
-      buildTemple();
-      break;
-    case "bunker":
-      buildBunker();
-      break;
-    case "hospital":
-      buildHospital();
-      break;
-    case "prison":
-      buildPrison();
-      break;
-    default:
-      buildMuseum();
-  }
-}
-
-const CLUE_DATA = {
-  museum:[
-    ["Broken Display Lock","A damaged lock suggests forced access.","#c5a66d","lock"],
-    ["Dusty Footprints","Footprints lead toward the eastern gallery.","#b9a58a","foot"],
-    ["Security Note","A handwritten note mentions a late visitor.","#d5c69b","paper"],
-    ["Glass Fragment","A glass fragment lies beneath the display.","#a7dce0","glass"],
-    ["Missing Inventory","The artifact number was changed recently.","#d6b56b","paper"],
-    ["Hidden Key","A small key is concealed behind the cabinet.","#c5a66d","key"],
-    ["Camera Cable","The security camera cable was disconnected.","#7c8c92","tool"],
-    ["Display Fingerprint","A partial fingerprint remains on the glass.","#d6bda0","print"],
-    ["Staff Schedule","The evening shift schedule has an unusual edit.","#c5b77e","paper"],
-    ["Storage Tag","A storage tag points to a restricted room.","#b9a16e","tag"],
-    ["Paint Scrape","Fresh paint damage marks a hidden panel.","#99734e","tool"],
-    ["Visitor Record","The final visitor entry does not match the exit log.","#d3c49d","paper"]
-  ],
-  mansion:[
-    ["Torn Letter","A torn letter mentions a secret meeting.","#d9c9a1","paper"],
-    ["Old Key","An antique key has fresh scratches.","#bda06a","key"],
-    ["Broken Clock","The clock stopped at an unusual moment.","#9d8d73","clock"],
-    ["Wine Glass","A glass contains traces of a second drink.","#b7d6dc","glass"],
-    ["Mud Trail","Wet mud leads toward the study.","#77624c","foot"],
-    ["Hidden Photograph","A photograph was concealed behind the frame.","#b69a6e","paper"],
-    ["Fireplace Ash","The ash contains a burned document corner.","#77716b","paper"],
-    ["Cabinet Scratch","The cabinet lock has recent tool marks.","#c2a26d","lock"],
-    ["Guest Register","One guest signed with a false name.","#d3c19c","paper"],
-    ["Curtain Thread","A torn fabric thread is caught near the window.","#76505a","tag"],
-    ["Loose Floorboard","A floorboard hides something beneath it.","#8d6849","tool"],
-    ["Servant Note","A short note reveals a hidden passage.","#c6b38a","paper"]
-  ],
-  train:[
-    ["Ticket Stub","The ticket belongs to a passenger not on the list.","#c8b28a","paper"],
-    ["Briefcase Mark","A fresh scrape suggests the case was dragged.","#98704a","tool"],
-    ["Window Latch","The window latch was recently disturbed.","#a7b6bb","lock"],
-    ["Seat Receipt","A receipt places someone in another coach.","#d2c19d","paper"],
-    ["Platform Schedule","The departure record has been altered.","#c8b28a","paper"],
-    ["Lost Glove","A glove was left beside the luggage rack.","#65554b","tag"],
-    ["Luggage Tag","The tag number does not match the passenger.","#c49a5c","tag"],
-    ["Dining Bill","The bill shows an unexplained late-night order.","#d4c8a9","paper"],
-    ["Conductor Log","A coach inspection was skipped.","#c2b18b","paper"],
-    ["Broken Watch","A broken watch was found under a seat.","#bda06a","clock"],
-    ["Door Scratches","Fresh scratches appear around the compartment door.","#89979a","tool"],
-    ["Platform Message","A message mentions a planned handover.","#d1c29f","paper"]
-  ],
-  laboratory:[
-    ["Sample Vial","The sample label does not match its contents.","#6bd3d1","glass"],
-    ["Access Card","A restricted access card was used recently.","#a4c6c9","key"],
-    ["Research Notes","The notes describe an unauthorized experiment.","#d2d6ce","paper"],
-    ["Broken Sensor","A monitoring sensor was deliberately damaged.","#7c9b9d","tool"],
-    ["Chemical Stain","A strange stain appears near the workstation.","#72c9a4","glass"],
-    ["Server Log","The server records an unusual data transfer.","#8db5c4","paper"],
-    ["Glove Print","A glove impression remains on the chamber.","#b6c5c1","print"],
-    ["Power Switch","The power system was manually overridden.","#c8a65c","tool"],
-    ["Storage Label","A storage label was replaced.","#d2d6ce","tag"],
-    ["Lab Schedule","An experiment was added after approval.","#c3cbbd","paper"],
-    ["Broken Seal","A sealed cabinet was opened without authorization.","#a3b8b2","lock"],
-    ["Backup Drive","A backup drive contains a missing file reference.","#697d83","tool"]
-  ],
-  office:[
-    ["Draft Proposal","A confidential proposal draft was left behind.","#d7c8a6","paper"],
-    ["USB Drive","A USB drive contains a suspicious file name.","#637d89","tool"],
-    ["Meeting Schedule","The meeting time was changed without approval.","#d5c7a3","paper"],
-    ["Desk Fingerprint","A partial print appears near the document tray.","#b6a58c","print"],
-    ["Access Record","An employee entered after office hours.","#b9c3c4","paper"],
-    ["Printer History","A document was printed and deleted from the queue.","#d7d0c1","paper"],
-    ["Broken Seal","The confidential cabinet seal is damaged.","#b99d65","lock"],
-    ["Email Note","A printed email contains a misleading instruction.","#d7c8a6","paper"],
-    ["Conference Key","A meeting-room key was found near the desk.","#c6a66b","key"],
-    ["Camera Blind Spot","The camera was pointed away from the office door.","#80969a","tool"],
-    ["Financial Sheet","A financial entry was altered before the meeting.","#d5c7a3","paper"],
-    ["Visitor Register","An unexpected visitor signed in under another name.","#d7c8a6","paper"]
-  ],
-  forest:[
-    ["Broken Branch","A fresh branch break marks a recent visitor.","#76513a","tool"],
-    ["Boot Prints","Heavy boot prints lead toward the cabin.","#9a8065","foot"],
-    ["Old Map","A hand-drawn map marks a hidden location.","#c8b28a","paper"],
-    ["Campfire Ash","The fire was used more recently than expected.","#77716a","tool"],
-    ["Rusty Key","A rusty key fits an old storage box.","#9a8157","key"],
-    ["Bottle Label","The bottle label identifies a local supplier.","#9b6b48","tag"],
-    ["Cabin Note","A note warns someone not to enter the cellar.","#c9b997","paper"],
-    ["Torn Fabric","A fabric piece is caught on a wooden nail.","#80525b","tag"],
-    ["Hidden Compass","A compass points toward an unusual trail.","#bda46e","tool"],
-    ["Tool Marks","Fresh marks appear on the cellar entrance.","#8b7256","tool"],
-    ["Trail Record","A trail record has a missing page.","#c7b48f","paper"],
-    ["Photograph","A photograph shows an unknown person near the cabin.","#a58a66","paper"]
-  ],
-  temple:[
-    ["Stone Inscription","An inscription describes a concealed chamber.","#c2a477","paper"],
-    ["Broken Idol","The idol was broken from the inside.","#9d8460","tool"],
-    ["Ancient Key","A carved key fits a hidden mechanism.","#b79a65","key"],
-    ["Dust Pattern","The dust suggests an object was recently moved.","#a28e70","foot"],
-    ["Offering Bowl","The bowl contains a recently placed token.","#b69a6c","tag"],
-    ["Wall Symbol","A symbol appears different from the others.","#c6a875","paper"],
-    ["Rope Fiber","A rope fiber is caught near the altar.","#9b805b","tag"],
-    ["Hidden Compartment","A small compartment is concealed in the stone.","#8f795b","lock"],
-    ["Ceremonial Record","A record names an unauthorized visitor.","#d0bd95","paper"],
-    ["Chisel Mark","Fresh chisel marks reveal recent work.","#9d8668","tool"],
-    ["Relic Dust","Dust on the pedestal is uneven.","#b8a17d","tool"],
-    ["Temple Sketch","A sketch shows a second entrance.","#cbb994","paper"]
-  ],
-  bunker:[
-    ["Radio Message","A recorded message mentions an unknown code.","#8c9b9d","tool"],
-    ["Control Key","A control-room key was used recently.","#c1a66d","key"],
-    ["Power Log","The power system was switched manually.","#c2b58f","paper"],
-    ["Supply List","A supply count does not match the storage crates.","#c9b994","paper"],
-    ["Broken Antenna","The radio antenna has fresh damage.","#7e9295","tool"],
-    ["Map Fragment","A map fragment marks an unlisted exit.","#b8a27d","paper"],
-    ["Access Code","A code was written beneath the console.","#a3b1ad","tag"],
-    ["Boot Print","A fresh print appears near the command table.","#8e7a64","foot"],
-    ["Sealed Box","A storage box has a broken seal.","#9a815d","lock"],
-    ["Medical Record","A medical record has a missing signature.","#d0c7b5","paper"],
-    ["Radio Frequency","An unusual frequency was recently selected.","#93a8a8","tool"],
-    ["Emergency Plan","The emergency plan contains an extra route.","#c5b18a","paper"]
-  ],
-  hospital:[
-    ["Patient Chart","A patient's chart contains a changed entry.","#d5d0c2","paper"],
-    ["Medicine Bottle","The bottle label does not match its contents.","#b4cbd0","glass"],
-    ["Nurse Log","The night-shift record has a missing signature.","#d3cbbd","paper"],
-    ["Broken Monitor","The monitor cable was disconnected.","#7e9b9d","tool"],
-    ["Room Key","A restricted room key was left behind.","#bda16b","key"],
-    ["Footprints","Footprints lead toward the medicine storage.","#a99c89","foot"],
-    ["Medical Note","A note mentions an unregistered visitor.","#d8d2c5","paper"],
-    ["Cabinet Lock","The medicine cabinet lock is damaged.","#bda16b","lock"],
-    ["Visitor Slip","A visitor used an incorrect room number.","#d2c7b6","paper"],
-    ["Glove","A glove was found beside the patient's bed.","#d4d7d0","tag"],
-    ["Power Record","The power supply was interrupted manually.","#c7c5b9","paper"],
-    ["Hidden File","A file was placed behind the monitor.","#d2c7b6","paper"]
-  ],
-  prison:[
-    ["Cell Key","A cell key was copied without authorization.","#bba16b","key"],
-    ["Guard Log","The guard shift record has a missing entry.","#c8b995","paper"],
-    ["Wall Scratch","Fresh scratches form a strange pattern.","#8c8173","tool"],
-    ["Torn Uniform","A piece of uniform was found near the bars.","#75656b","tag"],
-    ["Hidden Note","A note describes a planned escape route.","#c9b995","paper"],
-    ["Broken Lock","The lock shows signs of forced opening.","#a28d67","lock"],
-    ["Footprints","Footprints lead toward the guard desk.","#94816c","foot"],
-    ["Watch Record","The watch log does not match the wall clock.","#bca16e","clock"],
-    ["Storage Tag","A storage tag belongs to another cell.","#c1a06a","tag"],
-    ["Tool Fragment","A metal tool fragment was found beneath the bed.","#8c989a","tool"],
-    ["Visitor Register","A visitor signed in under a false identity.","#c9b995","paper"],
-    ["Gate Mechanism","The gate mechanism was recently tampered with.","#9a9d98","tool"]
-  ]
-};
-
-function createClueVisual(type,color){
-  const material = mvMat(color,0.55);
-  const group = new THREE.Group();
-
-  if(type==="key"){
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(0.19,0.045,8,16),
-      material
-    );
-    group.add(ring);
-
-    const stem = new THREE.Mesh(
-      new THREE.BoxGeometry(0.55,0.07,0.07),
-      material
-    );
-    stem.position.x=0.32;
-    group.add(stem);
-
-    const tooth = new THREE.Mesh(
-      new THREE.BoxGeometry(0.08,0.2,0.07),
-      material
-    );
-    tooth.position.set(0.48,-0.08,0);
-    group.add(tooth);
-  }
-  else if(type==="paper"){
-    const sheet = new THREE.Mesh(
-      new THREE.BoxGeometry(0.65,0.035,0.85),
-      material
-    );
-    group.add(sheet);
-
-    for(let i=0;i<3;i++){
-      const line = new THREE.Mesh(
-        new THREE.BoxGeometry(0.42,0.015,0.025),
-        mvMat("#655b4d")
-      );
-      line.position.set(0,0.03,-0.22+i*0.18);
-      group.add(line);
-    }
-  }
-  else if(type==="glass"){
-    const glass = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.16,0.12,0.48,12),
-      new THREE.MeshStandardMaterial({
-        color:color,
-        transparent:true,
-        opacity:0.7,
-        metalness:0.15,
-        roughness:0.15
-      })
-    );
-    group.add(glass);
-  }
-  else if(type==="foot"){
-    const foot = new THREE.Mesh(
-      new THREE.BoxGeometry(0.28,0.07,0.55),
-      material
-    );
-    group.add(foot);
-  }
-  else if(type==="clock"){
-    const face = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.3,0.3,0.1,20),
-      material
-    );
-    group.add(face);
-  }
-  else if(type==="lock"){
-    const body = new THREE.Mesh(
-      new THREE.BoxGeometry(0.38,0.34,0.18),
-      material
-    );
-    group.add(body);
-
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(0.15,0.045,8,16,Math.PI),
-      material
-    );
-    ring.position.y=0.22;
-    group.add(ring);
-  }
-  else if(type==="print"){
-    const print = new THREE.Mesh(
-      new THREE.SphereGeometry(0.2,12,8),
-      material
-    );
-    print.scale.set(1,0.12,1);
-    group.add(print);
-  }
-  else{
-    const object = new THREE.Mesh(
-      new THREE.BoxGeometry(0.4,0.3,0.4),
-      material
-    );
-    group.add(object);
-  }
-
-  return group;
-}
-
-function updateEvidenceUI(){
-  const count = collected.length;
-  const total = CLUE_DATA[LEVELS[selected].id].length;
-
-  document.getElementById("evCount").textContent =
-    "Evidence: "+count+"/"+total;
-
-  document.getElementById("evidenceList").innerHTML =
-    collected.map(function(item,index){
-      return '<div class="evidence-item">'+
-        '<b>'+escapeHTML(item.name)+'</b>'+
-        '<small>'+escapeHTML(item.description)+'</small>'+
-        '</div>';
-    }).join("");
-
-  document.getElementById("inventory").style.display =
-    count ? "block" : "none";
-}
-
-function createCluesForLevel(){
-  const level = LEVELS[selected];
-  const data = CLUE_DATA[level.id];
-
-  collected = [];
-  clueObjects = [];
-
-  const positions = [
-    [-6,0.35,-5],[-3,0.35,-2],[0,0.35,-5],
-    [4,0.35,-3],[6,0.35,1],[-5,0.35,4],
-    [0,0.35,5],[4,0.35,5],[-7,0.35,0],
-    [7,0.35,-5],[0,1.5,7],[-3,2.4,7]
-  ];
-
-  data.forEach(function(clue,index){
-    const pos = positions[index];
-
-    const visual = createClueVisual(clue[3],clue[2]);
-    visual.position.set(pos[0],pos[1],pos[2]);
-    visual.userData.clueIndex=index;
-    visual.userData.clueName=clue[0];
-    visual.userData.description=clue[1];
-    visual.userData.found=false;
-
-    roomGroup.add(visual);
-
-    // Highlight marker
-    const marker = new THREE.Mesh(
-      new THREE.SphereGeometry(0.055,8,8),
-      new THREE.MeshBasicMaterial({color:"#ffe28a"})
-    );
-    marker.position.set(0,0.38,0);
-    visual.add(marker);
-
-    clueObjects.push(visual);
-  });
-
-  updateEvidenceUI();
-}
-
-function collectClue(clue){
-  if(!clue || clue.userData.found) return;
-
-  clue.userData.found=true;
-
-  const index=clue.userData.clueIndex;
-  const data=CLUE_DATA[LEVELS[selected].id][index];
-
-  collected.push({
-    name:data[0],
-    description:data[1]
-  });
-
-  clue.visible=false;
-
-  updateEvidenceUI();
-
-  showToast("Evidence collected: "+data[0]);
-  say(data[0]+": "+data[1]);
-}
-
-
-function createLevelButtons(){
-  const grid=document.getElementById("levelGrid");
-  grid.innerHTML="";
-
-  LEVELS.forEach(function(level,index){
-    const button=document.createElement("button");
-    button.className="level-card";
-    button.type="button";
-
-    button.innerHTML=
-      '<span class="level-number">CASE '+String(index+1).padStart(2,"0")+'</span>'+
-      '<strong>'+escapeHTML(level.name)+'</strong>'+
-  '<small>'+escapeHTML(level.location || "Explore the mystery location")+'</small>'+
-      '<span class="level-enter">ENTER INVESTIGATION →</span>';
-
-    button.addEventListener("click",function(){
-      selected=index;
-      loadLevel(index);
-    });
-
-    grid.appendChild(button);
-  });
-}
-
-function showEvidenceBoard(){
-  if(!collected.length){
-    showToast("No evidence collected yet.");
-    return;
-  }
-
-  const names=collected.map(function(item,i){
-    return (i+1)+". "+item.name+"\n"+item.description;
-  }).join("\n\n");
-
-  showModal(
-    "EVIDENCE BOARD",
-    "Collected evidence: "+collected.length+
-    "\n\n"+names
-  );
-}
-
-let raycaster = new THREE.Raycaster();
-let pointer = new THREE.Vector2();
-let moveForward = false;
-let moveBackward = false;
-let moveLeft = false;
-let moveRight = false;
-let dragging = false;
-let lastPointerX = 0;
-let lastPointerY = 0;
-let gamePaused = false;
-let lastFrameTime = 0;
-
-function showModal(title,message){
-  document.getElementById("modalTitle").textContent=title;
-  document.getElementById("modalText").textContent=message;
-  document.getElementById("modal").style.display="flex";
-}
-
-function closeModal(){
-  document.getElementById("modal").style.display="none";
-}
-
-function openMenu(){
-  gamePaused=true;
-  document.getElementById("menu").style.display="flex";
-}
-
-function closeMenu(){
-  document.getElementById("menu").style.display="none";
-  gamePaused=false;
-}
-
-function loadLevel(index){
-  if(index<0 || index>=LEVELS.length) return;
-
-  selected=index;
-  const level=LEVELS[selected];
-
-  collected=[];
-  gamePaused=false;
-
-  document.getElementById("menu").style.display="none";
-  document.getElementById("modal").style.display="none";
-
-  document.getElementById("caseName").textContent=level.name;
-  document.getElementById("mission").textContent=
-    "INVESTIGATE: "+level.location;
-
-  document.getElementById("roomName").textContent=level.location;
-  document.getElementById("gameState").textContent="INVESTIGATION ACTIVE";
-
-  scene.background=new THREE.Color(level.wall || "#333333");
-  scene.fog=new THREE.Fog(level.wall || "#333333",12,28);
-
-  createRoom(level);
-  createCluesForLevel();
-
-  camera.position.set(0,1.7,7);
-  yaw=0;
-  pitch=0;
-  camera.rotation.order="YXZ";
-  camera.rotation.set(0,0,0);
-
-  document.getElementById("hint").style.display="block";
-  say("Investigation started. Explore the room and inspect suspicious objects.");
-  showToast("Case opened: "+level.name);
-}
-
-function getClueFromObject(object){
-  let current=object;
-
-  while(current){
-    if(current.userData && current.userData.clueIndex!==undefined){
-      return current;
-    }
-    current=current.parent;
-  }
-
-  return null;
-}
-
-function inspectAt(x,y){
-  if(!running || gamePaused) return;
-
-  pointer.x=x;
-  pointer.y=y;
-
-  raycaster.setFromCamera(pointer,camera);
-
-  const targets=[];
-  clueObjects.forEach(function(clue){
-    if(clue.visible) targets.push(clue);
-  });
-
-  const hits=raycaster.intersectObjects(targets,true);
-
-  if(hits.length){
-    const clue=getClueFromObject(hits[0].object);
-
-    if(clue){
-      collectClue(clue);
-      return;
-    }
-  }
-
-  say("Nothing important found here. Look around carefully.");
-}
-
-function inspectCenter(){
-  inspectAt(0,0);
-}
-
-function inspectScreenPosition(event){
-  if(!renderer || !renderer.domElement) return;
-
-  const rect=renderer.domElement.getBoundingClientRect();
-
-  pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
-  pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
-
-  raycaster.setFromCamera(pointer,camera);
-
-  const targets=clueObjects.filter(function(clue){
-    return clue.visible;
-  });
-
-  const hits=raycaster.intersectObjects(targets,true);
-
-  if(hits.length){
-    const clue=getClueFromObject(hits[0].object);
-
-    if(clue){
-      collectClue(clue);
-      return true;
-    }
-  }
-
-  return false;
-}
-
-function updateCamera(){
-  camera.rotation.order="YXZ";
-  camera.rotation.y=yaw;
-  camera.rotation.x=pitch;
-}
-
-function movePlayer(delta){
-  if(!running || gamePaused) return;
-
-  const speed=4.2*delta;
-  const direction=new THREE.Vector3();
-
-  if(moveForward || keys["w"] || keys["arrowup"]){
-    direction.z-=1;
-  }
-
-  if(moveBackward || keys["s"] || keys["arrowdown"]){
-    direction.z+=1;
-  }
-
-  if(moveLeft || keys["a"] || keys["arrowleft"]){
-    direction.x-=1;
-  }
-
-  if(moveRight || keys["d"] || keys["arrowright"]){
-    direction.x+=1;
-  }
-
-  if(direction.lengthSq()>0){
-    direction.normalize();
-
-    const forward=new THREE.Vector3(
-      -Math.sin(yaw),0,-Math.cos(yaw)
-    );
-
-    const right=new THREE.Vector3(
-      Math.cos(yaw),0,-Math.sin(yaw)
-    );
-
-    const movement=new THREE.Vector3();
-
-    movement.addScaledVector(forward,-direction.z);
-    movement.addScaledVector(right,direction.x);
-
-    camera.position.addScaledVector(movement,speed);
-
-    camera.position.x=THREE.MathUtils.clamp(camera.position.x,-8,8);
-    camera.position.z=THREE.MathUtils.clamp(camera.position.z,-8,8);
-  }
-}
-
-function animateClues(time){
-  clueObjects.forEach(function(clue,index){
-    if(!clue.visible) return;
-
-    clue.rotation.y=Math.sin(time*0.001+index)*0.18;
-    clue.position.y+=Math.sin(time*0.002+index)*0.0008;
-  });
-}
-
-function animate(){
-  requestAnimationFrame(animate);
-
-  if(!renderer || !scene || !camera) return;
-
-  const delta=Math.min(clock.getDelta(),0.05);
-
-  if(!gamePaused){
-    movePlayer(delta);
-    updateCamera();
-    animateClues(performance.now());
-  }
-
-  renderer.render(scene,camera);
-}
-
-function bindHoldButton(id,onStart,onEnd){
-  const element=document.getElementById(id);
-  if(!element) return;
-
-  element.addEventListener("pointerdown",function(event){
-    event.preventDefault();
-    onStart();
-  });
-
-  ["pointerup","pointercancel","pointerleave"].forEach(function(name){
-    element.addEventListener(name,function(event){
-      event.preventDefault();
-      onEnd();
-    });
-  });
-}
-
-function setupMobileControls(){
-  bindHoldButton("up",
-    function(){moveForward=true;},
-    function(){moveForward=false;}
-  );
-
-  bindHoldButton("down",
-    function(){moveBackward=true;},
-    function(){moveBackward=false;}
-  );
-
-  bindHoldButton("left",
-    function(){moveLeft=true;},
-    function(){moveLeft=false;}
-  );
-
-  bindHoldButton("right",
-    function(){moveRight=true;},
-    function(){moveRight=false;}
-  );
-
-  document.getElementById("inspect").addEventListener("click",function(){
-    inspectCenter();
-  });
-
-  document.getElementById("board").addEventListener("click",function(){
-    showEvidenceBoard();
-  });
-
-  document.getElementById("pause").addEventListener("click",function(){
-    if(gamePaused){
-      closeMenu();
-    }else{
-      openMenu();
-    }
-  });
-}
+// ==========================================
+// KEYBOARD CONTROLS
+// ==========================================
 
 function setupKeyboard(){
-  window.addEventListener("keydown",function(event){
-    const key=event.key.toLowerCase();
-    keys[key]=true;
 
-    if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(key)){
-      event.preventDefault();
-    }
+ window.addEventListener("keydown",function(event){
 
-    if(key==="e"){
-      inspectCenter();
-    }
+  const key=event.key.toLowerCase();
 
-    if(key==="b"){
-      showEvidenceBoard();
-    }
+  keys[key]=true;
 
-    if(key==="escape"){
-      if(gamePaused){
-        closeMenu();
-      }else{
-        openMenu();
-      }
-    }
-  });
+  if([
+   "arrowup",
+   "arrowdown",
+   "arrowleft",
+   "arrowright",
+   " "
+  ].includes(key)){
+   event.preventDefault();
+  }
 
-  window.addEventListener("keyup",function(event){
-    keys[event.key.toLowerCase()]=false;
-  });
+  if(key==="e"){
+   inspectAtCenter();
+  }
 
-  window.addEventListener("blur",function(){
-    keys={};
-    moveForward=false;
-    moveBackward=false;
-    moveLeft=false;
-    moveRight=false;
-    dragging=false;
-  });
+  if(key==="escape"){
+   togglePause();
+  }
+
+ });
+
+ window.addEventListener("keyup",function(event){
+
+  keys[event.key.toLowerCase()]=false;
+
+ });
+
 }
 
+// ==========================================
+// MOBILE MOVEMENT BUTTONS
+// ==========================================
+
+function setupMobileControls(){
+
+ const buttons={
+  up:"w",
+  down:"s",
+  left:"a",
+  right:"d"
+ };
+
+ Object.keys(buttons).forEach(function(id){
+
+  const button=document.getElementById(id);
+
+  if(!button) return;
+
+  const key=buttons[id];
+
+  button.addEventListener("touchstart",function(event){
+   event.preventDefault();
+   keys[key]=true;
+  },{passive:false});
+
+  button.addEventListener("touchend",function(event){
+   event.preventDefault();
+   keys[key]=false;
+  },{passive:false});
+
+  button.addEventListener("touchcancel",function(){
+   keys[key]=false;
+  });
+
+  button.addEventListener("mousedown",function(){
+   keys[key]=true;
+  });
+
+  button.addEventListener("mouseup",function(){
+   keys[key]=false;
+  });
+
+  button.addEventListener("mouseleave",function(){
+   keys[key]=false;
+  });
+
+ });
+
+ const inspectButton=document.getElementById("inspect");
+
+ if(inspectButton){
+  inspectButton.addEventListener("click",function(){
+   inspectAtCenter();
+  });
+ }
+
+}
+
+// ==========================================
+// CAMERA LOOK CONTROLS
+// ==========================================
+
 function setupLookControls(){
-  const canvas=renderer.domElement;
 
-  canvas.addEventListener("pointerdown",function(event){
-    if(event.pointerType==="mouse" && event.button!==0) return;
+ const area=document.getElementById("world");
 
-    dragging=true;
-    lastPointerX=event.clientX;
-    lastPointerY=event.clientY;
+ if(!area) return;
 
-    if(canvas.setPointerCapture){
-      canvas.setPointerCapture(event.pointerId);
-    }
+ let touching=false;
+ let lastX=0;
+ let lastY=0;
+
+ area.addEventListener("touchstart",function(event){
+
+  if(event.touches.length!==1) return;
+
+  touching=true;
+  lastX=event.touches[0].clientX;
+  lastY=event.touches[0].clientY;
+
+ },{passive:true});
+
+ area.addEventListener("touchmove",function(event){
+
+  if(!touching || !camera) return;
+
+  const touch=event.touches[0];
+
+  const dx=touch.clientX-lastX;
+  const dy=touch.clientY-lastY;
+
+  yaw-=dx*0.004;
+  pitch-=dy*0.004;
+
+  pitch=THREE.MathUtils.clamp(
+   pitch,
+   -1.15,
+   1.15
+  );
+
+  camera.rotation.set(pitch,yaw,0);
+
+  lastX=touch.clientX;
+  lastY=touch.clientY;
+
+ },{passive:true});
+
+ area.addEventListener("touchend",function(){
+  touching=false;
+ },{passive:true});
+
+ area.addEventListener("mousemove",function(event){
+
+  if(!running || gamePaused) return;
+  if(event.buttons!==1) return;
+
+  yaw-=event.movementX*0.0025;
+  pitch-=event.movementY*0.0025;
+
+  pitch=THREE.MathUtils.clamp(
+   pitch,
+   -1.15,
+   1.15
+  );
+
+  camera.rotation.set(pitch,yaw,0);
+
+ });
+
+}
+
+// ==========================================
+// PLAYER MOVEMENT
+// ==========================================
+
+function updatePlayer(delta){
+
+ if(!camera || gamePaused || !running) return;
+
+ const speed=4.2*delta;
+
+ let forward=0;
+ let sideways=0;
+
+ if(keys["w"] || keys["arrowup"]) forward+=1;
+ if(keys["s"] || keys["arrowdown"]) forward-=1;
+ if(keys["a"] || keys["arrowleft"]) sideways-=1;
+ if(keys["d"] || keys["arrowright"]) sideways+=1;
+
+ if(forward===0 && sideways===0) return;
+
+ const direction=new THREE.Vector3();
+
+ camera.getWorldDirection(direction);
+ direction.y=0;
+ direction.normalize();
+
+ const right=new THREE.Vector3();
+ right.crossVectors(direction,new THREE.Vector3(0,1,0));
+ right.normalize();
+
+ const movement=new THREE.Vector3();
+
+ movement.addScaledVector(direction,forward);
+ movement.addScaledVector(right,sideways);
+
+ if(movement.length()>0){
+  movement.normalize();
+ }
+
+ camera.position.addScaledVector(movement,speed);
+
+ // Room boundary protection
+
+ camera.position.x=THREE.MathUtils.clamp(
+  camera.position.x,
+  -7.8,
+  7.8
+ );
+
+ camera.position.z=THREE.MathUtils.clamp(
+  camera.position.z,
+  -7.8,
+  7.8
+ );
+
+ camera.position.y=1.7;
+
+}
+
+// ==========================================
+// MAIN ANIMATION LOOP
+// ==========================================
+
+function animate(){
+
+ if(!renderer || !scene || !camera) return;
+
+ requestAnimationFrame(animate);
+
+ const delta=Math.min(clock.getDelta(),0.05);
+
+ updatePlayer(delta);
+
+ // Subtle environment animation
+
+ if(roomGroup){
+
+  roomGroup.traverse(function(object){
+
+   if(object.userData && object.userData.flickerLight){
+
+    object.intensity=
+     object.userData.baseIntensity+
+     Math.sin(performance.now()*0.004)*0.08;
+
+   }
+
   });
 
-  canvas.addEventListener("pointermove",function(event){
-    if(!dragging || gamePaused) return;
+ }
 
-    const dx=event.clientX-lastPointerX;
-    const dy=event.clientY-lastPointerY;
+ renderer.render(scene,camera);
 
-    lastPointerX=event.clientX;
-    lastPointerY=event.clientY;
+}
 
-    yaw-=dx*0.004;
-    pitch-=dy*0.004;
+// ==========================================
+// CENTER SCREEN INSPECTION
+// ==========================================
 
-    pitch=THREE.MathUtils.clamp(pitch,-0.65,0.65);
+function inspectAtCenter(){
+
+ if(!camera || !scene || !raycaster) return;
+
+ raycaster.setFromCamera(
+  new THREE.Vector2(0,0),
+  camera
+ );
+
+ const targets=[];
+
+ if(roomGroup){
+  roomGroup.traverse(function(object){
+
+   if(object.userData && object.userData.clueId){
+    targets.push(object);
+   }
+
+  });
+ }
+
+ const hits=raycaster.intersectObjects(targets,true);
+
+ if(hits.length>0){
+
+  let target=hits[0].object;
+
+  while(target && !target.userData.clueId){
+   target=target.parent;
+  }
+
+  if(target && target.userData.clueId){
+   collectClue(target.userData.clueId);
+   return;
+  }
+
+ }
+
+ showToast("Move closer and aim at an evidence marker.");
+
+}
+
+// ==========================================
+// PAUSE SUPPORT
+// ==========================================
+
+function togglePause(){
+
+ if(!running) return;
+
+ gamePaused=!gamePaused;
+
+ const pauseScreen=document.getElementById("pause");
+
+ if(pauseScreen){
+  pauseScreen.style.display=
+   gamePaused ? "flex" : "none";
+ }
+
+ if(gamePaused){
+  showToast("Investigation paused");
+ }else{
+  showToast("Investigation resumed");
+ }
+
+}
+
+// ==========================================
+// SIMPLE TOAST MESSAGE
+// ==========================================
+
+function showToast(message){
+
+ const element=document.getElementById("toast");
+
+ if(!element) return;
+
+ element.textContent=message;
+ element.style.display="block";
+
+ clearTimeout(toastTimer);
+
+ toastTimer=setTimeout(function(){
+  element.style.display="none";
+ },2400);
+
+}
+
+</script>
+
+<script>
+// ==========================================
+// MYSTERYVERSE - PART 4
+// EVIDENCE + INSPECTION + CASE BOARD
+// ==========================================
+
+function getCurrentLevelId(){
+
+ if(typeof selected==="string") return selected;
+
+ if(selected && selected.id) return selected.id;
+
+ return "museum";
+}
+
+// ==========================================
+// FIND CLUE INFORMATION
+// ==========================================
+
+function getClueInformation(clueId){
+
+ let found=null;
+
+ if(roomGroup){
+
+  roomGroup.traverse(function(object){
+
+   if(object.userData &&
+      object.userData.clueId===clueId){
+
+    found=object.userData;
+
+   }
+
   });
 
-  canvas.addEventListener("pointerup",function(event){
-    if(!dragging) return;
+ }
 
-    const dx=Math.abs(event.clientX-lastPointerX);
-    const dy=Math.abs(event.clientY-lastPointerY);
+ if(found && (found.name || found.description)){
 
-    dragging=false;
+  return {
+   name:found.name || "Unknown Evidence",
+   description:found.description || "An unidentified piece of evidence.",
+   type:found.type || "Evidence"
+  };
 
-    // Tap/click without camera movement inspects the object
-    if(dx<8 && dy<8){
-      inspectScreenPosition(event);
-    }
+ }
+
+ const levelId=getCurrentLevelId();
+ const data=CLUE_DATA[levelId] || [];
+
+ for(let i=0;i<data.length;i++){
+
+  const possibleId=levelId+"_"+i;
+
+  if(possibleId===clueId){
+
+   return {
+    name:data[i][0],
+    description:data[i][1],
+    type:data[i][2]
+   };
+
+  }
+
+ }
+
+ return {
+  name:"Unknown Evidence",
+  description:"This evidence has been recovered from the scene.",
+  type:"Evidence"
+ };
+
+}
+
+// ==========================================
+// COLLECT EVIDENCE
+// ==========================================
+
+function collectClue(clueId){
+
+ if(!clueId) return;
+
+ if(collected.includes(clueId)){
+  showToast("This evidence is already collected.");
+  return;
+ }
+
+ const info=getClueInformation(clueId);
+
+ collected.push(clueId);
+
+ // Remove collected clue from the room
+
+ if(roomGroup){
+
+  const removeList=[];
+
+  roomGroup.traverse(function(object){
+
+   if(object.userData &&
+      object.userData.clueId===clueId){
+
+    removeList.push(object);
+
+   }
+
   });
 
-  canvas.addEventListener("pointercancel",function(){
-    dragging=false;
+  removeList.forEach(function(object){
+
+   let target=object;
+
+   while(target.parent && target.parent!==roomGroup){
+    target=target.parent;
+   }
+
+   if(target.parent===roomGroup){
+    roomGroup.remove(target);
+   }else if(object.parent){
+    object.parent.remove(object);
+   }
+
   });
+
+ }
+
+ updateEvidenceUI();
+
+ showToast("Evidence collected: "+info.name);
+
+ openEvidenceDetails(clueId);
+
+}
+
+// ==========================================
+// UPDATE EVIDENCE COUNTER AND LIST
+// ==========================================
+
+function updateEvidenceUI(){
+
+ const count=document.getElementById("evCount");
+
+ if(count){
+  count.textContent=collected.length;
+ }
+
+ const list=document.getElementById("evidenceList");
+
+ if(!list) return;
+
+ list.innerHTML="";
+
+ if(collected.length===0){
+
+  list.innerHTML=
+   '<div class="empty-evidence">No evidence collected yet.</div>';
+
+  return;
+
+ }
+
+ collected.forEach(function(id,index){
+
+  const info=getClueInformation(id);
+
+  const item=document.createElement("button");
+
+  item.type="button";
+  item.className="evidence-item";
+
+  item.innerHTML=
+   '<span class="evidence-number">'+
+   String(index+1).padStart(2,"0")+
+   '</span>'+
+   '<span class="evidence-name">'+
+   escapeGameText(info.name)+
+   '</span>'+
+   '<span class="evidence-arrow">›</span>';
+
+  item.addEventListener("click",function(){
+   openEvidenceDetails(id);
+  });
+
+  list.appendChild(item);
+
+ });
+
+}
+
+// ==========================================
+// SAFE TEXT DISPLAY
+// ==========================================
+
+function escapeGameText(value){
+
+ return String(value)
+  .replace(/&/g,"&amp;")
+  .replace(/</g,"&lt;")
+  .replace(/>/g,"&gt;")
+  .replace(/"/g,"&quot;")
+  .replace(/'/g,"&#039;");
+
+}
+
+// ==========================================
+// OPEN MODAL
+// ==========================================
+
+function openGameModal(title,message){
+
+ const modal=document.getElementById("modal");
+ const modalTitle=document.getElementById("modalTitle");
+ const modalText=document.getElementById("modalText");
+
+ if(!modal || !modalTitle || !modalText) return;
+
+ modalTitle.textContent=title;
+ modalText.textContent=message;
+
+ modal.style.display="flex";
+ gamePaused=true;
+
+}
+
+// ==========================================
+// CLOSE MODAL
+// ==========================================
+
+function closeGameModal(){
+
+ const modal=document.getElementById("modal");
+
+ if(modal){
+  modal.style.display="none";
+ }
+
+ gamePaused=false;
+
+}
+
+function openEvidenceDetails(clueId){
+
+ const info=getClueInformation(clueId);
+
+ openGameModal(
+  "EVIDENCE REPORT",
+  info.name+
+  "\n\nCATEGORY: "+info.type+
+  "\n\n"+info.description+
+  "\n\nSTATUS: COLLECTED"
+ );
+
+}
+
+// ==========================================
+// CASE BOARD
+// ==========================================
+
+function openCaseBoard(){
+
+ if(collected.length===0){
+
+  openGameModal(
+   "INVESTIGATION BOARD",
+   "No evidence has been collected yet.\n\nExplore the room and inspect the highlighted evidence markers."
+  );
+
+  return;
+
+ }
+
+ let report="RECOVERED EVIDENCE\n\n";
+
+ collected.forEach(function(id,index){
+
+  const info=getClueInformation(id);
+
+  report+=
+   (index+1)+". "+info.name+
+   "\nCategory: "+info.type+
+   "\n"+info.description+
+   "\n\n";
+
+ });
+
+ report+="TOTAL EVIDENCE: "+collected.length;
+
+ openGameModal("CASE BOARD",report);
+
+}
+
+// ==========================================
+// MODAL EVENTS
+// ==========================================
+
+function setupEvidenceInterface(){
+
+ const closeButton=document.getElementById("modalClose");
+
+ if(closeButton){
+
+  closeButton.addEventListener("click",function(event){
+   event.stopPropagation();
+   closeGameModal();
+  });
+
+ }
+
+ const modal=document.getElementById("modal");
+
+ if(modal){
+
+  modal.addEventListener("click",function(event){
+
+   if(event.target===modal){
+    closeGameModal();
+   }
+
+  });
+
+ }
+
+ const board=document.getElementById("board");
+
+ if(board){
+
+  board.addEventListener("click",function(event){
+
+   event.preventDefault();
+   openCaseBoard();
+
+  });
+
+ }
+
+}
+
+// ==========================================
+// INVESTIGATION STATUS
+// ==========================================
+
+function updateInvestigationStatus(){
+
+ const state=document.getElementById("gameState");
+
+ if(!state) return;
+
+ const totalData=CLUE_DATA[getCurrentLevelId()] || [];
+
+ const total=totalData.length;
+
+ if(total>0 && collected.length>=total){
+
+  state.textContent="ALL EVIDENCE FOUND";
+
+ }else{
+
+  state.textContent="INVESTIGATING";
+
+ }
+
+}
+
+// ==========================================
+// PART 4 INITIALIZATION
+// ==========================================
+
+function initializeEvidenceSystem(){
+
+ collected=[];
+ clueObjects=[];
+
+ updateEvidenceUI();
+ updateInvestigationStatus();
+
+ setupEvidenceInterface();
+
+}
+
+</script>
+
+<script>
+// ==========================================
+// MYSTERYVERSE - PART 4
+// EVIDENCE + INSPECTION + CASE BOARD
+// ==========================================
+
+function getCurrentLevelId(){
+
+ if(typeof selected==="string") return selected;
+
+ if(selected && selected.id) return selected.id;
+
+ return "museum";
+}
+
+// ==========================================
+// FIND CLUE INFORMATION
+// ==========================================
+
+function getClueInformation(clueId){
+
+ let found=null;
+
+ if(roomGroup){
+
+  roomGroup.traverse(function(object){
+
+   if(object.userData &&
+      object.userData.clueId===clueId){
+
+    found=object.userData;
+
+   }
+
+  });
+
+ }
+
+ if(found && (found.name || found.description)){
+
+  return {
+   name:found.name || "Unknown Evidence",
+   description:found.description || "An unidentified piece of evidence.",
+   type:found.type || "Evidence"
+  };
+
+ }
+
+ const levelId=getCurrentLevelId();
+ const data=CLUE_DATA[levelId] || [];
+
+ for(let i=0;i<data.length;i++){
+
+  const possibleId=levelId+"_"+i;
+
+  if(possibleId===clueId){
+
+   return {
+    name:data[i][0],
+    description:data[i][1],
+    type:data[i][2]
+   };
+
+  }
+
+ }
+
+ return {
+  name:"Unknown Evidence",
+  description:"This evidence has been recovered from the scene.",
+  type:"Evidence"
+ };
+
+}
+
+// ==========================================
+// COLLECT EVIDENCE
+// ==========================================
+
+function collectClue(clueId){
+
+ if(!clueId) return;
+
+ if(collected.includes(clueId)){
+  showToast("This evidence is already collected.");
+  return;
+ }
+
+ const info=getClueInformation(clueId);
+
+ collected.push(clueId);
+
+ // Remove collected clue from the room
+
+ if(roomGroup){
+
+  const removeList=[];
+
+  roomGroup.traverse(function(object){
+
+   if(object.userData &&
+      object.userData.clueId===clueId){
+
+    removeList.push(object);
+
+   }
+
+  });
+
+  removeList.forEach(function(object){
+
+   let target=object;
+
+   while(target.parent && target.parent!==roomGroup){
+    target=target.parent;
+   }
+
+   if(target.parent===roomGroup){
+    roomGroup.remove(target);
+   }else if(object.parent){
+    object.parent.remove(object);
+   }
+
+  });
+
+ }
+
+ updateEvidenceUI();
+
+ showToast("Evidence collected: "+info.name);
+
+ openEvidenceDetails(clueId);
+
+}
+
+// ==========================================
+// UPDATE EVIDENCE COUNTER AND LIST
+// ==========================================
+
+function updateEvidenceUI(){
+
+ const count=document.getElementById("evCount");
+
+ if(count){
+  count.textContent=collected.length;
+ }
+
+ const list=document.getElementById("evidenceList");
+
+ if(!list) return;
+
+ list.innerHTML="";
+
+ if(collected.length===0){
+
+  list.innerHTML=
+   '<div class="empty-evidence">No evidence collected yet.</div>';
+
+  return;
+
+ }
+
+ collected.forEach(function(id,index){
+
+  const info=getClueInformation(id);
+
+  const item=document.createElement("button");
+
+  item.type="button";
+  item.className="evidence-item";
+
+  item.innerHTML=
+   '<span class="evidence-number">'+
+   String(index+1).padStart(2,"0")+
+   '</span>'+
+   '<span class="evidence-name">'+
+   escapeGameText(info.name)+
+   '</span>'+
+   '<span class="evidence-arrow">›</span>';
+
+  item.addEventListener("click",function(){
+   openEvidenceDetails(id);
+  });
+
+  list.appendChild(item);
+
+ });
+
+}
+
+// ==========================================
+// SAFE TEXT DISPLAY
+// ==========================================
+
+function escapeGameText(value){
+
+ return String(value)
+  .replace(/&/g,"&amp;")
+  .replace(/</g,"&lt;")
+  .replace(/>/g,"&gt;")
+  .replace(/"/g,"&quot;")
+  .replace(/'/g,"&#039;");
+
+}
+
+// ==========================================
+// OPEN MODAL
+// ==========================================
+
+function openGameModal(title,message){
+
+ const modal=document.getElementById("modal");
+ const modalTitle=document.getElementById("modalTitle");
+ const modalText=document.getElementById("modalText");
+
+ if(!modal || !modalTitle || !modalText) return;
+
+ modalTitle.textContent=title;
+ modalText.textContent=message;
+
+ modal.style.display="flex";
+ gamePaused=true;
+
+}
+
+// ==========================================
+// CLOSE MODAL
+// ==========================================
+
+function closeGameModal(){
+
+ const modal=document.getElementById("modal");
+
+ if(modal){
+  modal.style.display="none";
+ }
+
+ gamePaused=false;
+
+}
+
+function openEvidenceDetails(clueId){
+
+ const info=getClueInformation(clueId);
+
+ openGameModal(
+  "EVIDENCE REPORT",
+  info.name+
+  "\n\nCATEGORY: "+info.type+
+  "\n\n"+info.description+
+  "\n\nSTATUS: COLLECTED"
+ );
+
+}
+
+// ==========================================
+// CASE BOARD
+// ==========================================
+
+function openCaseBoard(){
+
+ if(collected.length===0){
+
+  openGameModal(
+   "INVESTIGATION BOARD",
+   "No evidence has been collected yet.\n\nExplore the room and inspect the highlighted evidence markers."
+  );
+
+  return;
+
+ }
+
+ let report="RECOVERED EVIDENCE\n\n";
+
+ collected.forEach(function(id,index){
+
+  const info=getClueInformation(id);
+
+  report+=
+   (index+1)+". "+info.name+
+   "\nCategory: "+info.type+
+   "\n"+info.description+
+   "\n\n";
+
+ });
+
+ report+="TOTAL EVIDENCE: "+collected.length;
+
+ openGameModal("CASE BOARD",report);
+
+}
+
+// ==========================================
+// MODAL EVENTS
+// ==========================================
+
+function setupEvidenceInterface(){
+
+ const closeButton=document.getElementById("modalClose");
+
+ if(closeButton){
+
+  closeButton.addEventListener("click",function(event){
+   event.stopPropagation();
+   closeGameModal();
+  });
+
+ }
+
+ const modal=document.getElementById("modal");
+
+ if(modal){
+
+  modal.addEventListener("click",function(event){
+
+   if(event.target===modal){
+    closeGameModal();
+   }
+
+  });
+
+ }
+
+ const board=document.getElementById("board");
+
+ if(board){
+
+  board.addEventListener("click",function(event){
+
+   event.preventDefault();
+   openCaseBoard();
+
+  });
+
+ }
+
+}
+
+// ==========================================
+// INVESTIGATION STATUS
+// ==========================================
+
+function updateInvestigationStatus(){
+
+ const state=document.getElementById("gameState");
+
+ if(!state) return;
+
+ const totalData=CLUE_DATA[getCurrentLevelId()] || [];
+
+ const total=totalData.length;
+
+ if(total>0 && collected.length>=total){
+
+  state.textContent="ALL EVIDENCE FOUND";
+
+ }else{
+
+  state.textContent="INVESTIGATING";
+
+ }
+
+}
+
+// ==========================================
+// PART 4 INITIALIZATION
+// ==========================================
+
+function initializeEvidenceSystem(){
+
+ collected=[];
+ clueObjects=[];
+
+ updateEvidenceUI();
+ updateInvestigationStatus();
+
+ setupEvidenceInterface();
+
+}
+
+</script>
+
+<script>
+// ==========================================
+// MYSTERYVERSE - PART 4
+// EVIDENCE + INSPECTION + CASE BOARD
+// ==========================================
+
+function getCurrentLevelId(){
+
+ if(typeof selected==="string") return selected;
+
+ if(selected && selected.id) return selected.id;
+
+ return "museum";
+}
+
+// ==========================================
+// FIND CLUE INFORMATION
+// ==========================================
+
+function getClueInformation(clueId){
+
+ let found=null;
+
+ if(roomGroup){
+
+  roomGroup.traverse(function(object){
+
+   if(object.userData &&
+      object.userData.clueId===clueId){
+
+    found=object.userData;
+
+   }
+
+  });
+
+ }
+
+ if(found && (found.name || found.description)){
+
+  return {
+   name:found.name || "Unknown Evidence",
+   description:found.description || "An unidentified piece of evidence.",
+   type:found.type || "Evidence"
+  };
+
+ }
+
+ const levelId=getCurrentLevelId();
+ const data=CLUE_DATA[levelId] || [];
+
+ for(let i=0;i<data.length;i++){
+
+  const possibleId=levelId+"_"+i;
+
+  if(possibleId===clueId){
+
+   return {
+    name:data[i][0],
+    description:data[i][1],
+    type:data[i][2]
+   };
+
+  }
+
+ }
+
+ return {
+  name:"Unknown Evidence",
+  description:"This evidence has been recovered from the scene.",
+  type:"Evidence"
+ };
+
+}
+
+// ==========================================
+// COLLECT EVIDENCE
+// ==========================================
+
+function collectClue(clueId){
+
+ if(!clueId) return;
+
+ if(collected.includes(clueId)){
+  showToast("This evidence is already collected.");
+  return;
+ }
+
+ const info=getClueInformation(clueId);
+
+ collected.push(clueId);
+
+ // Remove collected clue from the room
+
+ if(roomGroup){
+
+  const removeList=[];
+
+  roomGroup.traverse(function(object){
+
+   if(object.userData &&
+      object.userData.clueId===clueId){
+
+    removeList.push(object);
+
+   }
+
+  });
+
+  removeList.forEach(function(object){
+
+   let target=object;
+
+   while(target.parent && target.parent!==roomGroup){
+    target=target.parent;
+   }
+
+   if(target.parent===roomGroup){
+    roomGroup.remove(target);
+   }else if(object.parent){
+    object.parent.remove(object);
+   }
+
+  });
+
+ }
+
+ updateEvidenceUI();
+
+ showToast("Evidence collected: "+info.name);
+
+ openEvidenceDetails(clueId);
+
+}
+
+// ==========================================
+// UPDATE EVIDENCE COUNTER AND LIST
+// ==========================================
+
+function updateEvidenceUI(){
+
+ const count=document.getElementById("evCount");
+
+ if(count){
+  count.textContent=collected.length;
+ }
+
+ const list=document.getElementById("evidenceList");
+
+ if(!list) return;
+
+ list.innerHTML="";
+
+ if(collected.length===0){
+
+  list.innerHTML=
+   '<div class="empty-evidence">No evidence collected yet.</div>';
+
+  return;
+
+ }
+
+ collected.forEach(function(id,index){
+
+  const info=getClueInformation(id);
+
+  const item=document.createElement("button");
+
+  item.type="button";
+  item.className="evidence-item";
+
+  item.innerHTML=
+   '<span class="evidence-number">'+
+   String(index+1).padStart(2,"0")+
+   '</span>'+
+   '<span class="evidence-name">'+
+   escapeGameText(info.name)+
+   '</span>'+
+   '<span class="evidence-arrow">›</span>';
+
+  item.addEventListener("click",function(){
+   openEvidenceDetails(id);
+  });
+
+  list.appendChild(item);
+
+ });
+
+}
+
+// ==========================================
+// SAFE TEXT DISPLAY
+// ==========================================
+
+function escapeGameText(value){
+
+ return String(value)
+  .replace(/&/g,"&amp;")
+  .replace(/</g,"&lt;")
+  .replace(/>/g,"&gt;")
+  .replace(/"/g,"&quot;")
+  .replace(/'/g,"&#039;");
+
+}
+
+// ==========================================
+// OPEN MODAL
+// ==========================================
+
+function openGameModal(title,message){
+
+ const modal=document.getElementById("modal");
+ const modalTitle=document.getElementById("modalTitle");
+ const modalText=document.getElementById("modalText");
+
+ if(!modal || !modalTitle || !modalText) return;
+
+ modalTitle.textContent=title;
+ modalText.textContent=message;
+
+ modal.style.display="flex";
+ gamePaused=true;
+
+}
+
+// ==========================================
+// CLOSE MODAL
+// ==========================================
+
+function closeGameModal(){
+
+ const modal=document.getElementById("modal");
+
+ if(modal){
+  modal.style.display="none";
+ }
+
+ gamePaused=false;
+
+}
+
+function openEvidenceDetails(clueId){
+
+ const info=getClueInformation(clueId);
+
+ openGameModal(
+  "EVIDENCE REPORT",
+  info.name+
+  "\n\nCATEGORY: "+info.type+
+  "\n\n"+info.description+
+  "\n\nSTATUS: COLLECTED"
+ );
+
+}
+
+// ==========================================
+// CASE BOARD
+// ==========================================
+
+function openCaseBoard(){
+
+ if(collected.length===0){
+
+  openGameModal(
+   "INVESTIGATION BOARD",
+   "No evidence has been collected yet.\n\nExplore the room and inspect the highlighted evidence markers."
+  );
+
+  return;
+
+ }
+
+ let report="RECOVERED EVIDENCE\n\n";
+
+ collected.forEach(function(id,index){
+
+  const info=getClueInformation(id);
+
+  report+=
+   (index+1)+". "+info.name+
+   "\nCategory: "+info.type+
+   "\n"+info.description+
+   "\n\n";
+
+ });
+
+ report+="TOTAL EVIDENCE: "+collected.length;
+
+ openGameModal("CASE BOARD",report);
+
+}
+
+// ==========================================
+// MODAL EVENTS
+// ==========================================
+
+function setupEvidenceInterface(){
+
+ const closeButton=document.getElementById("modalClose");
+
+ if(closeButton){
+
+  closeButton.addEventListener("click",function(event){
+   event.stopPropagation();
+   closeGameModal();
+  });
+
+ }
+
+ const modal=document.getElementById("modal");
+
+ if(modal){
+
+  modal.addEventListener("click",function(event){
+
+   if(event.target===modal){
+    closeGameModal();
+   }
+
+  });
+
+ }
+
+ const board=document.getElementById("board");
+
+ if(board){
+
+  board.addEventListener("click",function(event){
+
+   event.preventDefault();
+   openCaseBoard();
+
+  });
+
+ }
+
+}
+
+// ==========================================
+// INVESTIGATION STATUS
+// ==========================================
+
+function updateInvestigationStatus(){
+
+ const state=document.getElementById("gameState");
+
+ if(!state) return;
+
+ const totalData=CLUE_DATA[getCurrentLevelId()] || [];
+
+ const total=totalData.length;
+
+ if(total>0 && collected.length>=total){
+
+  state.textContent="ALL EVIDENCE FOUND";
+
+ }else{
+
+  state.textContent="INVESTIGATING";
+
+ }
+
+}
+
+// ==========================================
+// PART 4 INITIALIZATION
+// ==========================================
+
+function initializeEvidenceSystem(){
+
+ collected=[];
+ clueObjects=[];
+
+ updateEvidenceUI();
+ updateInvestigationStatus();
+
+ setupEvidenceInterface();
+
+}
+
+</script>
+
+<script>
+// ==========================================
+// MYSTERYVERSE - PART 4
+// EVIDENCE + INSPECTION + CASE BOARD
+// ==========================================
+
+function getCurrentLevelId(){
+
+ if(typeof selected==="string") return selected;
+
+ if(selected && selected.id) return selected.id;
+
+ return "museum";
+}
+
+// ==========================================
+// FIND CLUE INFORMATION
+// ==========================================
+
+function getClueInformation(clueId){
+
+ let found=null;
+
+ if(roomGroup){
+
+  roomGroup.traverse(function(object){
+
+   if(object.userData &&
+      object.userData.clueId===clueId){
+
+    found=object.userData;
+
+   }
+
+  });
+
+ }
+
+ if(found && (found.name || found.description)){
+
+  return {
+   name:found.name || "Unknown Evidence",
+   description:found.description || "An unidentified piece of evidence.",
+   type:found.type || "Evidence"
+  };
+
+ }
+
+ const levelId=getCurrentLevelId();
+ const data=CLUE_DATA[levelId] || [];
+
+ for(let i=0;i<data.length;i++){
+
+  const possibleId=levelId+"_"+i;
+
+  if(possibleId===clueId){
+
+   return {
+    name:data[i][0],
+    description:data[i][1],
+    type:data[i][2]
+   };
+
+  }
+
+ }
+
+ return {
+  name:"Unknown Evidence",
+  description:"This evidence has been recovered from the scene.",
+  type:"Evidence"
+ };
+
+}
+
+// ==========================================
+// COLLECT EVIDENCE
+// ==========================================
+
+function collectClue(clueId){
+
+ if(!clueId) return;
+
+ if(collected.includes(clueId)){
+  showToast("This evidence is already collected.");
+  return;
+ }
+
+ const info=getClueInformation(clueId);
+
+ collected.push(clueId);
+
+ // Remove collected clue from the room
+
+ if(roomGroup){
+
+  const removeList=[];
+
+  roomGroup.traverse(function(object){
+
+   if(object.userData &&
+      object.userData.clueId===clueId){
+
+    removeList.push(object);
+
+   }
+
+  });
+
+  removeList.forEach(function(object){
+
+   let target=object;
+
+   while(target.parent && target.parent!==roomGroup){
+    target=target.parent;
+   }
+
+   if(target.parent===roomGroup){
+    roomGroup.remove(target);
+   }else if(object.parent){
+    object.parent.remove(object);
+   }
+
+  });
+
+ }
+
+ updateEvidenceUI();
+
+ showToast("Evidence collected: "+info.name);
+
+ openEvidenceDetails(clueId);
+
+}
+
+// ==========================================
+// UPDATE EVIDENCE COUNTER AND LIST
+// ==========================================
+
+function updateEvidenceUI(){
+
+ const count=document.getElementById("evCount");
+
+ if(count){
+  count.textContent=collected.length;
+ }
+
+ const list=document.getElementById("evidenceList");
+
+ if(!list) return;
+
+ list.innerHTML="";
+
+ if(collected.length===0){
+
+  list.innerHTML=
+   '<div class="empty-evidence">No evidence collected yet.</div>';
+
+  return;
+
+ }
+
+ collected.forEach(function(id,index){
+
+  const info=getClueInformation(id);
+
+  const item=document.createElement("button");
+
+  item.type="button";
+  item.className="evidence-item";
+
+  item.innerHTML=
+   '<span class="evidence-number">'+
+   String(index+1).padStart(2,"0")+
+   '</span>'+
+   '<span class="evidence-name">'+
+   escapeGameText(info.name)+
+   '</span>'+
+   '<span class="evidence-arrow">›</span>';
+
+  item.addEventListener("click",function(){
+   openEvidenceDetails(id);
+  });
+
+  list.appendChild(item);
+
+ });
+
+}
+
+// ==========================================
+// SAFE TEXT DISPLAY
+// ==========================================
+
+function escapeGameText(value){
+
+ return String(value)
+  .replace(/&/g,"&amp;")
+  .replace(/</g,"&lt;")
+  .replace(/>/g,"&gt;")
+  .replace(/"/g,"&quot;")
+  .replace(/'/g,"&#039;");
+
+}
+
+// ==========================================
+// OPEN MODAL
+// ==========================================
+
+function openGameModal(title,message){
+
+ const modal=document.getElementById("modal");
+ const modalTitle=document.getElementById("modalTitle");
+ const modalText=document.getElementById("modalText");
+
+ if(!modal || !modalTitle || !modalText) return;
+
+ modalTitle.textContent=title;
+ modalText.textContent=message;
+
+ modal.style.display="flex";
+ gamePaused=true;
+
+}
+
+// ==========================================
+// CLOSE MODAL
+// ==========================================
+
+function closeGameModal(){
+
+ const modal=document.getElementById("modal");
+
+ if(modal){
+  modal.style.display="none";
+ }
+
+ gamePaused=false;
+
+}
+
+function openEvidenceDetails(clueId){
+
+ const info=getClueInformation(clueId);
+
+ openGameModal(
+  "EVIDENCE REPORT",
+  info.name+
+  "\n\nCATEGORY: "+info.type+
+  "\n\n"+info.description+
+  "\n\nSTATUS: COLLECTED"
+ );
+
+}
+
+// ==========================================
+// CASE BOARD
+// ==========================================
+
+function openCaseBoard(){
+
+ if(collected.length===0){
+
+  openGameModal(
+   "INVESTIGATION BOARD",
+   "No evidence has been collected yet.\n\nExplore the room and inspect the highlighted evidence markers."
+  );
+
+  return;
+
+ }
+
+ let report="RECOVERED EVIDENCE\n\n";
+
+ collected.forEach(function(id,index){
+
+  const info=getClueInformation(id);
+
+  report+=
+   (index+1)+". "+info.name+
+   "\nCategory: "+info.type+
+   "\n"+info.description+
+   "\n\n";
+
+ });
+
+ report+="TOTAL EVIDENCE: "+collected.length;
+
+ openGameModal("CASE BOARD",report);
+
+}
+
+// ==========================================
+// MODAL EVENTS
+// ==========================================
+
+function setupEvidenceInterface(){
+
+ const closeButton=document.getElementById("modalClose");
+
+ if(closeButton){
+
+  closeButton.addEventListener("click",function(event){
+   event.stopPropagation();
+   closeGameModal();
+  });
+
+ }
+
+ const modal=document.getElementById("modal");
+
+ if(modal){
+
+  modal.addEventListener("click",function(event){
+
+   if(event.target===modal){
+    closeGameModal();
+   }
+
+  });
+
+ }
+
+ const board=document.getElementById("board");
+
+ if(board){
+
+  board.addEventListener("click",function(event){
+
+   event.preventDefault();
+   openCaseBoard();
+
+  });
+
+ }
+
+}
+
+// ==========================================
+// INVESTIGATION STATUS
+// ==========================================
+
+function updateInvestigationStatus(){
+
+ const state=document.getElementById("gameState");
+
+ if(!state) return;
+
+ const totalData=CLUE_DATA[getCurrentLevelId()] || [];
+
+ const total=totalData.length;
+
+ if(total>0 && collected.length>=total){
+
+  state.textContent="ALL EVIDENCE FOUND";
+
+ }else{
+
+  state.textContent="INVESTIGATING";
+
+ }
+
+}
+
+// ==========================================
+// PART 4 INITIALIZATION
+// ==========================================
+
+function initializeEvidenceSystem(){
+
+ collected=[];
+ clueObjects=[];
+
+ updateEvidenceUI();
+ updateInvestigationStatus();
+
+ setupEvidenceInterface();
+
+}
+
+</script>
+
+<script>
+// ==========================================
+// MYSTERYVERSE - PART 4
+// EVIDENCE + INSPECTION + CASE BOARD
+// ==========================================
+
+function getCurrentLevel(){
+ return LEVELS.find(function(level){
+  return level.id===selected;
+ }) || LEVELS[0];
+}
+
+function getLevelClues(){
+
+ const data=CLUE_DATA[selected];
+
+ if(!Array.isArray(data)) return [];
+
+ return data;
+}
+
+function getClueIndex(clueId){
+
+ if(typeof clueId==="number") return clueId;
+
+ const text=String(clueId);
+
+ const match=text.match(/(\d+)$/);
+
+ if(match) return Number(match[1]);
+
+ return -1;
+}
+
+function getClueInfo(clueId){
+
+ const clues=getLevelClues();
+
+ const index=getClueIndex(clueId);
+
+ if(index>=0 && clues[index]){
+  return {
+   index:index,
+   name:clues[index][0],
+   description:clues[index][1],
+   type:clues[index][2]
+  };
+ }
+
+ const found=clues.findIndex(function(clue){
+  return String(clue[0])===String(clueId);
+ });
+
+ if(found>=0){
+  return {
+   index:found,
+   name:clues[found][0],
+   description:clues[found][1],
+   type:clues[found][2]
+  };
+ }
+
+ return null;
+}
+
+// ==========================================
+// COLLECT EVIDENCE
+// ==========================================
+
+function collectClue(clueId){
+
+ if(!running || gamePaused) return;
+
+ const info=getClueInfo(clueId);
+
+ if(!info){
+  showToast("Evidence information unavailable.");
+  return;
+ }
+
+ const uniqueId=selected+"_"+info.index;
+
+ if(collected.some(function(item){
+  return item.id===uniqueId;
+ })){
+  showToast("This evidence is already collected.");
+  return;
+ }
+
+ const evidence={
+  id:uniqueId,
+  name:info.name,
+  description:info.description,
+  type:info.type,
+  level:selected,
+  collectedAt:new Date().toLocaleTimeString()
+ };
+
+ collected.push(evidence);
+
+ updateEvidenceUI();
+
+ showEvidenceModal(evidence);
+
+ // Remove collected clue objects from the room
+
+ if(roomGroup){
+  roomGroup.traverse(function(object){
+
+   if(
+    object.userData &&
+    String(object.userData.clueId)===String(clueId)
+   ){
+    object.visible=false;
+   }
+
+  });
+ }
+
+}
+
+// ==========================================
+// UPDATE EVIDENCE HUD
+// ==========================================
+
+function updateEvidenceUI(){
+
+ const count=document.getElementById("evCount");
+
+ const list=document.getElementById("evidenceList");
+
+ const total=getLevelClues().length;
+
+ const current=collected.filter(function(item){
+  return item.level===selected;
+ });
+
+ if(count){
+  count.textContent=current.length+"/"+total;
+ }
+
+ if(list){
+
+  list.innerHTML="";
+
+  if(current.length===0){
+
+   const empty=document.createElement("div");
+   empty.textContent="No evidence collected yet.";
+   empty.className="evidence-empty";
+   list.appendChild(empty);
+
+  }else{
+
+   current.forEach(function(item,index){
+
+    const entry=document.createElement("div");
+
+    entry.className="evidence-entry";
+
+    entry.innerHTML=
+     '<span class="evidence-number">0'+(index+1)+'</span>'+
+     '<span class="evidence-name"></span>';
+
+    entry.querySelector(".evidence-name").textContent=item.name;
+
+    entry.addEventListener("click",function(){
+     inspectEvidence(item.id);
+    });
+
+    list.appendChild(entry);
+
+   });
+
+  }
+
+ }
+
+}
+
+// ==========================================
+// SHOW EVIDENCE MODAL
+// ==========================================
+
+function showEvidenceModal(evidence){
+
+ const modal=document.getElementById("modal");
+ const title=document.getElementById("modalTitle");
+ const content=document.getElementById("modalText");
+
+ if(!modal || !title || !content) return;
+
+ title.textContent="EVIDENCE DISCOVERED";
+
+ content.innerHTML="";
+
+ const heading=document.createElement("h3");
+ heading.textContent=evidence.name;
+
+ const description=document.createElement("p");
+ description.textContent=evidence.description;
+
+ const type=document.createElement("p");
+ type.textContent="Evidence Type: "+evidence.type;
+
+ const status=document.createElement("p");
+ status.textContent="Added to your investigation records.";
+
+ content.appendChild(heading);
+ content.appendChild(description);
+ content.appendChild(type);
+ content.appendChild(status);
+
+ modal.style.display="flex";
+
+}
+
+// ==========================================
+// INSPECT PREVIOUSLY COLLECTED EVIDENCE
+// ==========================================
+
+function inspectEvidence(evidenceId){
+
+ const evidence=collected.find(function(item){
+  return item.id===evidenceId;
+ });
+
+ if(!evidence) return;
+
+ const modal=document.getElementById("modal");
+ const title=document.getElementById("modalTitle");
+ const content=document.getElementById("modalText");
+
+ if(!modal || !title || !content) return;
+
+ title.textContent="EVIDENCE ANALYSIS";
+
+ content.innerHTML="";
+
+ const heading=document.createElement("h3");
+ heading.textContent=evidence.name;
+
+ const description=document.createElement("p");
+ description.textContent=evidence.description;
+
+ const type=document.createElement("p");
+ type.textContent="Classification: "+evidence.type;
+
+ const time=document.createElement("p");
+ time.textContent="Collected: "+evidence.collectedAt;
+
+ content.appendChild(heading);
+ content.appendChild(description);
+ content.appendChild(type);
+ content.appendChild(time);
+
+ modal.style.display="flex";
+
+}
+
+// ==========================================
+// CLOSE MODAL
+// ==========================================
+
+function closeModal(){
+
+ const modal=document.getElementById("modal");
+
+ if(modal){
+  modal.style.display="none";
+ }
+
 }
 
 function setupModal(){
-  document.getElementById("modalClose").addEventListener("click",function(){
+
+ const closeButton=document.getElementById("modalClose");
+
+ const modal=document.getElementById("modal");
+
+ if(closeButton){
+  closeButton.addEventListener("click",closeModal);
+ }
+
+ if(modal){
+
+  modal.addEventListener("click",function(event){
+
+   if(event.target===modal){
     closeModal();
+   }
+
   });
 
-  document.getElementById("modal").addEventListener("click",function(event){
-    if(event.target.id==="modal"){
-      closeModal();
-    }
+ }
+
+}
+
+// ==========================================
+// CASE BOARD
+// ==========================================
+
+function openCaseBoard(){
+
+ const board=document.getElementById("board");
+
+ if(!board) return;
+
+ board.innerHTML="";
+
+ const heading=document.createElement("h2");
+ heading.textContent="INVESTIGATION CASE BOARD";
+
+ board.appendChild(heading);
+
+ const level=getCurrentLevel();
+
+ const caseTitle=document.createElement("h3");
+ caseTitle.textContent=level.title || "Mystery Investigation";
+
+ board.appendChild(caseTitle);
+
+ const current=collected.filter(function(item){
+  return item.level===selected;
+ });
+
+ const summary=document.createElement("p");
+
+ summary.textContent=
+  "Evidence collected: "+current.length+
+  " / "+getLevelClues().length;
+
+ board.appendChild(summary);
+
+ if(current.length===0){
+
+  const empty=document.createElement("p");
+  empty.textContent="Explore the environment and discover evidence.";
+  board.appendChild(empty);
+
+ }else{
+
+  current.forEach(function(item,index){
+
+   const card=document.createElement("div");
+   card.className="case-evidence-card";
+
+   const name=document.createElement("h4");
+   name.textContent=(index+1)+". "+item.name;
+
+   const description=document.createElement("p");
+   description.textContent=item.description;
+
+   const category=document.createElement("small");
+   category.textContent="Evidence: "+item.type;
+
+   card.appendChild(name);
+   card.appendChild(description);
+   card.appendChild(category);
+
+   card.addEventListener("click",function(){
+    inspectEvidence(item.id);
+   });
+
+   board.appendChild(card);
+
   });
+
+ }
+
+ board.style.display="block";
+
 }
 
-function bootGame(){
-  try{
-    initializeRenderer();
+// ==========================================
+// CLOSE CASE BOARD
+// ==========================================
 
-    if(!renderer || !scene || !camera){
-      throw new Error("3D renderer could not initialize.");
-    }
+function closeCaseBoard(){
 
-    clock=new THREE.Clock();
-// MYSTERYVERSE ENVIRONMENT SYSTEM
+ const board=document.getElementById("board");
 
-// Load selected room
-function loadMysteryEnvironment(levelName) {
-    const result = window.mysteryEnvironment.setLevel(levelName);
+ if(board){
+  board.style.display="none";
+ }
 
-    if (result && result.success) {
-        console.log("Environment Loaded:", result.level);
-        console.log("Available Clues:", result.clues);
-    } else {
-        console.error("Environment loading failed:", levelName);
-    }
 }
 
-    setupMobileControls();
-    setupKeyboard();
-    setupLookControls();
-    setupModal();
+// ==========================================
+// CASE BOARD BUTTON SUPPORT
+// ==========================================
 
-    createLevelButtons();
+document.addEventListener("keydown",function(event){
 
-    document.getElementById("menu").style.display="flex";
-    document.getElementById("hint").style.display="none";
-    document.getElementById("inventory").style.display="none";
+ if(event.key.toLowerCase()==="b"){
 
-    running=true;
+  const board=document.getElementById("board");
 
-    if(!animationStarted){
-      animationStarted=true;
-      animate();
-    }
+  if(!board) return;
 
-  }catch(error){
-    console.error("MYSTERYVERSE startup error:",error);
-
-    document.body.innerHTML=
-      '<div style="padding:24px;color:white;background:#171717;min-height:100vh;font-family:Arial">'+
-      '<h2>MYSTERYVERSE could not start</h2>'+
-      '<p>'+escapeHTML(error.message)+'</p>'+
-      '<p>Please check the Three.js CDN connection and browser WebGL support.</p>'+
-      '</div>';
+  if(board.style.display==="block"){
+   closeCaseBoard();
+  }else{
+   openCaseBoard();
   }
+
+ }
+
+});
+
+// ==========================================
+// INITIAL EVIDENCE DISPLAY
+// ==========================================
+
+function resetEvidenceDisplay(){
+
+ collected=collected.filter(function(item){
+  return item.level!==selected;
+ });
+
+ updateEvidenceUI();
+
 }
 
-window.addEventListener("load",bootGame);
-
-// ================================================
-// END OF MYSTERYVERSE
-// ================================================
+// ==========================================
+// PART 4 END
+// ==========================================
 </script>
 
-<script src="room_environments.js"></script>
+<script>
+// ==========================================
+// MYSTERYVERSE - PART 5
+// FINAL GAME SYSTEM
+// ==========================================
+
+// ==========================================
+// LEVEL SELECTION SCREEN
+// ==========================================
+
+function createLevelButtons(){
+
+ const grid=document.getElementById("levelGrid");
+
+ if(!grid) return;
+
+ grid.innerHTML="";
+
+ LEVELS.forEach(function(level,index){
+
+  const card=document.createElement("div");
+  card.className="level-card";
+
+  card.style.cssText=
+   "background:linear-gradient(145deg,#192b38,#101820);"+
+   "border:1px solid #526574;"+
+   "border-radius:12px;"+
+   "padding:15px;margin:8px;"+
+   "color:#fff;cursor:pointer;";
+
+  const number=document.createElement("div");
+  number.textContent="CASE "+String(index+1).padStart(2,"0");
+  number.style.cssText="color:#d5ad68;font-size:12px;letter-spacing:2px;";
+
+  const title=document.createElement("h3");
+  title.textContent=level.title;
+
+  const description=document.createElement("p");
+  description.textContent=
+   level.description || "Explore the location and uncover the truth.";
+
+  description.style.cssText="font-size:13px;color:#b8c4cc;";
+
+  const enter=document.createElement("button");
+  enter.textContent="ENTER INVESTIGATION →";
+  enter.style.cssText=
+   "background:#c49a55;color:#111;border:0;"+
+   "padding:10px 14px;border-radius:6px;"+
+   "font-weight:bold;width:100%;";
+
+  enter.addEventListener("click",function(){
+   loadLevel(level.id);
+  });
+
+  card.appendChild(number);
+  card.appendChild(title);
+  card.appendChild(description);
+  card.appendChild(enter);
+
+  grid.appendChild(card);
+
+ });
+
+}
+
+// ==========================================
+// LOAD SELECTED LEVEL
+// ==========================================
+
+function loadLevel(levelId){
+
+ const level=LEVELS.find(function(item){
+  return item.id===levelId;
+ });
+
+ if(!level){
+  showToast("Investigation level not found.");
+  return;
+ }
+
+ selected=levelId;
+
+ gamePaused=false;
+ running=true;
+
+ const menu=document.getElementById("menu");
+ const game=document.getElementById("game");
+ const caseHud=document.getElementById("caseHud");
+
+ if(menu) menu.style.display="none";
+ if(game) game.style.display="block";
+ if(caseHud) caseHud.style.display="block";
+
+ // Load the selected environment
+
+ createRoom(level);
+
+ // Place the evidence in this environment
+
+ createCluesForLevel();
+
+ // Reset player position
+
+ camera.position.set(0,1.7,7);
+ yaw=0;
+ pitch=0;
+ camera.rotation.set(0,0,0);
+
+ // Update case information
+
+ const name=document.getElementById("caseName");
+ const mission=document.getElementById("mission");
+ const state=document.getElementById("gameState");
+
+ if(name) name.textContent=level.title;
+
+ if(mission){
+  mission.textContent=
+   level.description || "Investigate the scene and find evidence.";
+ }
+
+ if(state) state.textContent="INVESTIGATION ACTIVE";
+
+ updateEvidenceUI();
+
+ closeCaseBoard();
+ closeModal();
+
+ const pause=document.getElementById("pause");
+ if(pause) pause.style.display="none";
+
+ showToast("Investigation started: "+level.title);
+
+}
+
+// ==========================================
+// CASE BOARD MOBILE BUTTON
+// ==========================================
+
+function createBoardButton(){
+
+ if(document.getElementById("mvBoardButton")) return;
+
+ const button=document.createElement("button");
+
+ button.id="mvBoardButton";
+ button.textContent="CASE BOARD";
+
+ button.style.cssText=
+  "position:fixed;right:14px;top:75px;z-index:30;"+
+  "background:#b58b4c;color:#111;border:1px solid #e4c17e;"+
+  "border-radius:7px;padding:11px 13px;"+
+  "font-weight:bold;font-size:11px;";
+
+ button.addEventListener("click",function(){
+
+  const board=document.getElementById("board");
+
+  if(!board) return;
+
+  if(board.style.display==="block"){
+   closeCaseBoard();
+  }else{
+   openCaseBoard();
+  }
+
+ });
+
+ document.body.appendChild(button);
+
+}
+
+// ==========================================
+// CASE BOARD CLOSE BUTTON
+// ==========================================
+
+function addBoardCloseButton(){
+
+ const board=document.getElementById("board");
+
+ if(!board || document.getElementById("mvBoardClose")) return;
+
+ const close=document.createElement("button");
+
+ close.id="mvBoardClose";
+ close.textContent="CLOSE ✕";
+
+ close.style.cssText=
+  "background:#a54c42;color:white;border:0;"+
+  "padding:9px 14px;border-radius:5px;"+
+  "margin:10px 0;";
+
+ close.addEventListener("click",closeCaseBoard);
+
+ board.appendChild(close);
+
+}
+
+// ==========================================
+// PAUSE MENU
+// ==========================================
+
+function createPauseMenu(){
+
+ const pause=document.getElementById("pause");
+
+ if(!pause) return;
+
+ pause.innerHTML="";
+
+ pause.style.cssText=
+  "display:none;position:fixed;inset:0;"+
+  "z-index:60;background:rgba(0,0,0,.88);"+
+  "align-items:center;justify-content:center;"+
+  "flex-direction:column;color:white;";
+
+ const heading=document.createElement("h2");
+ heading.textContent="INVESTIGATION PAUSED";
+
+ const resume=document.createElement("button");
+ resume.textContent="RESUME INVESTIGATION";
+
+ resume.style.cssText=
+  "padding:13px 20px;margin:10px;background:#c49a55;"+
+  "border:0;border-radius:6px;font-weight:bold;";
+
+ resume.addEventListener("click",function(){
+  gamePaused=false;
+  pause.style.display="none";
+  showToast("Investigation resumed");
+ });
+
+ const board=document.createElement("button");
+ board.textContent="OPEN CASE BOARD";
+
+ board.style.cssText=
+  "padding:13px 20px;margin:10px;background:#263d4b;"+
+  "color:white;border:1px solid #718594;border-radius:6px;";
+
+ board.addEventListener("click",function(){
+  gamePaused=false;
+  pause.style.display="none";
+  openCaseBoard();
+ });
+
+ pause.appendChild(heading);
+ pause.appendChild(resume);
+ pause.appendChild(board);
+
+}
+
+// ==========================================
+// FINAL GAME INITIALIZATION
+// ==========================================
+
+function bootGame(){
+
+ try{
+
+  initializeRenderer();
+
+  if(!renderer || !scene || !camera){
+   throw new Error("3D renderer could not initialize.");
+  }
+
+  setupMobileControls();
+  setupKeyboard();
+  setupLookControls();
+  setupModal();
+
+  createLevelButtons();
+  createBoardButton();
+  createPauseMenu();
+
+  const menu=document.getElementById("menu");
+
+  if(menu){
+   menu.style.display="flex";
+  }
+
+  const game=document.getElementById("game");
+
+  if(game){
+   game.style.display="block";
+  }
+
+  const caseHud=document.getElementById("caseHud");
+
+  if(caseHud){
+   caseHud.style.display="none";
+  }
+
+  if(!animationStarted){
+   animationStarted=true;
+   animate();
+  }
+
+  console.log("MYSTERYVERSE initialized successfully.");
+
+ }catch(error){
+
+  console.error("MYSTERYVERSE startup error:",error);
+
+  showToast("Game startup error: "+error.message);
+
+ }
+
+}
+
+// ==========================================
+// FINAL EVENT CONNECTIONS
+// ==========================================
+
+document.addEventListener("DOMContentLoaded",function(){
+
+ bootGame();
+
+});
+
+// ==========================================
+// MYSTERYVERSE FINAL BUILD COMPLETE
+// ==========================================
+</script>
 </body>
 </html>
-
