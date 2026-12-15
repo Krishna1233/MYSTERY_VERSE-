@@ -3998,49 +3998,74 @@ function createLevelButtons(){
 
  const grid=document.getElementById("levelGrid");
 
- if(!grid) return;
+ if(!grid){
+  console.error("MYSTERYVERSE: levelGrid element missing");
+  return;
+ }
 
  grid.innerHTML="";
 
-grid.style.display="grid";
-grid.style.gridTemplateColumns=
- window.innerWidth<600 ? "1fr" : "repeat(2,1fr)";
-grid.style.gap="12px";
-grid.style.width="100%";
-grid.style.padding="12px";
+ grid.style.display="grid";
+ grid.style.gridTemplateColumns="1fr";
+ grid.style.gap="14px";
+ grid.style.width="100%";
+ grid.style.padding="16px";
+ grid.style.boxSizing="border-box";
+ grid.style.overflow="visible";
+ grid.style.height="auto";
+ grid.style.maxHeight="none";
 
+ if(typeof LEVELS==="undefined" || !Array.isArray(LEVELS)){
+
+  grid.innerHTML=
+   '<p style="color:white;padding:20px;">'+
+   'ERROR: LEVEL DATA NOT FOUND'+
+   '</p>';
+
+  return;
+ }
 
  LEVELS.forEach(function(level,index){
 
   const card=document.createElement("div");
-  card.className="level-card";
 
   card.style.cssText=
-   "background:linear-gradient(145deg,#192b38,#101820);"+
-   "border:1px solid #526574;"+
-   "border-radius:12px;"+
-   "padding:15px;margin:8px;"+
-   "color:#fff;cursor:pointer;";
+   "display:block;visibility:visible;opacity:1;"+
+   "width:100%;box-sizing:border-box;"+
+   "background:linear-gradient(145deg,#203747,#101820);"+
+   "border:1px solid #b58b4c;border-radius:12px;"+
+   "padding:18px;color:#fff;min-height:145px;";
 
   const number=document.createElement("div");
-  number.textContent="CASE "+String(index+1).padStart(2,"0");
-  number.style.cssText="color:#d5ad68;font-size:12px;letter-spacing:2px;";
+
+  number.textContent=
+   "CASE "+String(index+1).padStart(2,"0");
+
+  number.style.cssText=
+   "color:#e5bd75;font-size:12px;letter-spacing:2px;";
 
   const title=document.createElement("h3");
-  title.textContent=level.title;
+
+  title.textContent=level.title || level.id || "Mystery Case";
+
+  title.style.cssText="color:#fff;font-size:19px;margin:12px 0;";
 
   const description=document.createElement("p");
-  description.textContent=
-   level.description || "Explore the location and uncover the truth.";
 
-  description.style.cssText="font-size:13px;color:#b8c4cc;";
+  description.textContent=
+   level.description || "Explore the scene and discover the truth.";
+
+  description.style.cssText=
+   "color:#bdc9d2;font-size:13px;line-height:1.5;";
 
   const enter=document.createElement("button");
+
   enter.textContent="ENTER INVESTIGATION →";
+
   enter.style.cssText=
-   "background:#c49a55;color:#111;border:0;"+
-   "padding:10px 14px;border-radius:6px;"+
-   "font-weight:bold;width:100%;";
+   "display:block;width:100%;padding:13px;"+
+   "margin-top:12px;background:#c49a55;color:#111;"+
+   "border:0;border-radius:6px;font-weight:bold;";
 
   enter.addEventListener("click",function(){
    loadLevel(level.id);
@@ -4055,9 +4080,11 @@ grid.style.padding="12px";
 
  });
 
-}
+ console.log("MYSTERYVERSE CASES:",LEVELS.length);
+ console.log("VISIBLE CASE CARDS:",grid.children.length);
 
-// ==========================================
+}
+ ==========================================
 // LOAD SELECTED LEVEL
 // ==========================================
 
