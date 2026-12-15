@@ -1098,7 +1098,7 @@ function createLevelButtons(){
   number.textContent="CASE "+String(index+1).padStart(2,"0");
 
   const title=document.createElement("h3");
-  title.textContent=level.name;
+  title.textContent=level.title;
 
   const description=document.createElement("p");
   description.textContent=level.mission+" Location: "+level.location;
@@ -1469,7 +1469,7 @@ function openCaseBoard(){
 
  const heading=document.createElement("div");
  heading.className="board-row";
- heading.textContent=activeLevel.name+" — "+activeLevel.location;
+ heading.textContent=activeLevel.title+" — "+activeLevel.location;
  content.appendChild(heading);
 
  const mission=document.createElement("div");
@@ -1602,8 +1602,8 @@ function loadLevel(levelId){
   playerYaw=0;
   pitch=0;
 
-  document.getElementById("levelName").textContent=level.name;
-  document.getElementById("menu").style.display="none";
+document.getElementById("levelName").textContent=level.title;
+ document.getElementById("menu").style.display="none";
   document.getElementById("hud").style.display="block";
   document.getElementById("controls").style.display="flex";
 
@@ -1698,51 +1698,6 @@ if(document.readyState==="loading"){
  bootGame();
 }
 </script>
-
-<script>
-
-<script>
-(function(){
- const grid=document.getElementById("levelGrid");
-
- let output="LEVEL DATA CHECK<br><br>";
-
- output+="First case keys: "+
-  Object.keys(LEVELS[0]).join(", ")+"<br><br>";
-
- output+="First case data:<br>"+
-  JSON.stringify(LEVELS[0],null,2).replace(/\n/g,"<br>");
-
- grid.innerHTML=
- '<div style="color:white;background:#263b4b;padding:15px;overflow-wrap:anywhere;">'+
- output+'</div>';
-})();
-</script>
-
-  
-
-<script>
-const grid = document.getElementById("levelGrid");
-
-if (grid) {
-  grid.innerHTML = "";
-
-  const report = document.createElement("pre");
-  report.style.cssText =
-    "color:white;background:#263b4b;padding:15px;white-space:pre-wrap;";
-
-  report.textContent =
-    "CASE DATA CHECK\n\n" +
-    "Count: " + LEVELS.length + "\n" +
-    "First case:\n" +
-    JSON.stringify(LEVELS[0], null, 2);
-
-  grid.appendChild(report);
-}
-</script>
-</body>
-</html>
-
 </body>
 </html>
 
