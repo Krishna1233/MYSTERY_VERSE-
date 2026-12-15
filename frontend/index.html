@@ -1643,6 +1643,29 @@ function animate(){
    STARTUP
 ========================================== */
 
+
+window.addEventListener("error",function(event){
+ const grid=document.getElementById("levelGrid");
+ if(grid){
+  grid.innerHTML=
+   '<div style="color:#ff7777;padding:15px;grid-column:1/-1;">'+
+   'JAVASCRIPT ERROR: '+event.message+
+   '<br>Line: '+event.lineno+
+   '</div>';
+ }
+});
+
+window.addEventListener("unhandledrejection",function(event){
+ const grid=document.getElementById("levelGrid");
+ if(grid){
+  grid.innerHTML=
+   '<div style="color:#ff7777;padding:15px;">'+
+   'SCRIPT ERROR: '+String(event.reason)+
+   '</div>';
+ }
+});
+
+
 function bootGame(){
  createLevelButtons();
  setupOverlayButtons();
