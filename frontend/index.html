@@ -1699,6 +1699,32 @@ if(document.readyState==="loading"){
 }
 </script>
 
+<script>
+(function(){
+ const grid=document.getElementById("levelGrid");
+ if(!grid) return;
+
+ let result="";
+
+ try{
+  result+="JavaScript: Working<br>";
+
+  result+="LEVELS type: "+typeof LEVELS+"<br>";
+
+  if(typeof LEVELS!=="undefined"){
+   result+="LEVELS count: "+LEVELS.length+"<br>";
+   result+="First case: "+LEVELS[0].name+"<br>";
+  }
+ }catch(error){
+  result+="ERROR: "+error.message;
+ }
+
+ grid.innerHTML=
+ '<div style="color:white;background:#263b4b;padding:20px;">'+
+ result+'</div>';
+})();
+</script>
+
 </body>
 </html>
 
