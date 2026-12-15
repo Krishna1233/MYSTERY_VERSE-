@@ -1664,30 +1664,36 @@ window.addEventListener("unhandledrejection",function(event){
  }
 });
 
-
 function bootGame(){
- createLevelButtons();
- setupOverlayButtons();
+  try{
+    createLevelButtons();
+  }catch(error){
+    console.error("LEVEL MENU ERROR:",error);
+    const grid=document.getElementById("levelGrid");
+    if(grid){
+      grid.innerHTML="<p style='color:red'>Level menu error: "+error.message+"</p>";
+    }
+  }
 
- try{
-  initializeRenderer();
-  setupKeyboard();
-  setupMobileControls();
-  setupLookControls();
-
-  animate();
-
- }catch(error){
-  console.error("MYSTERYVERSE startup:",error);
-  showToast("3D engine unavailable. Check your internet connection.");
- }
+  try{
+    setupOverlayButtons();
+    initializeRenderer();
+    setupKeyboard();
+    setupMobileControls();
+    setupLookControls();
+    animate();
+  }catch(error){
+    console.error("MYSTERYVERSE ENGINE ERROR:",error);
+    showToast("3D engine unavailable. Check your internet connection.");
+  }
 }
 
 if(document.readyState==="loading"){
- document.addEventListener("DOMContentLoaded",bootGame,{once:true});
+  document.addEventListener("DOMContentLoaded",bootGame,{once:true});
 }else{
- bootGame();
+  bootGame();
 }
+
 </script>
 </body>
 </html>
