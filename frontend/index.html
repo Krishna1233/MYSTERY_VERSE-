@@ -4002,6 +4002,14 @@ function createLevelButtons(){
 
  grid.innerHTML="";
 
+grid.style.display="grid";
+grid.style.gridTemplateColumns=
+ window.innerWidth<600 ? "1fr" : "repeat(2,1fr)";
+grid.style.gap="12px";
+grid.style.width="100%";
+grid.style.padding="12px";
+
+
  LEVELS.forEach(function(level,index){
 
   const card=document.createElement("div");
