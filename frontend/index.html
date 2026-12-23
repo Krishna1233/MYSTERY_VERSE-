@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,253 +20,37 @@
   --text:#f2eee5;
   --muted:#a6aab2;
 }
-
 *{box-sizing:border-box}
-
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Inter,Arial,sans-serif;
-  overflow:hidden;
-}
-
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;overflow:hidden}
 button{font:inherit;cursor:pointer}
-
-#world{
-  position:fixed;
-  inset:0;
-  z-index:0;
-  background:#080b12;
-}
-
-#world canvas{
-  display:block;
-  width:100%;
-  height:100%;
-}
-
-.overlay{
-  position:fixed;
-  inset:0;
-  z-index:5;
-  background:linear-gradient(180deg,rgba(4,7,13,.80),rgba(4,7,13,.94));
-  overflow-y:auto;
-}
-
-#menu{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:30px 15px;
-}
-
-.menu-content{
-  width:min(100%,1050px);
-  text-align:center;
-  margin:auto;
-}
-
-.brand{
-  font-family:Cinzel,serif;
-  color:var(--gold);
-  font-size:clamp(32px,7vw,65px);
-  letter-spacing:5px;
-  margin:0;
-  text-shadow:0 0 25px #b18a4644;
-}
-
-.tagline{
-  color:#d6c7a9;
-  letter-spacing:4px;
-  font-size:11px;
-  margin:12px 0 38px;
-}
-
-.section-title{
-  font-family:Cinzel,serif;
-  font-size:clamp(20px,4vw,30px);
-  letter-spacing:2px;
-  margin-bottom:8px;
-}
-
-.section-subtitle{
-  color:var(--muted);
-  font-size:13px;
-  margin-bottom:25px;
-}
-
-#levelGrid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:16px;
-  text-align:left;
-}
-
-.level-card{
-  background:linear-gradient(145deg,#182333,#0d131e);
-  border:1px solid #80683e;
-  border-radius:12px;
-  padding:20px;
-  min-width:0;
-  transition:.25s;
-}
-
-.level-card:hover{
-  border-color:var(--gold);
-  transform:translateY(-3px);
-  box-shadow:0 8px 30px #0008;
-}
-
-.case-no{
-  color:var(--gold);
-  font-size:11px;
-  letter-spacing:2px;
-}
-
-.level-card h3{
-  font-family:Cinzel,serif;
-  font-size:19px;
-  margin:12px 0;
-}
-
-.level-card p{
-  color:#b7bdc7;
-  font-size:12px;
-  line-height:1.7;
-  min-height:42px;
-}
-
-.level-card button,.action-btn{
-  background:linear-gradient(120deg,#d4ae68,#f0d49c);
-  color:#17120a;
-  border:0;
-  border-radius:5px;
-  padding:12px 15px;
-  font-weight:700;
-  font-size:11px;
-  letter-spacing:1px;
-  width:100%;
-  margin-top:12px;
-}
-
-#hud{
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:3;
-  pointer-events:none;
-}
-
-.hud-top{
-  position:absolute;
-  top:12px;
-  left:12px;
-  right:12px;
-  display:flex;
-  justify-content:space-between;
-  gap:8px;
-}
-
-.hud-panel{
-  background:#080d17dd;
-  border:1px solid #a98a54;
-  border-radius:7px;
-  padding:10px 13px;
-  color:var(--gold);
-  font-size:12px;
-}
-
-.hud-actions{
-  position:absolute;
-  bottom:20px;
-  left:50%;
-  transform:translateX(-50%);
-  display:flex;
-  gap:10px;
-  pointer-events:auto;
-}
-
-.hud-actions button{
-  background:#111c2ddd;
-  border:1px solid var(--gold);
-  color:var(--gold);
-  border-radius:7px;
-  padding:13px 17px;
-  font-size:11px;
-}
-
-#evidencePanel,#caseBoard,#pausePanel{
-  display:none;
-  position:fixed;
-  z-index:8;
-  inset:8%;
-  overflow:auto;
-  background:#0c1420f5;
-  border:1px solid var(--gold);
-  border-radius:12px;
-  padding:22px;
-}
-
-.panel-title{
-  font-family:Cinzel,serif;
-  color:var(--gold);
-}
-
-#modal{
-  display:none;
-  position:fixed;
-  z-index:10;
-  inset:0;
-  background:#000b;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-}
-
-.modal-box{
-  width:min(100%,480px);
-  background:#111b29;
-  border:1px solid var(--gold);
-  border-radius:12px;
-  padding:25px;
-}
-
-#toast{
-  position:fixed;
-  z-index:20;
-  bottom:90px;
-  left:50%;
-  transform:translateX(-50%);
-  background:#172333;
-  color:var(--gold);
-  border:1px solid #927448;
-  padding:12px 18px;
-  border-radius:7px;
-  display:none;
-  max-width:90%;
-  text-align:center;
-}
-
-#mobileControls{
-  display:none;
-  position:fixed;
-  z-index:4;
-  bottom:15px;
-  left:15px;
-  gap:7px;
-}
-
-#mobileControls button{
-  width:46px;
-  height:46px;
-  border-radius:50%;
-  background:#142033dd;
-  border:1px solid #c6a36a;
-  color:white;
-  pointer-events:auto;
-}
-
+#world{position:fixed;inset:0;z-index:0;background:#080b12}
+#world canvas{display:block;width:100%;height:100%}
+.overlay{position:fixed;inset:0;z-index:5;background:linear-gradient(180deg,rgba(4,7,13,.80),rgba(4,7,13,.94));overflow-y:auto}
+#menu{display:flex;align-items:center;justify-content:center;padding:30px 15px}
+.menu-content{width:min(100%,1050px);text-align:center;margin:auto}
+.brand{font-family:Cinzel,serif;color:var(--gold);font-size:clamp(32px,7vw,65px);letter-spacing:5px;margin:0;text-shadow:0 0 25px #b18a4644}
+.tagline{color:#d6c7a9;letter-spacing:4px;font-size:11px;margin:12px 0 38px}
+.section-title{font-family:Cinzel,serif;font-size:clamp(20px,4vw,30px);letter-spacing:2px;margin-bottom:8px}
+.section-subtitle{color:var(--muted);font-size:13px;margin-bottom:25px}
+#levelGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;text-align:left}
+.level-card{background:linear-gradient(145deg,#182333,#0d131e);border:1px solid #80683e;border-radius:12px;padding:20px;min-width:0;transition:.25s}
+.level-card:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 8px 30px #0008}
+.case-no{color:var(--gold);font-size:11px;letter-spacing:2px}
+.level-card h3{font-family:Cinzel,serif;font-size:19px;margin:12px 0}
+.level-card p{color:#b7bdc7;font-size:12px;line-height:1.7;min-height:42px}
+.level-card button,.action-btn{background:linear-gradient(120deg,#d4ae68,#f0d49c);color:#17120a;border:0;border-radius:5px;padding:12px 15px;font-weight:700;font-size:11px;letter-spacing:1px;width:100%;margin-top:12px}
+#hud{display:none;position:fixed;inset:0;z-index:3;pointer-events:none}
+.hud-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px}
+.hud-panel{background:#080d17dd;border:1px solid #a98a54;border-radius:7px;padding:10px 13px;color:var(--gold);font-size:12px}
+.hud-actions{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:10px;pointer-events:auto}
+.hud-actions button{background:#111c2ddd;border:1px solid var(--gold);color:var(--gold);border-radius:7px;padding:13px 17px;font-size:11px}
+#evidencePanel,#caseBoard,#pausePanel{display:none;position:fixed;z-index:8;inset:8%;overflow:auto;background:#0c1420f5;border:1px solid var(--gold);border-radius:12px;padding:22px}
+.panel-title{font-family:Cinzel,serif;color:var(--gold)}
+#modal{display:none;position:fixed;z-index:10;inset:0;background:#000b;align-items:center;justify-content:center;padding:20px}
+.modal-box{width:min(100%,480px);background:#111b29;border:1px solid var(--gold);border-radius:12px;padding:25px}
+#toast{position:fixed;z-index:20;bottom:90px;left:50%;transform:translateX(-50%);background:#172333;color:var(--gold);border:1px solid #927448;padding:12px 18px;border-radius:7px;display:none;max-width:90%;text-align:center}
+#mobileControls{display:none;position:fixed;z-index:4;bottom:15px;left:15px;gap:7px}
+#mobileControls button{width:46px;height:46px;border-radius:50%;background:#142033dd;border:1px solid #c6a36a;color:white;pointer-events:auto}
 @media(max-width:650px){
   #levelGrid{grid-template-columns:1fr}
   .menu-content{max-width:460px}
@@ -277,7 +60,6 @@ button{font:inherit;cursor:pointer}
 }
 </style>
 </head>
-
 <body>
 
 <div id="world"></div>
@@ -286,12 +68,8 @@ button{font:inherit;cursor:pointer}
   <main class="menu-content">
     <h1 class="brand">MYSTERYVERSE</h1>
     <div class="tagline">DARK MYSTERY INVESTIGATION</div>
-
     <h2 class="section-title">CHOOSE YOUR INVESTIGATION</h2>
-    <p class="section-subtitle">
-      Explore • Investigate • Discover the Truth
-    </p>
-
+    <p class="section-subtitle">Explore • Investigate • Discover the Truth</p>
     <div id="levelGrid"></div>
   </main>
 </div>
@@ -302,7 +80,6 @@ button{font:inherit;cursor:pointer}
     <div class="hud-panel" id="clueCount">EVIDENCE: 0</div>
     <div class="hud-panel" id="pauseButton">MENU</div>
   </div>
-
   <div class="hud-actions">
     <button id="inspectButton">INSPECT</button>
     <button id="evidenceButton">EVIDENCE</button>
@@ -344,7 +121,6 @@ button{font:inherit;cursor:pointer}
 </div>
 
 <div id="toast"></div>
-
 
 <script>
 "use strict";
@@ -475,128 +251,112 @@ const LEVELS = [
 let activeLevel = null;
 let collectedEvidence = [];
 let gameRunning = false;
+</script>
 
+<script>
 function createLevelButtons(){
- const grid = document.getElementById("levelGrid");
- if(!grid) return;
+  const grid = document.getElementById("levelGrid");
+  if(!grid) return;
+  grid.innerHTML = "";
 
- grid.innerHTML = "";
+  LEVELS.forEach(function(level,index){
+    const card = document.createElement("div");
+    card.className = "level-card";
 
- LEVELS.forEach(function(level,index){
-  const card = document.createElement("div");
-  card.className = "level-card";
+    const number = document.createElement("div");
+    number.className = "case-no";
+    number.textContent = "CASE " + String(index+1).padStart(2,"0");
 
-  const number = document.createElement("div");
-  number.className = "case-no";
-  number.textContent = "CASE " + String(index+1).padStart(2,"0");
+    const title = document.createElement("h3");
+    title.textContent = level.title;
 
-  const title = document.createElement("h3");
-  title.textContent = level.title;
+    const description = document.createElement("p");
+    description.textContent = level.mission + " Location: " + level.location;
 
-  const description = document.createElement("p");
-  description.textContent = level.mission + " Location: " + level.location;
+    const enter = document.createElement("button");
+    enter.textContent = "ENTER INVESTIGATION →";
+    enter.addEventListener("click",function(){
+      loadLevel(level.id);
+    });
 
-  const enter = document.createElement("button");
-  enter.textContent = "ENTER INVESTIGATION →";
-  enter.addEventListener("click",function(){
-   loadLevel(level.id);
+    card.appendChild(number);
+    card.appendChild(title);
+    card.appendChild(description);
+    card.appendChild(enter);
+    grid.appendChild(card);
   });
-
-  card.appendChild(number);
-  card.appendChild(title);
-  card.appendChild(description);
-  card.appendChild(enter);
-
-  grid.appendChild(card);
- });
 }
 
 function showToast(message){
- const toast = document.getElementById("toast");
- if(!toast) return;
- toast.textContent = message;
- toast.style.display = "block";
- setTimeout(function(){
-  toast.style.display = "none";
- },2500);
+  const toast = document.getElementById("toast");
+  if(!toast) return;
+  toast.textContent = message;
+  toast.style.display = "block";
+  setTimeout(function(){ toast.style.display = "none"; }, 2500);
 }
 
 function openModal(title,message){
- document.getElementById("modalTitle").textContent = title;
- document.getElementById("modalText").textContent = message;
- document.getElementById("modal").style.display = "flex";
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalText").textContent = message;
+  document.getElementById("modal").style.display = "flex";
 }
 
 function closeModal(){
- document.getElementById("modal").style.display = "none";
+  document.getElementById("modal").style.display = "none";
 }
 
 function closePanels(){
- document.getElementById("evidencePanel").style.display = "none";
- document.getElementById("caseBoard").style.display = "none";
+  document.getElementById("evidencePanel").style.display = "none";
+  document.getElementById("caseBoard").style.display = "none";
 }
 
 function updateEvidence(){
- document.getElementById("clueCount").textContent =
-  "EVIDENCE: " + collectedEvidence.length;
+  document.getElementById("clueCount").textContent = "EVIDENCE: " + collectedEvidence.length;
+  const list = document.getElementById("evidenceList");
+  list.innerHTML = "";
 
- const list = document.getElementById("evidenceList");
- list.innerHTML = "";
+  if(collectedEvidence.length === 0){
+    list.textContent = "No evidence collected yet.";
+    return;
+  }
 
- if(collectedEvidence.length === 0){
-  list.textContent = "No evidence collected yet.";
-  return;
- }
-
- collectedEvidence.forEach(function(item){
-  const entry = document.createElement("div");
-  entry.className = "level-card";
-
-  const heading = document.createElement("h3");
-  heading.textContent = item.title;
-
-  const detail = document.createElement("p");
-  detail.textContent = item.description;
-
-  entry.appendChild(heading);
-  entry.appendChild(detail);
-  list.appendChild(entry);
- });
+  collectedEvidence.forEach(function(item){
+    const entry = document.createElement("div");
+    entry.className = "level-card";
+    const heading = document.createElement("h3");
+    heading.textContent = item.title;
+    const detail = document.createElement("p");
+    detail.textContent = item.description;
+    entry.appendChild(heading);
+    entry.appendChild(detail);
+    list.appendChild(entry);
+  });
 }
 
 function collectEvidence(index){
- if(!activeLevel || !activeLevel.clues[index]) return;
+  if(!activeLevel || !activeLevel.clues[index]) return;
+  const clue = activeLevel.clues[index];
 
- const clue = activeLevel.clues[index];
+  if(collectedEvidence.some(function(item){ return item.title === clue[0]; })){
+    showToast("Evidence already collected.");
+    return;
+  }
 
- if(collectedEvidence.some(function(item){
-  return item.title === clue[0];
- })){
-  showToast("Evidence already collected.");
-  return;
- }
-
- collectedEvidence.push({
-  title:clue[0],
-  description:clue[1]
- });
-
- updateEvidence();
- openModal("NEW EVIDENCE",clue[0] + ": " + clue[1]);
+  collectedEvidence.push({ title: clue[0], description: clue[1] });
+  updateEvidence();
+  openModal("NEW EVIDENCE", clue[0] + ": " + clue[1]);
 }
 
 function openEvidence(){
- document.getElementById("evidencePanel").style.display = "block";
+  document.getElementById("evidencePanel").style.display = "block";
 }
 
 function openCaseBoard(){
- if(!activeLevel) return;
-
- document.getElementById("caseBoardContent").textContent =
-  activeLevel.title + " | " + activeLevel.location +
-  " | Evidence collected: " + collectedEvidence.length;
-
- document.getElementById("caseBoard").style.display = "block";
+  if(!activeLevel) return;
+  document.getElementById("caseBoardContent").textContent =
+    activeLevel.title + " | " + activeLevel.location +
+    " | Evidence collected: " + collectedEvidence.length;
+  document.getElementById("caseBoard").style.display = "block";
 }
 </script>
 
@@ -607,593 +367,897 @@ let clueObjects = [];
 let keys = {};
 let yaw = 0;
 let pitch = 0;
-let moveSpeed = 0.12;
+let moveSpeed = 0.13;
 
 const MATERIALS = {
- wall:0x27313d,
- floor:0x30343b,
- wood:0x65452e,
- gold:0xc9a35d,
- metal:0x687784,
- red:0x762e35,
- blue:0x31546b,
- green:0x355b4b
+  wall: 0x27313d,
+  floor: 0x30343b,
+  wood: 0x65452e,
+  darkWood: 0x3a2a1f,
+  gold: 0xc9a35d,
+  metal: 0x687784,
+  red: 0x762e35,
+  blue: 0x31546b,
+  green: 0x355b4b,
+  cream: 0xc9b89a,
+  stone: 0x6b6358,
+  cold: 0x4a6a7a,
+  blood: 0x5a1a1a
 };
 
-function makeMaterial(color,roughness=0.8){
- return new THREE.MeshStandardMaterial({
-  color:color,
-  roughness:roughness
- });
+function makeMaterial(color, roughness = 0.75, metalness = 0.05){
+  return new THREE.MeshStandardMaterial({
+    color: color,
+    roughness: roughness,
+    metalness: metalness
+  });
 }
 
-function addBox(parent,x,y,z,w,h,d,color){
- const mesh = new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),
-  makeMaterial(color)
- );
- mesh.position.set(x,y,z);
- mesh.castShadow = true;
- mesh.receiveShadow = true;
- parent.add(mesh);
- return mesh;
-}
-
-function addCylinder(parent,x,y,z,radius,height,color){
- const mesh = new THREE.Mesh(
-  new THREE.CylinderGeometry(radius,radius,height,16),
-  makeMaterial(color)
- );
- mesh.position.set(x,y,z);
- mesh.castShadow = true;
- parent.add(mesh);
- return mesh;
-}
-
-function addLight(x,y,z,color,intensity,distance){
- const light = new THREE.PointLight(color,intensity,distance);
- light.position.set(x,y,z);
- light.castShadow = true;
- roomGroup.add(light);
-}
-
-function createBaseRoom(){
- roomGroup = new THREE.Group();
- scene.add(roomGroup);
-
- addBox(roomGroup,0,-0.25,0,18,0.5,18,MATERIALS.floor);
-
- addBox(roomGroup,0,2.5,-9,18,5,0.35,MATERIALS.wall);
- addBox(roomGroup,-9,2.5,0,0.35,5,18,MATERIALS.wall);
- addBox(roomGroup,9,2.5,0,0.35,5,18,MATERIALS.wall);
-
- addBox(roomGroup,0,5,0,18,0.25,18,0x161d27);
-
- addLight(0,4,0,0xffd19a,1.7,24);
-}
-
-function createMuseum(){
- createBaseRoom();
-
- for(let i=0;i<3;i++){
-  addBox(roomGroup,-5+i*5,1.5,-3,2,3,1.5,0x433c31);
-  addBox(roomGroup,-5+i*5,3.1,-3,1.7,0.15,1.2,MATERIALS.gold);
- }
-
- addBox(roomGroup,0,0.8,3,3,1.6,2,0x4c4031);
- addBox(roomGroup,0,1.8,3,1.4,0.5,1.1,0x98723e);
-
- addLight(0,4,3,0xffc46a,2,10);
-}
-
-function createMansion(){
- createBaseRoom();
-
- addBox(roomGroup,0,1.2,-3,5,2.4,1,0x3d2526);
-
- for(let i=0;i<2;i++){
-  addBox(roomGroup,-6+i*12,1.5,0,2,3,0.3,0x4a2527);
- }
-
- addBox(roomGroup,0,0.8,2,4,1.5,2,MATERIALS.wood);
- addBox(roomGroup,0,1.6,2,3,0.15,1.5,MATERIALS.gold);
-
- addCylinder(roomGroup,-4,0.6,4,0.7,1.2,0x47332c);
- addCylinder(roomGroup,4,0.6,4,0.7,1.2,0x47332c);
-
- addLight(-4,4,0,0xffa75c,1.5,10);
- addLight(4,4,0,0x8c9ac7,1.2,10);
-}
-
-function createTrain(){
- createBaseRoom();
-
- for(let i=0;i<4;i++){
-  addBox(roomGroup,-6+i*4,1,-5,2.5,1.8,2,0x344b60);
-  addBox(roomGroup,-6+i*4,2.4,-6.4,2.2,1,0.15,0x6a8797);
- }
-
- addBox(roomGroup,0,2,0,15,0.12,0.15,0x8e9295);
-
- for(let i=0;i<5;i++){
-  addCylinder(roomGroup,-6+i*3,0.2,6,0.08,0.3,0x777777);
- }
-
- addLight(0,4,0,0xb1d5ff,1.8,18);
-}
-
-function createLaboratory(){
- createBaseRoom();
-
- for(let i=0;i<4;i++){
-  addBox(roomGroup,-6+i*4,1.2,-3,1.6,2.4,1,0x203d4b);
-  addBox(roomGroup,-6+i*4,2.5,-3,1.4,0.15,0.8,0x4e9aa3);
- }
-
- addBox(roomGroup,0,1.1,2,5,2.2,2,0x253a4a);
-
- for(let i=0;i<3;i++){
-  addCylinder(roomGroup,-3+i*3,2,3,0.35,1,0x5f9a9e);
- }
-
- addLight(0,4,0,0x5ebbc8,2,15);
-}
-
-function createOffice(){
- createBaseRoom();
-
- addBox(roomGroup,0,1.1,0,5,1.8,2,0x493a2d);
-
- for(let i=0;i<3;i++){
-  addBox(roomGroup,-5+i*5,2.5,-8.5,3,2,0.15,0x35475d);
- }
-
- addBox(roomGroup,0,2.2,-7,5,0.12,0.2,MATERIALS.gold);
- addBox(roomGroup,-5,1.2,4,2,2.4,1,0x242d3a);
- addBox(roomGroup,5,1.2,4,2,2.4,1,0x242d3a);
-
- addLight(0,4,0,0xffd38b,1.8,16);
-}
-
-function createForest(){
- createBaseRoom();
-
- for(let i=0;i<12;i++){
-  const x=(Math.random()-0.5)*15;
-  const z=(Math.random()-0.5)*15;
-
-  addCylinder(roomGroup,x,1.8,z,0.3,3.6,0x493523);
-
-  const leaves = new THREE.Mesh(
-   new THREE.ConeGeometry(1.5,3,8),
-   makeMaterial(0x24432e)
+function addBox(parent, x, y, z, w, h, d, color, opts = {}){
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(w, h, d),
+    makeMaterial(color, opts.roughness || 0.75, opts.metalness || 0.05)
   );
-
-  leaves.position.set(x,4,z);
-  roomGroup.add(leaves);
- }
-
- addBox(roomGroup,0,0.1,0,18,0.2,18,0x263b29);
- addLight(0,4,0,0x9bbd80,1.2,20);
+  mesh.position.set(x, y, z);
+  if(opts.rotY) mesh.rotation.y = opts.rotY;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
 }
 
-function createTemple(){
- createBaseRoom();
-
- for(let i=0;i<5;i++){
-  addCylinder(roomGroup,-7+i*3.5,2.2,-4,0.65,4.4,0x927b58);
- }
-
- addBox(roomGroup,0,0.8,3,4,1.6,3,0x756044);
- addBox(roomGroup,0,1.8,3,1.4,0.5,1.2,MATERIALS.gold);
-
- for(let i=0;i<3;i++){
-  addBox(roomGroup,-5+i*5,2,-8,2,2,0.3,0x786349);
- }
-
- addLight(0,4,0,0xffb95e,2,16);
+function addCylinder(parent, x, y, z, radius, height, color, segments = 12){
+  const mesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius, radius, height, segments),
+    makeMaterial(color)
+  );
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  parent.add(mesh);
+  return mesh;
 }
 
-function createBunker(){
- createBaseRoom();
-
- for(let i=0;i<4;i++){
-  addBox(roomGroup,-6+i*4,1.5,-8,2.5,3,0.3,0x45525d);
- }
-
- addBox(roomGroup,0,1.5,0,5,3,1.2,0x293b49);
-
- for(let i=0;i<3;i++){
-  addBox(roomGroup,-3+i*3,3,0,0.8,0.8,0.12,0x6d9a9e);
- }
-
- addCylinder(roomGroup,0,4,0,0.12,15,0x65717b);
-
- addLight(0,4,0,0x7ea6bd,1.7,18);
+function addCone(parent, x, y, z, radius, height, color){
+  const mesh = new THREE.Mesh(
+    new THREE.ConeGeometry(radius, height, 8),
+    makeMaterial(color)
+  );
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  parent.add(mesh);
+  return mesh;
 }
 
-function createHospital(){
- createBaseRoom();
-
- for(let i=0;i<3;i++){
-  addBox(roomGroup,-5+i*5,0.9,-3,3.5,1.8,1.8,0xc4c9c9);
-  addBox(roomGroup,-5+i*5,1.9,-3,3.2,0.12,1.5,0x8ba7b1);
- }
-
- addBox(roomGroup,0,1.2,4,4,2.4,1,0xd5d9d5);
-
- addLight(0,4,0,0xb5d5dc,1.8,18);
+function addSphere(parent, x, y, z, radius, color){
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(radius, 12, 10),
+    makeMaterial(color, 0.4)
+  );
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  parent.add(mesh);
+  return mesh;
 }
 
-function createPrison(){
- createBaseRoom();
-
- for(let i=0;i<8;i++){
-  addBox(roomGroup,-7+i*2,2,-4,0.12,4,0.12,0x7b8993);
- }
-
- addBox(roomGroup,0,0.15,-4,16,0.3,0.3,0x53616c);
- addBox(roomGroup,-4,1.5,3,3,3,0.3,0x35424d);
- addBox(roomGroup,4,1.5,3,3,3,0.3,0x35424d);
-
- for(let i=0;i<5;i++){
-  addCylinder(roomGroup,-6+i*3,2,0,0.06,4,0x9aa4ad);
- }
-
- addLight(0,4,0,0xb3a17d,1.4,18);
+function addLight(x, y, z, color, intensity, distance){
+  const light = new THREE.PointLight(color, intensity, distance);
+  light.position.set(x, y, z);
+  light.castShadow = true;
+  roomGroup.add(light);
+  return light;
 }
 
-function buildEnvironment(level){
- if(roomGroup){
-  scene.remove(roomGroup);
-  roomGroup.traverse(function(object){
-   if(object.geometry) object.geometry.dispose();
-   if(object.material){
-    if(Array.isArray(object.material)){
-     object.material.forEach(function(m){m.dispose();});
-    }else{
-     object.material.dispose();
+function addSpot(x, y, z, tx, ty, tz, color, intensity){
+  const light = new THREE.SpotLight(color, intensity, 22, Math.PI/5, 0.45);
+  light.position.set(x, y, z);
+  light.target.position.set(tx, ty, tz);
+  light.castShadow = true;
+  roomGroup.add(light);
+  roomGroup.add(light.target);
+  return light;
+}
+
+function createBaseRoom(options = {}){
+  roomGroup = new THREE.Group();
+  scene.add(roomGroup);
+
+  const floorColor   = options.floor   || MATERIALS.floor;
+  const wallColor    = options.wall    || MATERIALS.wall;
+  const ceilingColor = options.ceiling || 0x121820;
+
+  // Floor
+  addBox(roomGroup, 0, -0.25, 0, 18, 0.5, 18, floorColor, {roughness: 0.92});
+
+  // Four walls
+  addBox(roomGroup, 0, 2.5, -9, 18, 5, 0.4, wallColor);
+  addBox(roomGroup, 0, 2.5,  9, 18, 5, 0.4, wallColor);
+  addBox(roomGroup,-9, 2.5,  0, 0.4, 5, 18, wallColor);
+  addBox(roomGroup, 9, 2.5,  0, 0.4, 5, 18, wallColor);
+
+  // Ceiling
+  addBox(roomGroup, 0, 5.15, 0, 18, 0.35, 18, ceilingColor);
+
+  // Main light
+  addLight(0, 4.3, 0, options.lightColor || 0xffd19a, options.lightIntensity || 1.35, 26);
+
+  // Fill lights
+  addLight(-6.5, 3.6,  4, 0x8899aa, 0.32, 13);
+  addLight( 6.5, 3.6, -4, 0xaa8866, 0.28, 13);
+}
+</script>
+<script>
+/* ===================== MUSEUM ===================== */
+function createMuseum(){
+  createBaseRoom({
+    floor: 0x2a2e35,
+    wall: 0x1c2430,
+    ceiling: 0x121820,
+    lightColor: 0xffe2b0,
+    lightIntensity: 1.45
+  });
+
+  // Grand red carpet
+  addBox(roomGroup, 0, 0.02, 0, 4.5, 0.06, 16, 0x5a1a22);
+
+  // Large pillars
+  for(let i = -1; i <= 1; i++){
+    addCylinder(roomGroup, i * 5.5, 2.4, -6, 0.55, 4.6, 0x8a7a60, 10);
+    addBox(roomGroup, i * 5.5, 4.8, -6, 1.4, 0.35, 1.4, 0x9a8a68);
+    addCylinder(roomGroup, i * 5.5, 2.4, 5, 0.55, 4.6, 0x8a7a60, 10);
+    addBox(roomGroup, i * 5.5, 4.8, 5, 1.4, 0.35, 1.4, 0x9a8a68);
+  }
+
+  // Display pedestals with glass
+  const positions = [-5.5, 0, 5.5];
+  positions.forEach((x, i) => {
+    addBox(roomGroup, x, 0.75, -3.5, 1.9, 1.5, 1.7, 0x3a342c);
+    addBox(roomGroup, x, 1.6, -3.5, 1.7, 0.12, 1.5, MATERIALS.gold);
+    // glass case
+    addBox(roomGroup, x, 2.5, -3.5, 1.6, 1.5, 1.5, 0x88aacc, {roughness: 0.15, metalness: 0.1});
+  });
+
+  // Central empty display (missing artifact)
+  addBox(roomGroup, 0, 0.9, 2.8, 3.4, 1.8, 2.4, 0x433c31);
+  addBox(roomGroup, 0, 1.95, 2.8, 3.0, 0.15, 2.0, MATERIALS.gold);
+  addBox(roomGroup, 0, 2.95, 2.8, 2.7, 1.7, 1.8, 0x99bbdd, {roughness: 0.12});
+
+  // Side benches
+  addBox(roomGroup, -7, 0.45, 6, 3.2, 0.9, 1.3, 0x4a3f32);
+  addBox(roomGroup,  7, 0.45, 6, 3.2, 0.9, 1.3, 0x4a3f32);
+
+  // Wall plaques
+  addBox(roomGroup, -7.8, 2.7, -8.7, 2.4, 1.5, 0.15, 0x2a3340);
+  addBox(roomGroup,  7.8, 2.7, -8.7, 2.4, 1.5, 0.15, 0x2a3340);
+
+  // Spotlights
+  addSpot(0, 4.9, 0, 0, 2.5, 2.8, 0xffcc88, 1.9);
+  addSpot(-5.5, 4.7, -2, -5.5, 2.2, -3.5, 0xffe0a0, 1.1);
+  addSpot(5.5, 4.7, -2, 5.5, 2.2, -3.5, 0xffe0a0, 1.1);
+}
+
+/* ===================== MANSION ===================== */
+function createMansion(){
+  createBaseRoom({
+    floor: 0x3a2a1f,
+    wall: 0x2a1c1e,
+    ceiling: 0x1a1214,
+    lightColor: 0xffb070,
+    lightIntensity: 1.25
+  });
+
+  // Fireplace
+  addBox(roomGroup, 0, 1.5, -8.55, 4.8, 3.0, 0.9, 0x3d2526);
+  addBox(roomGroup, 0, 0.7, -8.1, 3.0, 1.5, 0.45, 0x1a1010);
+  addBox(roomGroup, 0, 3.2, -8.55, 5.4, 0.4, 1.1, MATERIALS.darkWood);
+  addLight(0, 1.3, -7.7, 0xff6622, 1.8, 9);
+
+  // Tall bookshelves
+  [-1, 1].forEach(side => {
+    addBox(roomGroup, side * 7.3, 2.3, -2.5, 1.5, 4.4, 3.2, 0x4a2a22);
+    for(let s = 0; s < 5; s++){
+      addBox(roomGroup, side * 7.3, 0.5 + s * 0.9, -2.5, 1.4, 0.08, 3.0, 0x5c3a2e);
     }
-   }
   });
- }
 
- clueObjects = [];
- roomGroup = null;
+  // Desk
+  addBox(roomGroup, 0, 0.9, 3.2, 4.4, 1.6, 2.1, MATERIALS.wood);
+  addBox(roomGroup, 0, 1.8, 3.2, 4.2, 0.12, 1.9, MATERIALS.gold);
 
- const builders = {
-  museum:createMuseum,
-  mansion:createMansion,
-  train:createTrain,
-  laboratory:createLaboratory,
-  office:createOffice,
-  forest:createForest,
-  temple:createTemple,
-  bunker:createBunker,
-  hospital:createHospital,
-  prison:createPrison
- };
+  // Chair
+  addBox(roomGroup, 0, 0.7, 5.6, 1.5, 1.2, 1.5, 0x3a2a20);
+  addBox(roomGroup, 0, 1.65, 6.05, 1.5, 1.1, 0.3, 0x3a2a20);
 
- (builders[level.atmosphere] || createMuseum)();
+  // Side tables + lamps
+  [-1, 1].forEach(side => {
+    addCylinder(roomGroup, side * 5.8, 0.55, 1.2, 0.6, 1.1, 0x47332c);
+    addCylinder(roomGroup, side * 5.8, 1.35, 1.2, 0.16, 0.55, 0x888888);
+    addCylinder(roomGroup, side * 5.8, 1.8, 1.2, 0.48, 0.35, 0xc9a87a);
+    addLight(side * 5.8, 2.05, 1.2, 0xffcc88, 1.0, 7);
+  });
 
- addClueObjects(level);
+  // Carpet
+  addBox(roomGroup, 0, 0.03, 1, 9, 0.05, 8, 0x4a2030);
+
+  // Wall frames
+  addBox(roomGroup, -7.5, 2.9, 4, 0.15, 1.8, 2.2, 0x5a4030);
+  addBox(roomGroup,  7.5, 2.9, 4, 0.15, 1.8, 2.2, 0x5a4030);
 }
 
-function addClueObjects(level){
- level.clues.forEach(function(clue,index){
-  const geometry = new THREE.OctahedronGeometry(0.28);
-  const material = new THREE.MeshStandardMaterial({
-   color:MATERIALS.gold,
-   emissive:0x4b3514,
-   emissiveIntensity:0.7
+/* ===================== TRAIN ===================== */
+function createTrain(){
+  createBaseRoom({
+    floor: 0x2a323a,
+    wall: 0x243040,
+    ceiling: 0x1a222c,
+    lightColor: 0xb0d0ff,
+    lightIntensity: 1.35
   });
 
-  const object = new THREE.Mesh(geometry,material);
+  // Left & Right seats
+  for(let i = 0; i < 4; i++){
+    const z = -5.8 + i * 3.3;
+    // Left
+    addBox(roomGroup, -5.3, 0.7, z, 2.7, 1.25, 1.9, 0x2c3e50);
+    addBox(roomGroup, -5.3, 1.55, z - 0.65, 2.7, 1.05, 0.35, 0x344b60);
+    // Right
+    addBox(roomGroup, 5.3, 0.7, z, 2.7, 1.25, 1.9, 0x2c3e50);
+    addBox(roomGroup, 5.3, 1.55, z - 0.65, 2.7, 1.05, 0.35, 0x344b60);
+  }
 
+  // Windows
+  for(let i = 0; i < 5; i++){
+    const z = -6.8 + i * 3.2;
+    addBox(roomGroup, -8.75, 2.7, z, 0.12, 1.9, 1.7, 0x6a90b0, {roughness: 0.12});
+    addBox(roomGroup,  8.75, 2.7, z, 0.12, 1.9, 1.7, 0x6a90b0, {roughness: 0.12});
+  }
+
+  // Luggage racks
+  addBox(roomGroup, 0, 4.15, -2.5, 15, 0.12, 1.0, 0x555555);
+  addBox(roomGroup, 0, 4.15,  3.0, 15, 0.12, 1.0, 0x555555);
+
+  // Center aisle lights
+  for(let i = 0; i < 4; i++){
+    addLight(0, 4.4, -5.5 + i * 3.5, 0xcce0ff, 0.75, 8);
+  }
+
+  // End door
+  addBox(roomGroup, 0, 2.1, -8.75, 2.4, 3.8, 0.3, 0x3a4a5a);
+
+  // Small tables between seats
+  addBox(roomGroup, -5.3, 0.95, -2.5, 1.6, 0.12, 0.9, 0x4a5a68);
+  addBox(roomGroup,  5.3, 0.95, -2.5, 1.6, 0.12, 0.9, 0x4a5a68);
+}
+</script>
+<script>
+/* ===================== LABORATORY ===================== */
+function createLaboratory(){
+  createBaseRoom({
+    floor: 0x1e2830,
+    wall: 0x162028,
+    ceiling: 0x101820,
+    lightColor: 0x70d8e8,
+    lightIntensity: 1.55
+  });
+
+  // Lab benches along the back
+  for(let i = 0; i < 3; i++){
+    const x = -5.5 + i * 5.5;
+    addBox(roomGroup, x, 1.05, -4.2, 3.0, 1.9, 1.7, 0x1c3540);
+    addBox(roomGroup, x, 2.1, -4.2, 2.8, 0.12, 1.5, 0x4aa8b8);
+  }
+
+  // Central big work table
+  addBox(roomGroup, 0, 1.05, 2.6, 6.0, 1.9, 2.6, 0x1e3848);
+  addBox(roomGroup, 0, 2.1, 2.6, 5.7, 0.12, 2.3, 0x3a98a8);
+
+  // Glass flasks / cylinders
+  const flaskXs = [-3.5, -1.5, 0.5, 2.5, 4];
+  flaskXs.forEach((x, i) => {
+    addCylinder(roomGroup, x, 2.65, 2.3, 0.28 + (i%2)*0.08, 0.95 + (i%3)*0.15, 0x5fc0d0);
+  });
+
+  // Tall equipment cabinets
+  addBox(roomGroup, -7.6, 2.4, -8.5, 2.6, 3.8, 0.7, 0x1a3038);
+  addBox(roomGroup,  7.6, 2.4, -8.5, 2.6, 3.8, 0.7, 0x1a3038);
+
+  // Wall screens
+  addBox(roomGroup, -7.8, 2.8, 2, 0.12, 1.6, 2.8, 0x206070, {roughness:0.2});
+  addBox(roomGroup,  7.8, 2.8, 2, 0.12, 1.6, 2.8, 0x206070, {roughness:0.2});
+
+  // Cool overhead lights
+  addLight(-4, 4.6, 0, 0x80e8f8, 1.0, 11);
+  addLight( 4, 4.6, 0, 0x80e8f8, 1.0, 11);
+  addSpot(0, 4.9, 1, 0, 2.3, 2.6, 0xa0f0ff, 1.4);
+}
+
+/* ===================== OFFICE ===================== */
+function createOffice(){
+  createBaseRoom({
+    floor: 0x2c2824,
+    wall: 0x252d35,
+    ceiling: 0x161c22,
+    lightColor: 0xffe2b0,
+    lightIntensity: 1.4
+  });
+
+  // Large executive desk
+  addBox(roomGroup, 0, 0.95, 1.8, 5.2, 1.7, 2.5, MATERIALS.wood);
+  addBox(roomGroup, 0, 1.9, 1.8, 5.0, 0.12, 2.3, MATERIALS.gold);
+
+  // Office chair
+  addBox(roomGroup, 0, 0.7, 4.5, 1.55, 1.2, 1.55, 0x1e242c);
+  addBox(roomGroup, 0, 1.7, 4.95, 1.55, 1.15, 0.35, 0x1e242c);
+
+  // Filing cabinets
+  addBox(roomGroup, -6.8, 1.35, 3.2, 2.1, 2.5, 1.6, 0x2a323c);
+  addBox(roomGroup,  6.8, 1.35, 3.2, 2.1, 2.5, 1.6, 0x2a323c);
+
+  // Windows (city view feel)
+  for(let i = 0; i < 3; i++){
+    addBox(roomGroup, -5.5 + i * 5.5, 2.85, -8.75, 3.4, 2.5, 0.12, 0x4a6578, {roughness:0.1});
+  }
+
+  // Side monitors / frames
+  addBox(roomGroup, -7.7, 2.7, 0, 0.12, 1.7, 2.6, 0x1a222c);
+  addBox(roomGroup,  7.7, 2.7, 0, 0.12, 1.7, 2.6, 0x1a222c);
+
+  // Desk lamp
+  addCylinder(roomGroup, 1.9, 2.15, 2.1, 0.13, 0.45, 0x888888);
+  addLight(1.9, 2.55, 2.1, 0xffe0a0, 1.2, 6.5);
+
+  // Scattered papers / boxes feel
+  addBox(roomGroup, -3.5, 2.05, 1.5, 1.4, 0.08, 1.0, 0xd0c8b0);
+  addBox(roomGroup, 3.2, 2.05, 2.4, 1.1, 0.08, 0.8, 0xd0c8b0);
+}
+
+/* ===================== FOREST ===================== */
+function createForest(){
+  createBaseRoom({
+    floor: 0x1a2a20,
+    wall: 0x122018,
+    ceiling: 0x0c1410,
+    lightColor: 0x88b070,
+    lightIntensity: 1.05
+  });
+
+  // Ground layer
+  addBox(roomGroup, 0, 0.04, 0, 18, 0.12, 18, 0x223a28);
+
+  // Trees (keep center clearer)
+  for(let i = 0; i < 16; i++){
+    const x = (Math.random() - 0.5) * 15;
+    const z = (Math.random() - 0.5) * 15;
+    if(Math.abs(x) < 2.8 && Math.abs(z) < 2.8) continue;
+
+    const trunkH = 3.6 + Math.random() * 1.2;
+    addCylinder(roomGroup, x, trunkH/2, z, 0.32 + Math.random()*0.18, trunkH, 0x3a2a18);
+    addCone(roomGroup, x, trunkH + 1.1, z, 1.5 + Math.random()*0.5, 2.9, 0x1c3a26);
+    addCone(roomGroup, x, trunkH + 2.4, z, 1.05, 1.9, 0x22482c);
+  }
+
+  // Rocks
+  for(let i = 0; i < 8; i++){
+    const x = (Math.random() - 0.5) * 13;
+    const z = (Math.random() - 0.5) * 13;
+    addBox(roomGroup, x, 0.3 + Math.random()*0.2, z, 
+           0.8 + Math.random()*0.7, 0.5 + Math.random()*0.4, 0.7 + Math.random()*0.6, 
+           0x4a4a40);
+  }
+
+  // Fallen log
+  addCylinder(roomGroup, 3.5, 0.35, 4.5, 0.4, 3.2, 0x3a2a18);
+  roomGroup.children[roomGroup.children.length-1].rotation.z = Math.PI/2;
+
+  // Soft moonlight
+  addLight(4, 5.2, -5, 0xa0c0ff, 0.7, 18);
+  addLight(-5, 4.5, 3, 0x90b080, 0.45, 12);
+}
+</script>
+
+<script>
+/* ===================== TEMPLE ===================== */
+function createTemple(){
+  createBaseRoom({
+    floor: 0x3a3228,
+    wall: 0x2c261e,
+    ceiling: 0x1c1812,
+    lightColor: 0xffc070,
+    lightIntensity: 1.4
+  });
+
+  // Tall pillars with capitals
+  for(let i = 0; i < 5; i++){
+    const x = -7 + i * 3.5;
+    addCylinder(roomGroup, x, 2.35, -5.2, 0.72, 4.5, 0x8a7450, 10);
+    addBox(roomGroup, x, 4.75, -5.2, 1.7, 0.4, 1.7, 0x9a8460);
+  }
+
+  // Central altar / platform
+  addBox(roomGroup, 0, 0.95, 3.2, 5.0, 1.8, 3.4, 0x6a5840);
+  addBox(roomGroup, 0, 2.0, 3.2, 4.2, 0.3, 2.8, MATERIALS.gold);
+  addBox(roomGroup, 0, 2.55, 3.2, 1.8, 0.8, 1.6, 0x9a7a40);
+
+  // Side statue bases
+  addBox(roomGroup, -6.2, 1.3, 2.2, 2.0, 2.4, 1.7, 0x5a4a35);
+  addBox(roomGroup,  6.2, 1.3, 2.2, 2.0, 2.4, 1.7, 0x5a4a35);
+
+  // Wall reliefs
+  for(let i = 0; i < 3; i++){
+    addBox(roomGroup, -5.5 + i * 5.5, 2.7, -8.7, 2.6, 2.4, 0.3, 0x6a5a40);
+  }
+
+  // Overgrown feel - some plants
+  addCone(roomGroup, -4, 1.3, 6.5, 0.9, 2.2, 0x2a4a30);
+  addCone(roomGroup, 4.5, 1.1, 6.2, 0.8, 1.9, 0x2a4a30);
+  addCone(roomGroup, -7, 1.0, 4, 0.7, 1.7, 0x244028);
+
+  // Warm torch lights
+  addLight(-5.5, 3.6, -3, 0xff9940, 1.15, 10);
+  addLight( 5.5, 3.6, -3, 0xff9940, 1.15, 10);
+  addSpot(0, 4.9, 1.5, 0, 2.4, 3.2, 0xffd080, 1.6);
+}
+
+/* ===================== BUNKER ===================== */
+function createBunker(){
+  createBaseRoom({
+    floor: 0x282e36,
+    wall: 0x1e242c,
+    ceiling: 0x141a20,
+    lightColor: 0x80b8d0,
+    lightIntensity: 1.25
+  });
+
+  // Control consoles
+  for(let i = 0; i < 3; i++){
+    const x = -5.2 + i * 5.2;
+    addBox(roomGroup, x, 1.25, -6.3, 3.2, 2.3, 1.5, 0x2a3a48);
+    addBox(roomGroup, x, 2.5, -6.3, 2.8, 0.15, 1.2, 0x4a90a0);
+    // glowing screens
+    addBox(roomGroup, x, 2.05, -5.65, 1.9, 0.95, 0.1, 0x306878, {roughness:0.15});
+  }
+
+  // Central server / core unit
+  addBox(roomGroup, 0, 1.9, 1.8, 3.8, 3.6, 2.2, 0x1c2c38);
+  for(let i = 0; i < 3; i++){
+    addBox(roomGroup, -1.2 + i * 1.2, 3.4, 1.8, 0.8, 0.75, 0.18, 0x50a8b8);
+  }
+
+  // Ceiling pipes
+  addCylinder(roomGroup, 0, 4.7, 0, 0.2, 16, 0x556070);
+  addCylinder(roomGroup, -4.5, 4.7, 2.5, 0.14, 13, 0x556070);
+  addCylinder(roomGroup, 4.5, 4.7, -1.5, 0.14, 12, 0x556070);
+
+  // Metal doors
+  addBox(roomGroup, -8.75, 2.1, 0, 0.3, 3.8, 2.6, 0x3a4a55);
+  addBox(roomGroup,  8.75, 2.1, 0, 0x3a4a55);
+
+  // Upper walkway feel (simple)
+  addBox(roomGroup, 0, 3.9, -3, 14, 0.15, 1.2, 0x3a4a55);
+
+  addLight(0, 4.3, -4, 0x70b8d0, 1.1, 13);
+  addLight(-5, 3.8, 2, 0x60a0b8, 0.7, 9);
+  addLight(5, 3.8, 2, 0x60a0b8, 0.7, 9);
+}
+
+/* ===================== HOSPITAL ===================== */
+function createHospital(){
+  createBaseRoom({
+    floor: 0xc8d0d0,
+    wall: 0xb8c4c4,
+    ceiling: 0xa8b4b8,
+    lightColor: 0xd8eef4,
+    lightIntensity: 1.65
+  });
+
+  // Hospital beds
+  for(let i = 0; i < 3; i++){
+    const x = -5.5 + i * 5.5;
+    addBox(roomGroup, x, 0.75, -3.6, 3.3, 1.25, 1.9, 0xe0e6e6);
+    addBox(roomGroup, x, 1.5, -4.35, 3.1, 0.95, 0.35, 0xa0b4bc); // headboard
+    addBox(roomGroup, x, 1.45, -3.6, 2.9, 0.28, 1.6, 0xf0f4f4); // mattress
+  }
+
+  // Nurse station
+  addBox(roomGroup, 0, 1.15, 4.6, 5.4, 2.1, 1.9, 0xd0d6d0);
+  addBox(roomGroup, 0, 2.3, 4.6, 5.0, 0.12, 1.6, 0x98a8b0);
+
+  // Privacy curtains / dividers
+  addBox(roomGroup, -2.9, 2.3, -3.6, 0.12, 3.6, 2.3, 0x88a0a8);
+  addBox(roomGroup,  2.9, 2.3, -3.6, 0.12, 3.6, 2.3, 0x88a0a8);
+
+  // Wall cabinets
+  addBox(roomGroup, -7.6, 2.6, -8.6, 2.4, 2.2, 0.5, 0xa8b4b8);
+  addBox(roomGroup,  7.6, 2.6, -8.6, 2.4, 2.2, 0.5, 0xa8b4b8);
+
+  // Overhead lights
+  addLight(-4.5, 4.6, 0, 0xd0eaf0, 0.95, 11);
+  addLight( 4.5, 4.6, 0, 0xd0eaf0, 0.95, 11);
+  addLight(0, 4.5, 3, 0xc8e4ec, 0.8, 10);
+}
+</script>
+
+<script>
+/* ===================== PRISON ===================== */
+function createPrison(){
+  createBaseRoom({
+    floor: 0x282e34,
+    wall: 0x222830,
+    ceiling: 0x161c22,
+    lightColor: 0xc0b090,
+    lightIntensity: 1.15
+  });
+
+  // Front cell bars
+  for(let i = 0; i < 10; i++){
+    addBox(roomGroup, -8 + i * 1.8, 2.25, -4.4, 0.13, 4.2, 0.13, 0x7a8892);
+  }
+  // Horizontal bars
+  addBox(roomGroup, 0, 0.25, -4.4, 17, 0.3, 0.25, 0x556066);
+  addBox(roomGroup, 0, 4.35, -4.4, 17, 0.25, 0.25, 0x556066);
+
+  // Cell beds
+  addBox(roomGroup, -5.2, 0.55, -6.6, 2.5, 0.95, 1.7, 0x3a424a);
+  addBox(roomGroup,  5.2, 0.55, -6.6, 2.5, 0.95, 1.7, 0x3a424a);
+
+  // Toilet blocks
+  addBox(roomGroup, -7.4, 0.5, -6.9, 1.1, 0.95, 1.0, 0x4a5258);
+  addBox(roomGroup,  7.4, 0.5, -6.9, 1.1, 0.95, 1.0, 0x4a5258);
+
+  // Guard desk / station
+  addBox(roomGroup, 0, 1.05, 4.2, 3.8, 1.9, 1.9, 0x2e3840);
+  addBox(roomGroup, 0, 2.1, 4.2, 3.5, 0.12, 1.6, 0x4a5a65);
+
+  // Upper walkway
+  addBox(roomGroup, 0, 3.85, -1.5, 16, 0.18, 1.4, 0x3a4a55);
+  // Stairs feel
+  addBox(roomGroup, 7.2, 2.0, 1.5, 1.6, 0.25, 2.5, 0x3a4a55);
+  addBox(roomGroup, 7.2, 2.6, 0.5, 1.6, 0.25, 1.8, 0x3a4a55);
+  addBox(roomGroup, 7.2, 3.2, -0.5, 1.6, 0.25, 1.4, 0x3a4a55);
+
+  // Side cell doors / walls
+  addBox(roomGroup, -8.6, 2.0, 2, 0.3, 3.6, 3.5, 0x35424d);
+  addBox(roomGroup,  8.6, 2.0, 2, 0.3, 3.6, 3.5, 0x35424d);
+
+  // Harsh lights
+  addLight(-4.5, 4.4, 0, 0xd0c090, 0.85, 11);
+  addLight( 4.5, 4.4, 0, 0xd0c090, 0.85, 11);
+  addLight(0, 4.3, 3.5, 0xc8b888, 0.7, 9);
+}
+
+/* ===================== BUILD ENVIRONMENT ===================== */
+function buildEnvironment(level){
+  if(roomGroup){
+    scene.remove(roomGroup);
+    roomGroup.traverse(function(object){
+      if(object.geometry) object.geometry.dispose();
+      if(object.material){
+        if(Array.isArray(object.material)){
+          object.material.forEach(function(m){ m.dispose(); });
+        } else {
+          object.material.dispose();
+        }
+      }
+    });
+  }
+
+  clueObjects = [];
+  roomGroup = null;
+
+  const builders = {
+    museum: createMuseum,
+    mansion: createMansion,
+    train: createTrain,
+    laboratory: createLaboratory,
+    office: createOffice,
+    forest: createForest,
+    temple: createTemple,
+    bunker: createBunker,
+    hospital: createHospital,
+    prison: createPrison
+  };
+
+  (builders[level.atmosphere] || createMuseum)();
+  addClueObjects(level);
+}
+
+/* ===================== CLUE OBJECTS ===================== */
+function addClueObjects(level){
+  // Better scattered positions for each room feel
   const positions = [
-   [-4,0.8,-2],
-   [4,0.8,-2],
-   [-4,0.8,3]
+    [-4.5, 0.95, -2.8],
+    [ 4.8, 0.95, -1.5],
+    [-3.8, 0.95,  4.0],
+    [ 3.5, 0.95,  3.2],
+    [ 0.0, 1.15, -5.8]
   ];
 
-  const position = positions[index % positions.length];
+  level.clues.forEach(function(clue, index){
+    const geometry = new THREE.OctahedronGeometry(0.34);
+    const material = new THREE.MeshStandardMaterial({
+      color: MATERIALS.gold,
+      emissive: 0x5c3c12,
+      emissiveIntensity: 0.9,
+      roughness: 0.28
+    });
 
-  object.position.set(
-   position[0],
-   position[1],
-   position[2]
-  );
+    const object = new THREE.Mesh(geometry, material);
+    const pos = positions[index % positions.length];
 
-  object.userData.clueIndex = index;
-  object.userData.clueTitle = clue[0];
+    object.position.set(pos[0], pos[1], pos[2]);
+    object.userData.clueIndex = index;
+    object.userData.clueTitle = clue[0];
 
-  roomGroup.add(object);
-  clueObjects.push(object);
- });
+    roomGroup.add(object);
+    clueObjects.push(object);
+  });
 }
 
+/* ===================== RENDERER ===================== */
 function initializeRenderer(){
- if(typeof THREE === "undefined"){
-  throw new Error("Three.js library unavailable");
- }
+  if(typeof THREE === "undefined"){
+    throw new Error("Three.js library unavailable");
+  }
 
- const container = document.getElementById("world");
+  const container = document.getElementById("world");
 
- scene = new THREE.Scene();
- scene.background = new THREE.Color(0x080b12);
- scene.fog = new THREE.Fog(0x080b12,10,35);
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x080b12);
+  scene.fog = new THREE.Fog(0x080b12, 11, 36);
 
- camera = new THREE.PerspectiveCamera(
-  70,
-  window.innerWidth/window.innerHeight,
-  0.1,
-  100
- );
+  camera = new THREE.PerspectiveCamera(
+    70,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    100
+  );
+  camera.position.set(0, 1.7, 7);
 
- camera.position.set(0,1.7,7);
+  renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    powerPreference: "high-performance"
+  });
 
- renderer = new THREE.WebGLRenderer({
-  antialias:true,
-  powerPreference:"high-performance"
- });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
- renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
- renderer.setSize(window.innerWidth,window.innerHeight);
- renderer.shadowMap.enabled = true;
- renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  container.innerHTML = "";
+  container.appendChild(renderer.domElement);
 
- container.innerHTML = "";
- container.appendChild(renderer.domElement);
+  scene.add(new THREE.HemisphereLight(0xb9c9df, 0x25202a, 0.85));
 
- scene.add(new THREE.HemisphereLight(0xb9c9df,0x25202a,1.2));
+  clock = new THREE.Clock();
 
- clock = new THREE.Clock();
-
- window.addEventListener("resize",function(){
-  if(!camera || !renderer) return;
-  camera.aspect = window.innerWidth/window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth,window.innerHeight);
- });
+  window.addEventListener("resize", function(){
+    if(!camera || !renderer) return;
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
 }
 
 function updateCamera(){
- camera.rotation.order = "YXZ";
- camera.rotation.y = yaw;
- camera.rotation.x = pitch;
+  camera.rotation.order = "YXZ";
+  camera.rotation.y = yaw;
+  camera.rotation.x = pitch;
 
- const direction = new THREE.Vector3();
+  const direction = new THREE.Vector3();
+  if(keys.forward) direction.z -= 1;
+  if(keys.back)    direction.z += 1;
+  if(keys.left)    direction.x -= 1;
+  if(keys.right)   direction.x += 1;
+  direction.normalize();
 
- if(keys.forward) direction.z -= 1;
- if(keys.back) direction.z += 1;
- if(keys.left) direction.x -= 1;
- if(keys.right) direction.x += 1;
+  const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+  const right   = new THREE.Vector3( Math.cos(yaw), 0, -Math.sin(yaw));
 
- direction.normalize();
+  camera.position.addScaledVector(forward, direction.z * moveSpeed);
+  camera.position.addScaledVector(right,   direction.x * moveSpeed);
 
- const forward = new THREE.Vector3(
-  -Math.sin(yaw),0,-Math.cos(yaw)
- );
-
- const right = new THREE.Vector3(
-  Math.cos(yaw),0,-Math.sin(yaw)
- );
-
- camera.position.addScaledVector(forward,direction.z*moveSpeed);
- camera.position.addScaledVector(right,direction.x*moveSpeed);
-
- camera.position.x = THREE.MathUtils.clamp(camera.position.x,-8,8);
- camera.position.z = THREE.MathUtils.clamp(camera.position.z,-8,8);
- camera.position.y = 1.7;
+  camera.position.x = THREE.MathUtils.clamp(camera.position.x, -8, 8);
+  camera.position.z = THREE.MathUtils.clamp(camera.position.z, -8, 8);
+  camera.position.y = 1.7;
 }
 
 function inspectClues(){
- if(!camera || clueObjects.length===0) return;
+  if(!camera || clueObjects.length === 0) return;
 
- const raycaster = new THREE.Raycaster();
- raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
+  const raycaster = new THREE.Raycaster();
+  raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
 
- const hits = raycaster.intersectObjects(clueObjects);
+  const hits = raycaster.intersectObjects(clueObjects);
 
- if(hits.length){
-  const index = hits[0].object.userData.clueIndex;
-  collectEvidence(index);
- }else{
-  showToast("Look directly at a glowing clue.");
- }
+  if(hits.length){
+    const index = hits[0].object.userData.clueIndex;
+    collectEvidence(index);
+  } else {
+    showToast("Look directly at a glowing clue.");
+  }
 }
 
 function animate(){
- if(!renderer || !scene || !camera) return;
+  if(!renderer || !scene || !camera) return;
 
- requestAnimationFrame(animate);
+  requestAnimationFrame(animate);
+  updateCamera();
 
- updateCamera();
+  clueObjects.forEach(function(object){
+    object.rotation.y += 0.013;
+    object.position.y = 0.95 + Math.sin(Date.now() * 0.002 + object.id) * 0.13;
+  });
 
- clueObjects.forEach(function(object){
-  object.rotation.y += 0.012;
-  object.position.y = 0.8 + Math.sin(Date.now()*0.002+object.id)*0.12;
- });
-
- renderer.render(scene,camera);
+  renderer.render(scene, camera);
 }
 </script>
 
 <script>
 function loadLevel(levelId){
- const level = LEVELS.find(function(item){
-  return item.id === levelId;
- });
+  const level = LEVELS.find(function(item){
+    return item.id === levelId;
+  });
 
- if(!level){
-  showToast("Investigation not found.");
-  return;
- }
-
- activeLevel = level;
- collectedEvidence = [];
- gameRunning = true;
-
- document.getElementById("menu").style.display = "none";
- document.getElementById("hud").style.display = "block";
- document.getElementById("mobileControls").style.display = "flex";
-
- document.getElementById("levelName").textContent = level.title;
-
- updateEvidence();
-
- if(!renderer){
-  try{
-   initializeRenderer();
-  }catch(error){
-   console.error(error);
-   showToast("3D engine could not start.");
-   return;
+  if(!level){
+    showToast("Investigation not found.");
+    return;
   }
- }
 
- buildEnvironment(level);
+  activeLevel = level;
+  collectedEvidence = [];
+  gameRunning = true;
 
- camera.position.set(0,1.7,7);
- yaw = 0;
- pitch = 0;
+  document.getElementById("menu").style.display = "none";
+  document.getElementById("hud").style.display = "block";
+  document.getElementById("mobileControls").style.display = "flex";
 
- showToast("Investigation started: " + level.title);
+  document.getElementById("levelName").textContent = level.title;
+  updateEvidence();
+
+  if(!renderer){
+    try{
+      initializeRenderer();
+    }catch(error){
+      console.error(error);
+      showToast("3D engine could not start.");
+      return;
+    }
+  }
+
+  buildEnvironment(level);
+
+  camera.position.set(0, 1.7, 7);
+  yaw = 0;
+  pitch = 0;
+
+  showToast("Investigation started: " + level.title);
 }
 
 function setupOverlayButtons(){
- document.getElementById("inspectButton").addEventListener("click",inspectClues);
+  document.getElementById("inspectButton").addEventListener("click", inspectClues);
+  document.getElementById("evidenceButton").addEventListener("click", openEvidence);
+  document.getElementById("boardButton").addEventListener("click", openCaseBoard);
+  document.getElementById("pauseButton").addEventListener("click", pauseGame);
 
- document.getElementById("evidenceButton").addEventListener("click",openEvidence);
-
- document.getElementById("boardButton").addEventListener("click",openCaseBoard);
-
- document.getElementById("pauseButton").addEventListener("click",pauseGame);
-
- document.getElementById("modal").addEventListener("click",function(event){
-  if(event.target.id === "modal") closeModal();
- });
+  document.getElementById("modal").addEventListener("click", function(event){
+    if(event.target.id === "modal") closeModal();
+  });
 }
 
 function pauseGame(){
- gameRunning = false;
- document.getElementById("pausePanel").style.display = "block";
+  gameRunning = false;
+  document.getElementById("pausePanel").style.display = "block";
 }
 
 function resumeGame(){
- document.getElementById("pausePanel").style.display = "none";
- gameRunning = true;
+  document.getElementById("pausePanel").style.display = "none";
+  gameRunning = true;
 }
 
 function returnToMenu(){
- gameRunning = false;
-
- document.getElementById("pausePanel").style.display = "none";
- document.getElementById("hud").style.display = "none";
- document.getElementById("mobileControls").style.display = "none";
- document.getElementById("menu").style.display = "flex";
-
- closePanels();
+  gameRunning = false;
+  document.getElementById("pausePanel").style.display = "none";
+  document.getElementById("hud").style.display = "none";
+  document.getElementById("mobileControls").style.display = "none";
+  document.getElementById("menu").style.display = "flex";
+  closePanels();
 }
 
 function setupKeyboard(){
- window.addEventListener("keydown",function(event){
-  if(event.key === "w" || event.key === "ArrowUp") keys.forward = true;
-  if(event.key === "s" || event.key === "ArrowDown") keys.back = true;
-  if(event.key === "a" || event.key === "ArrowLeft") keys.left = true;
-  if(event.key === "d" || event.key === "ArrowRight") keys.right = true;
+  window.addEventListener("keydown", function(event){
+    if(event.key === "w" || event.key === "ArrowUp")    keys.forward = true;
+    if(event.key === "s" || event.key === "ArrowDown")  keys.back = true;
+    if(event.key === "a" || event.key === "ArrowLeft")  keys.left = true;
+    if(event.key === "d" || event.key === "ArrowRight") keys.right = true;
 
-  if(event.key === "e") inspectClues();
-  if(event.key === "Escape") pauseGame();
- });
+    if(event.key === "e") inspectClues();
+    if(event.key === "Escape") pauseGame();
+  });
 
- window.addEventListener("keyup",function(event){
-  if(event.key === "w" || event.key === "ArrowUp") keys.forward = false;
-  if(event.key === "s" || event.key === "ArrowDown") keys.back = false;
-  if(event.key === "a" || event.key === "ArrowLeft") keys.left = false;
-  if(event.key === "d" || event.key === "ArrowRight") keys.right = false;
- });
+  window.addEventListener("keyup", function(event){
+    if(event.key === "w" || event.key === "ArrowUp")    keys.forward = false;
+    if(event.key === "s" || event.key === "ArrowDown")  keys.back = false;
+    if(event.key === "a" || event.key === "ArrowLeft")  keys.left = false;
+    if(event.key === "d" || event.key === "ArrowRight") keys.right = false;
+  });
 }
 
 function setupMobileControls(){
- const controls = [
-  ["moveForward","forward"],
-  ["moveBack","back"],
-  ["moveLeft","left"],
-  ["moveRight","right"]
- ];
+  const controls = [
+    ["moveForward", "forward"],
+    ["moveBack", "back"],
+    ["moveLeft", "left"],
+    ["moveRight", "right"]
+  ];
 
- controls.forEach(function(pair){
-  const button = document.getElementById(pair[0]);
-  const direction = pair[1];
+  controls.forEach(function(pair){
+    const button = document.getElementById(pair[0]);
+    const direction = pair[1];
 
-  button.addEventListener("pointerdown",function(event){
-   event.preventDefault();
-   keys[direction] = true;
+    button.addEventListener("pointerdown", function(event){
+      event.preventDefault();
+      keys[direction] = true;
+    });
+
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function(type){
+      button.addEventListener(type, function(){
+        keys[direction] = false;
+      });
+    });
   });
 
-  ["pointerup","pointerleave","pointercancel"].forEach(function(type){
-   button.addEventListener(type,function(){
-    keys[direction] = false;
-   });
+  const world = document.getElementById("world");
+  let lastX = null;
+  let lastY = null;
+
+  world.addEventListener("pointerdown", function(event){
+    if(!gameRunning || event.target.closest("button")) return;
+    lastX = event.clientX;
+    lastY = event.clientY;
   });
- });
 
- const world = document.getElementById("world");
+  world.addEventListener("pointermove", function(event){
+    if(!gameRunning || lastX === null) return;
 
- let lastX = null;
- let lastY = null;
+    const dx = event.clientX - lastX;
+    const dy = event.clientY - lastY;
 
- world.addEventListener("pointerdown",function(event){
-  if(!gameRunning || event.target.closest("button")) return;
-  lastX = event.clientX;
-  lastY = event.clientY;
- });
+    yaw   -= dx * 0.004;
+    pitch -= dy * 0.004;
+    pitch = THREE.MathUtils.clamp(pitch, -0.7, 0.7);
 
- world.addEventListener("pointermove",function(event){
-  if(!gameRunning || lastX === null) return;
+    lastX = event.clientX;
+    lastY = event.clientY;
+  });
 
-  const dx = event.clientX-lastX;
-  const dy = event.clientY-lastY;
+  function stopLook(){
+    lastX = null;
+    lastY = null;
+  }
 
-  yaw -= dx*0.004;
-  pitch -= dy*0.004;
-
-  pitch = THREE.MathUtils.clamp(pitch,-0.7,0.7);
-
-  lastX = event.clientX;
-  lastY = event.clientY;
- });
-
- function stopLook(){
-  lastX = null;
-  lastY = null;
- }
-
- world.addEventListener("pointerup",stopLook);
- world.addEventListener("pointercancel",stopLook);
+  world.addEventListener("pointerup", stopLook);
+  world.addEventListener("pointercancel", stopLook);
 }
 
 function bootGame(){
- try{
-  createLevelButtons();
-  setupOverlayButtons();
-  initializeRenderer();
-  setupKeyboard();
-  setupMobileControls();
-  animate();
+  try{
+    createLevelButtons();
+    setupOverlayButtons();
+    initializeRenderer();
+    setupKeyboard();
+    setupMobileControls();
+    animate();
 
-  console.log("MYSTERYVERSE READY:",LEVELS.length,"cases");
- }catch(error){
-  console.error("MYSTERYVERSE STARTUP ERROR:",error);
-  showToast("Game startup error: " + error.message);
- }
+    console.log("MYSTERYVERSE READY:", LEVELS.length, "cases");
+  }catch(error){
+    console.error("MYSTERYVERSE STARTUP ERROR:", error);
+    showToast("Game startup error: " + error.message);
+  }
 }
 
 if(document.readyState === "loading"){
- document.addEventListener("DOMContentLoaded",bootGame,{once:true});
+  document.addEventListener("DOMContentLoaded", bootGame, {once: true});
 }else{
- bootGame();
+  bootGame();
 }
 </script>
 
